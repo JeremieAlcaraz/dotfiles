@@ -1,0 +1,23 @@
+#:schema https://github.com/joshmedeski/sesh/raw/main/sesh.schema.json
+
+# Faster repeated calls in pickers.
+cache = true
+
+# Prefer clearer project names in nested directories.
+dir_length = 2
+
+# Keep noisy scratch sessions out of default results.
+blacklist = ["scratch"]
+
+# Keep tmux sessions first, then configured sessions, then zoxide.
+sort_order = ["tmux", "config", "zoxide"]
+
+[[session]]
+name = "dotfiles"
+path = "~/dotfiles"
+startup_command = "nvim"
+
+[[session]]
+name = "nix-config"
+path = "~/code/nix-config/main"
+startup_command = "nvim"
