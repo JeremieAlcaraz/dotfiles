@@ -4,4 +4,12 @@
 
 imports: [
     verbs.hjson
+    {
+        luma: dark
+        file: ~/.config/broot/skins/catppuccin-frappe-mauve.hjson
+    }
+    {
+        luma: light
+        file: ~/.config/broot/skins/catppuccin-latte-mauve.hjson
+    }
 ]
