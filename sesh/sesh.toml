@@ -21,3 +21,8 @@ startup_command = "nvim"
 name = "nix-config"
 path = "~/code/nix-config/main"
 startup_command = "nvim"
+
+[[session]]
+name = "j12z-web-features"
+path = "~/code/j12zdotcom/shop/apps/web/src/features"
+startup_command = "nvim +\"lua require('fff').find_files()\""
