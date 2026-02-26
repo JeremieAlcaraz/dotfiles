@@ -219,12 +219,47 @@ function M.get_keys()
     -- ═══════════════════════════════════════════════════════════════════
     -- Raccourci fichiers récents avec fzf + neovim (chemins raccourcis)
     -- ═══════════════════════════════════════════════════════════════════
-    { 
-      key = "r", 
-      mods = "CMD|OPT|CTRL|SHIFT", 
+    {
+      key = "r",
+      mods = "CMD|OPT|CTRL|SHIFT",
       action = tab_limit.guard_action(act.SpawnCommandInNewTab {
         args = { "/usr/bin/env", "bash", "-lc", generate_recent_files_script() },
       }),
+    },
+
+    -- ═══════════════════════════════════════════════════════════════════
+    -- LEADER+o : ouvre la sélection comme chemin de fichier dans neovim
+    -- Utile pour les chemins wrappés sur plusieurs lignes (output AI)
+    -- Usage : sélectionner le chemin à la souris → CTRL+B puis o
+    -- ═══════════════════════════════════════════════════════════════════
+    {
+      key = "o",
+      mods = "LEADER",
+      action = wezterm.action_callback(function(window, pane)
+        local sel = window:get_selection_text_for_pane(pane)
+        if not sel or sel == "" then return end
+
+        -- Supprime sauts de ligne + indentation (wrapping terminal)
+        local path = sel:gsub("\r?\n%s*", ""):gsub("^%s+", ""):gsub("%s+$", "")
+
+        -- Extrait le chemin absolu (ignore le texte autour)
+        local file_path = path:match("(/[%w%.%-%_%@~%%/]+)")
+        if not file_path then return end
+
+        -- Extrait numéro de ligne optionnel (/path/file:42)
+        local p, line = sel:gsub("\r?\n%s*", ""):match("^(.+):(%d+):?%d*$")
+        local args
+        if p and line and p:match("^/") then
+          args = { "nvim", "+" .. line, p }
+        else
+          args = { "nvim", file_path }
+        end
+
+        window:perform_action(
+          wezterm.action.SpawnCommandInNewTab({ args = args }),
+          pane
+        )
+      end),
     },
   }
 end
