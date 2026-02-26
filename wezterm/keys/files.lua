@@ -274,8 +274,8 @@ function M.get_keys()
       mods = "LEADER",
       action = wezterm.action.QuickSelectArgs({
         label = "ouvrir fichier dans nvim",
-        -- Requiert une extension de fichier → évite les fragments tronqués
-        patterns = { "/[\\w./_\\-@~%]+\\.[\\w]{1,10}" },
+        -- Requiert /Users/ et une extension → élimine tous les fragments tronqués
+        patterns = { "/Users/[\\w./_\\-@~%]+\\.[\\w]{1,10}" },
         action = wezterm.action_callback(function(window, pane)
           local path = window:get_selection_text_for_pane(pane)
           if not path or path == "" then return end
