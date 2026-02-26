@@ -261,6 +261,31 @@ function M.get_keys()
         )
       end),
     },
+
+    -- ═══════════════════════════════════════════════════════════════════
+    -- LEADER+p : QuickSelect — highlight toutes les paths absolues de
+    -- l'écran et ouvre celle que l'utilisateur choisit dans neovim.
+    -- Avantage : utilise les lignes logiques (soft-wrap inclus) → trouve
+    -- les chemins complets même s'ils passent à la ligne visuellement.
+    -- Usage : CTRL+B puis p → appuyer la lettre à côté du chemin voulu
+    -- ═══════════════════════════════════════════════════════════════════
+    {
+      key = "p",
+      mods = "LEADER",
+      action = wezterm.action.QuickSelectArgs({
+        label = "ouvrir fichier dans nvim",
+        patterns = { "/[\\w./_\\-@~%]+" },
+        action = wezterm.action_callback(function(window, pane)
+          local path = window:get_selection_text_for_pane(pane)
+          if not path or path == "" then return end
+          path = path:gsub("\r?\n%s*", ""):gsub("^%s+", ""):gsub("%s+$", "")
+          window:perform_action(
+            wezterm.action.SpawnCommandInNewTab({ args = { "nvim", path } }),
+            pane
+          )
+        end),
+      }),
+    },
   }
 end
 
