@@ -54,6 +54,86 @@ function M.file_exists(filepath)
 end
 
 -- ═══════════════════════════════════════════════════════════════════
+-- Résolution de chemins tronqués (soft-wrap terminal)
+-- ═══════════════════════════════════════════════════════════════════
+
+local wezterm_ok, wezterm = pcall(require, "wezterm")
+
+local function fs_run(args)
+	if not wezterm_ok then return false, "", "" end
+	local ok, stdout, stderr = wezterm.run_child_process(args)
+	return ok, stdout or "", stderr or ""
+end
+
+local function fs_is_file(p)
+	local ok, _, _ = fs_run({ "/bin/test", "-f", p })
+	return ok
+end
+
+local function fs_is_dir(p)
+	local ok, _, _ = fs_run({ "/bin/test", "-d", p })
+	return ok
+end
+
+local function fs_list(dir)
+	local ok, stdout, _ = fs_run({ "/bin/ls", "-1p", dir })
+	if not ok then return {} end
+	local entries = {}
+	for entry in stdout:gmatch("[^\n]+") do
+		table.insert(entries, {
+			name = entry:gsub("/$", ""),
+			is_dir = entry:sub(-1) == "/",
+		})
+	end
+	return entries
+end
+
+--- Tente de reconstruire un chemin tronqué par le soft-wrap terminal.
+--- WezTerm applique les hyperlink_rules par ligne visuelle : la regex
+--- s'arrête à la limite de colonne (ex: ".../WorkPal/S" au lieu de
+--- ".../WorkPal/Search/RecipeSearchDocument.swift").
+---
+--- Étapes :
+---   1. Chemin est un fichier → ok
+---   2. Chemin n'existe pas → cherche dans le parent un nom avec ce préfixe
+---   3. Résultat est un dossier avec 1 seul fichier → ouvre ce fichier
+--- @param path string Chemin potentiellement tronqué
+--- @return string Chemin résolu (ou original si échec)
+function M.resolve_path(path)
+	if fs_is_file(path) then return path end
+
+	local resolved = path
+
+	-- Étape 2 : expansion du composant tronqué
+	if not fs_is_dir(path) then
+		local parent = path:match("^(.*)/[^/]+$")
+		local prefix = path:match("^.*/([^/]+)$")
+
+		if parent and prefix and prefix ~= "" and fs_is_dir(parent) then
+			for _, entry in ipairs(fs_list(parent)) do
+				if #entry.name > #prefix and entry.name:sub(1, #prefix) == prefix then
+					resolved = parent .. "/" .. entry.name
+					break
+				end
+			end
+		end
+	end
+
+	-- Étape 3 : si c'est un dossier avec un seul fichier, l'utiliser
+	if fs_is_dir(resolved) then
+		local files = {}
+		for _, entry in ipairs(fs_list(resolved)) do
+			if not entry.is_dir then
+				table.insert(files, resolved .. "/" .. entry.name)
+			end
+		end
+		if #files == 1 then return files[1] end
+	end
+
+	return resolved
+end
+
+-- ═══════════════════════════════════════════════════════════════════
 -- Helpers pour les extensions de fichiers
 -- ═══════════════════════════════════════════════════════════════════
 

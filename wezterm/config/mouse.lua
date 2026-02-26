@@ -11,6 +11,7 @@
 
 local wezterm = require("wezterm")
 local act = wezterm.action
+local helpers = require("utils.helpers")
 local M = {}
 
 function M.apply(config)
@@ -74,6 +75,7 @@ function M.apply(config)
         local flat = sel:gsub("\r?\n%s*", ""):gsub("^%s+", ""):gsub("%s+$", "")
         local file_path = flat:match("(/[%w%.%-%_%@~%%/]+)")
         if not file_path then return end
+        file_path = helpers.resolve_path(file_path)
         window:perform_action(
           wezterm.action.SpawnCommandInNewTab({ args = { "nvim", file_path } }),
           pane
@@ -105,7 +107,7 @@ function M.apply(config)
           return
         end
 
-        -- Ouvre dans un nouvel onglet neovim
+        file_path = helpers.resolve_path(file_path)
         window:perform_action(
           act.SpawnCommandInNewTab({ args = { "nvim", file_path } }),
           pane
