@@ -263,64 +263,28 @@ function M.get_keys()
     },
 
     -- ═══════════════════════════════════════════════════════════════════
-    -- LEADER+p : picker fuzzy de tous les chemins absolus visibles.
-    -- Utilise pane:get_logical_lines_as_text() qui joint les lignes
-    -- soft-wrappées → trouve les chemins complets même wrappés.
-    -- Joint aussi les hard-newlines d'agents (pattern: fin / + indent).
-    -- Usage : CTRL+B puis p → fuzzy search → Enter pour ouvrir
+    -- LEADER+p : QuickSelect — highlight toutes les paths absolues de
+    -- l'écran et ouvre celle que l'utilisateur choisit dans neovim.
+    -- Avantage : utilise les lignes logiques (soft-wrap inclus) → trouve
+    -- les chemins complets même s'ils passent à la ligne visuellement.
+    -- Usage : CTRL+B puis p → appuyer la lettre à côté du chemin voulu
     -- ═══════════════════════════════════════════════════════════════════
     {
       key = "p",
       mods = "LEADER",
-      action = wezterm.action_callback(function(window, pane)
-        -- Récupère les lignes logiques (joint le soft-wrap)
-        local text = ""
-        local ok = pcall(function() text = pane:get_logical_lines_as_text(300) end)
-
-        if not ok or text == "" then
-          -- Fallback : QuickSelect classique si l'API n'est pas dispo
-          window:perform_action(wezterm.action.QuickSelectArgs({
-            label = "ouvrir dans nvim",
-            patterns = { "/[\\w./_\\-@~%]+" },
-            action = wezterm.action_callback(function(win, p)
-              local path = win:get_selection_text_for_pane(p)
-              if path and path ~= "" then
-                win:perform_action(
-                  wezterm.action.SpawnCommandInNewTab({ args = { "nvim", path:gsub("%s+", "") } }), p
-                )
-              end
-            end),
-          }), pane)
-          return
-        end
-
-        -- Joint les hard-newlines des agents (chemin/-\n    suite)
-        text = text:gsub("/\n%s+([^%s/\n])", "/%1")
-
-        -- Extrait tous les chemins absolus uniques
-        local paths, seen = {}, {}
-        for path in text:gmatch("(/[%w./_%-@~%%]+)") do
-          if not seen[path] and #path > 5 then
-            seen[path] = true
-            table.insert(paths, { id = path, label = path })
-          end
-        end
-
-        if #paths == 0 then return end
-
-        window:perform_action(wezterm.action.InputSelector({
-          title = "  Ouvrir dans neovim",
-          choices = paths,
-          fuzzy = true,
-          action = wezterm.action_callback(function(win, p, id, _label)
-            if id then
-              win:perform_action(
-                wezterm.action.SpawnCommandInNewTab({ args = { "nvim", id } }), p
-              )
-            end
-          end),
-        }), pane)
-      end),
+      action = wezterm.action.QuickSelectArgs({
+        label = "ouvrir fichier dans nvim",
+        patterns = { "/[\\w./_\\-@~%]+" },
+        action = wezterm.action_callback(function(window, pane)
+          local path = window:get_selection_text_for_pane(pane)
+          if not path or path == "" then return end
+          path = path:gsub("\r?\n%s*", ""):gsub("^%s+", ""):gsub("%s+$", "")
+          window:perform_action(
+            wezterm.action.SpawnCommandInNewTab({ args = { "nvim", path } }),
+            pane
+          )
+        end),
+      }),
     },
   }
 end
