@@ -274,14 +274,34 @@ function M.get_keys()
       mods = "LEADER",
       action = wezterm.action.QuickSelectArgs({
         label = "ouvrir fichier dans nvim",
-        -- Requiert /Users/ et une extension → élimine tous les fragments tronqués
-        patterns = { "/Users/[\\w./_\\-@~%]+\\.[\\w]{1,10}" },
+        -- Matche le début du chemin (pas d'extension requise : le chemin peut être
+        -- tronqué avant elle). La complétion via get_logical_lines_as_text() retrouve
+        -- le chemin complet même si le soft-wrap coupe au milieu.
+        patterns = { "/Users/[\\w./_\\-@~%]+" },
         action = wezterm.action_callback(function(window, pane)
-          local path = window:get_selection_text_for_pane(pane)
-          if not path or path == "" then return end
-          path = path:gsub("\r?\n%s*", ""):gsub("^%s+", ""):gsub("%s+$", "")
+          local partial = window:get_selection_text_for_pane(pane)
+          if not partial or partial == "" then return end
+          partial = partial:gsub("\r?\n%s*", ""):gsub("^%s+", ""):gsub("%s+$", "")
+
+          -- Complète un chemin tronqué par le soft-wrap :
+          -- get_lines_as_text() retourne les lignes visuelles ; en supprimant
+          -- les \n on colle toutes les lignes ensembles → le chemin wrappé
+          -- devient une seule chaîne dans laquelle on cherche le suffixe manquant.
+          local full_path = partial
+          local ok, raw = pcall(function()
+            return pane:get_lines_as_text(100)
+          end)
+          if ok and raw then
+            local flat = raw:gsub("[ \t]*\r?\n[ \t]*", "")
+            local escaped = partial:gsub("([%.%+%?%*%[%]%(%)%^%$%%%-])", "%%%1")
+            local suffix = flat:match(escaped .. "([%w%.%-%_%@~%%/]*)")
+            if suffix and suffix ~= "" then
+              full_path = partial .. suffix
+            end
+          end
+
           window:perform_action(
-            wezterm.action.SpawnCommandInNewTab({ args = { "nvim", path } }),
+            wezterm.action.SpawnCommandInNewTab({ args = { "nvim", full_path } }),
             pane
           )
         end),
