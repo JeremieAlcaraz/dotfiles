@@ -6,41 +6,75 @@
 local wezterm = require("wezterm")
 local M = {}
 
--- WezTerm applique les hyperlink_rules PAR LIGNE VISUELLE (physique).
--- Quand un chemin dépasse la largeur du terminal, la regex s'arrête à $
--- (fin de ligne) et capture un chemin tronqué, ex: "/foo/Search/S".
+-- Helpers filesystem (synchrones via wezterm.run_child_process)
+local function fs_exists(p)
+	local ok, _, _ = wezterm.run_child_process({ "/bin/test", "-e", p })
+	return ok
+end
+
+local function fs_is_file(p)
+	local ok, _, _ = wezterm.run_child_process({ "/bin/test", "-f", p })
+	return ok
+end
+
+local function fs_list(dir)
+	local ok, stdout, _ = wezterm.run_child_process({ "/bin/ls", "-1p", dir })
+	if not ok or not stdout then return {} end
+	local entries = {}
+	for entry in stdout:gmatch("[^\n]+") do
+		table.insert(entries, {
+			name = entry:gsub("/$", ""),
+			is_dir = entry:sub(-1) == "/",
+		})
+	end
+	return entries
+end
+
+-- Tente de reconstruire un chemin potentiellement tronqué par le soft-wrap.
+-- WezTerm applique hyperlink_rules par ligne visuelle : la regex s'arrête
+-- à la limite de colonne, capturant un chemin partiel (ex: ".../WorkPal/S").
 --
--- resolve_path() tente de reconstruire le chemin complet :
---   1. Le chemin existe tel quel → l'utiliser directement
---   2. Sinon : chercher dans le répertoire parent un fichier/dossier
---      dont le nom commence par le préfixe tronqué
+-- Logique :
+--   1. Le chemin est un fichier qui existe → l'utiliser
+--   2. Le chemin n'existe pas → chercher dans le parent un nom commençant
+--      par le préfixe (ex: "S" → "Search/")
+--   3. Si le résultat est un dossier avec UN seul fichier → ouvrir ce fichier
+--   4. Sinon → utiliser le dossier (nvim affichera l'explorateur)
 local function resolve_path(path)
-	-- Vérification d'existence directe
-	local ok, _, _ = wezterm.run_child_process({ "/bin/test", "-e", path })
-	if ok then return path end
+	-- Cas 1 : existe tel quel comme fichier
+	if fs_is_file(path) then return path end
 
-	-- Chemin tronqué : extraire répertoire parent + préfixe du dernier composant
-	local parent = path:match("^(.*)/[^/]+$")
-	local prefix = path:match("^.*/([^/]+)$")
-	if not parent or not prefix or prefix == "" then return path end
+	local resolved = path
 
-	-- Vérifier que le répertoire parent existe
-	local parent_ok, _, _ = wezterm.run_child_process({ "/bin/test", "-d", parent })
-	if not parent_ok then return path end
+	-- Cas 2 : n'existe pas → expansion du dernier composant tronqué
+	if not fs_exists(path) then
+		local parent = path:match("^(.*)/[^/]+$")
+		local prefix = path:match("^.*/([^/]+)$")
 
-	-- Lister le répertoire et trouver le premier fichier commençant par le préfixe
-	local list_ok, stdout, _ = wezterm.run_child_process({ "/bin/ls", "-1p", parent })
-	if not list_ok or not stdout then return path end
-
-	for filename in stdout:gmatch("[^\n]+") do
-		-- Ignorer les entrées qui sont juste "/" (sous-dossiers dans ls -p)
-		local name = filename:gsub("/$", "")
-		if #name > #prefix and name:sub(1, #prefix) == prefix then
-			return parent .. "/" .. name
+		if parent and prefix and prefix ~= "" then
+			for _, entry in ipairs(fs_list(parent)) do
+				if #entry.name > #prefix and entry.name:sub(1, #prefix) == prefix then
+					resolved = parent .. "/" .. entry.name
+					break
+				end
+			end
 		end
 	end
 
-	return path
+	-- Cas 3 : résultat est un dossier → chercher le seul fichier dedans
+	if fs_exists(resolved) and not fs_is_file(resolved) then
+		local files = {}
+		for _, entry in ipairs(fs_list(resolved)) do
+			if not entry.is_dir then
+				table.insert(files, resolved .. "/" .. entry.name)
+			end
+		end
+		if #files == 1 then
+			return files[1]
+		end
+	end
+
+	return resolved
 end
 
 -- Handler global : intercepte les URIs nvim:// au clic
@@ -65,7 +99,7 @@ wezterm.on("open-uri", function(window, pane, uri)
 		line = nil
 	end
 
-	-- Tente de résoudre les chemins tronqués par le soft-wrap terminal
+	-- Résolution du chemin tronqué
 	path = resolve_path(path)
 
 	local args
@@ -87,7 +121,6 @@ function M.apply(config)
 	local rules = wezterm.default_hyperlink_rules()
 
 	-- Détecte les chemins absolus Unix/macOS, avec numéro de ligne optionnel.
-	-- Ex: /Users/foo/bar.lua  /home/foo/baz.md:42  /tmp/file.py:10:3
 	-- Note: appliqué par ligne visuelle → resolve_path() gère la troncature
 	table.insert(rules, {
 		regex = [[((?:/[\w.\-_@~%]+)+(?::\d+(?::\d+)?)?)(?=[\s()\[\]{}"'`<>]|$)]],

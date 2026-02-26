@@ -61,6 +61,27 @@ function M.apply(config)
       action = act.ExtendSelectionToMouseCursor("Cell") },
 
     -- ════════════════════════════════════════════════════════════════
+    -- CMD+clic (SUPER) : sélectionne la ligne logique entière (inclut
+    -- les lignes soft-wrappées) puis ouvre le chemin dans nvim.
+    -- Plus fiable que CTRL+clic pour les chemins qui passent à la ligne.
+    -- ════════════════════════════════════════════════════════════════
+    { event = { Down = { streak = 1, button = "Left" } }, mods = "SUPER",
+      action = act.SelectTextAtMouseCursor("Line") },
+    { event = { Up = { streak = 1, button = "Left" } }, mods = "SUPER",
+      action = wezterm.action_callback(function(window, pane)
+        local sel = window:get_selection_text_for_pane(pane)
+        if not sel or sel == "" then return end
+        local flat = sel:gsub("\r?\n%s*", ""):gsub("^%s+", ""):gsub("%s+$", "")
+        local file_path = flat:match("(/[%w%.%-%_%@~%%/]+)")
+        if not file_path then return end
+        window:perform_action(
+          wezterm.action.SpawnCommandInNewTab({ args = { "nvim", file_path } }),
+          pane
+        )
+      end),
+    },
+
+    -- ════════════════════════════════════════════════════════════════
     -- Triple-clic (Up) : si la ligne contient un chemin absolu complet,
     -- l'ouvre dans nvim. Sinon : comportement normal (sélection conservée).
     --
