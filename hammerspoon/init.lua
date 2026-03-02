@@ -102,29 +102,20 @@ hs.hotkey.bind({ "alt" }, "space", toggleWezTermInCurrentSpace)
 local KANATA_HUD_PYTHON = "~/.local/bin/python3"
 local KANATA_HUD_SCRIPT = "~/Development/_programmation/tries/2026-03-02-kanata/tools/hud.py"
 
-local function findKanataHudWindow()
-	for _, win in ipairs(hs.window.allWindows()) do
-		if win:title() == "Kanata HUD" then
-			return win
-		end
+local function kanataHudPids()
+	local out = hs.execute('/usr/bin/pgrep -f "' .. KANATA_HUD_SCRIPT .. '"')
+	local pids = {}
+	for pid in (out or ""):gmatch("%d+") do
+		table.insert(pids, pid)
 	end
-
-	return nil
+	return pids
 end
 
 local function toggleKanataHud()
-	local win = findKanataHudWindow()
-	if win then
-		local app = win:application()
-		if app and not app:isHidden() then
-			app:hide()
-		else
-			if app then
-				app:unhide()
-				app:activate(true)
-			end
-			win:raise()
-			win:focus()
+	local pids = kanataHudPids()
+	if #pids > 0 then
+		for _, pid in ipairs(pids) do
+			hs.execute('/bin/kill "' .. pid .. '"')
 		end
 		return
 	end
