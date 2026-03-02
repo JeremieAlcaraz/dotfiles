@@ -103,7 +103,7 @@ hs.hotkey.bind({ "alt" }, "space", toggleWezTermInCurrentSpace)
 local KANATA_HUD_HOST = "127.0.0.1"
 local KANATA_HUD_PORT = 7070
 local KANATA_HUD_WIDTH = 560
-local KANATA_HUD_HEIGHT = 408
+local KANATA_HUD_HEIGHT = 532
 local KANATA_HUD_MARGIN_X = 28
 local KANATA_HUD_MARGIN_Y = 28
 local KANATA_HUD_READ_TAG = 1
@@ -217,10 +217,10 @@ local function kanataHudHtml()
       position: relative;
       z-index: 1;
       height: 100%;
-      padding: 18px 18px 18px;
+      padding: 18px 18px 20px;
       display: grid;
       grid-template-rows: auto auto 1fr;
-      gap: 14px;
+      gap: 16px;
     }
 
     .topbar {
@@ -273,8 +273,8 @@ local function kanataHudHtml()
       grid-template-columns: 1fr auto;
       gap: 14px;
       align-items: end;
-      padding: 16px 16px 14px;
-      border-radius: 24px;
+      padding: 14px 14px 12px;
+      border-radius: 22px;
       background:
         linear-gradient(135deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02)),
         rgba(255, 255, 255, 0.02);
@@ -282,29 +282,29 @@ local function kanataHudHtml()
     }
 
     .eyebrow {
-      margin: 0 0 8px;
+      margin: 0 0 6px;
       color: var(--muted);
-      font-size: 10px;
+      font-size: 9px;
       font-weight: 700;
-      letter-spacing: 0.22em;
+      letter-spacing: 0.18em;
       text-transform: uppercase;
     }
 
     .layer {
       margin: 0;
       color: var(--ink);
-      font-size: 58px;
-      line-height: 0.9;
-      font-weight: 700;
-      letter-spacing: -0.06em;
+      font-size: 42px;
+      line-height: 0.95;
+      font-weight: 680;
+      letter-spacing: -0.045em;
       text-transform: lowercase;
       text-wrap: balance;
     }
 
     .pulse {
-      width: 84px;
-      height: 84px;
-      border-radius: 24px;
+      width: 68px;
+      height: 68px;
+      border-radius: 20px;
       background:
         radial-gradient(circle at 30% 30%, rgba(145, 243, 219, 0.9), rgba(145, 243, 219, 0.12) 38%, transparent 62%),
         linear-gradient(180deg, rgba(121, 167, 255, 0.18), rgba(121, 167, 255, 0.02));
@@ -315,13 +315,13 @@ local function kanataHudHtml()
 
     .feed {
       min-height: 0;
-      padding: 14px 16px 14px;
+      padding: 14px 16px 16px;
       border-radius: 22px;
       background: rgba(255, 255, 255, 0.035);
       border: 1px solid rgba(255, 255, 255, 0.045);
       display: grid;
       grid-template-rows: auto 1fr;
-      gap: 10px;
+      gap: 12px;
     }
 
     .feed-head {
@@ -348,7 +348,7 @@ local function kanataHudHtml()
 
     .events {
       display: grid;
-      gap: 7px;
+      gap: 8px;
       align-content: start;
     }
 
@@ -357,7 +357,7 @@ local function kanataHudHtml()
       grid-template-columns: auto 1fr;
       gap: 10px;
       align-items: start;
-      padding: 9px 11px;
+      padding: 11px 12px;
       border-radius: 14px;
       background: rgba(255, 255, 255, 0.03);
       border: 1px solid rgba(255, 255, 255, 0.04);
