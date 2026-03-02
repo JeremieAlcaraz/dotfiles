@@ -98,6 +98,43 @@ end
 hs.hotkey.bind({ "alt" }, "space", toggleWezTermInCurrentSpace)
 
 ---
+
+local KANATA_HUD_PYTHON = "~/.local/bin/python3"
+local KANATA_HUD_SCRIPT = "~/Development/_programmation/tries/2026-03-02-kanata/tools/hud.py"
+
+local function findKanataHudWindow()
+	for _, win in ipairs(hs.window.allWindows()) do
+		if win:title() == "Kanata HUD" then
+			return win
+		end
+	end
+
+	return nil
+end
+
+local function toggleKanataHud()
+	local win = findKanataHudWindow()
+	if win then
+		local app = win:application()
+		if app and hs.application.frontmostApplication() == app then
+			app:hide()
+		else
+			if app then
+				app:unhide()
+				app:activate(true)
+			end
+			win:raise()
+			win:focus()
+		end
+		return
+	end
+
+	hs.task.new(KANATA_HUD_PYTHON, nil, { KANATA_HUD_SCRIPT }):start()
+end
+
+hs.hotkey.bind({ "cmd", "shift" }, "W", toggleKanataHud)
+
+---
 -- -- === Toggle du launcher wezterm (ALT+Space) ===============================
 --
 -- local WEZBIN = "/Applications/WezTerm.app/Contents/MacOS/wezterm-gui"
@@ -167,4 +204,3 @@ end
 -- Raccourcis (garde ceux qui marchent chez toi)
 hs.hotkey.bind({"ctrl","cmd"}, "P", function() focusOrLaunch(ZEN_PRO) end) -- Pro
 hs.hotkey.bind({"ctrl","cmd"}, "D", function() focusOrLaunch(ZEN_PER) end) -- Perso
-
