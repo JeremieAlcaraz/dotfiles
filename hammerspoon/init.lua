@@ -105,6 +105,7 @@ local KANATA_HUD_WIDTH = 560
 local KANATA_HUD_HEIGHT = 320
 local KANATA_HUD_MARGIN_X = 28
 local KANATA_HUD_MARGIN_Y = 28
+local KANATA_HUD_READ_TAG = 1
 
 local kanataHudState = {
 	view = nil,
@@ -536,7 +537,7 @@ end
 
 local function readKanataHudStream()
 	if kanataHudState.socket then
-		kanataHudState.socket:read("\n", "kanata-line")
+		kanataHudState.socket:read("\n", KANATA_HUD_READ_TAG)
 	end
 end
 
@@ -563,7 +564,7 @@ local function connectKanataHud()
 	renderKanataHud()
 
 	local client
-	client = hs.socket.new(function(data)
+	client = hs.socket.new(function(data, _tag)
 		if type(data) ~= "string" then
 			return
 		end
