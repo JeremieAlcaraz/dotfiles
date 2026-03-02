@@ -227,6 +227,13 @@ if.app-id = 'com.raycast.macos'
 if.window-title-regex-substring = '^AI Chat$'
 run = 'layout floating'
 
+# Kanata HUD should stay as a floating overlay.
+# App ID can be verified with: aerospace list-apps | rg -i python
+[[on-window-detected]]
+if.app-id = 'org.python.python'
+if.window-title-regex-substring = '^Kanata HUD$'
+run = 'layout floating'
+
 # [[on-window-detected]]
 # if.app-id = 'company.thebrowser.Browser'
 # run = 'move-node-to-workspace 1'
