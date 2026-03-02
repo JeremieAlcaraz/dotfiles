@@ -99,28 +99,533 @@ hs.hotkey.bind({ "alt" }, "space", toggleWezTermInCurrentSpace)
 
 ---
 
-local KANATA_HUD_PYTHON = "~/.local/bin/python3"
-local KANATA_HUD_SCRIPT = "~/Development/_programmation/tries/2026-03-02-kanata/tools/hud.py"
+local KANATA_HUD_HOST = "127.0.0.1"
+local KANATA_HUD_PORT = 7070
+local KANATA_HUD_WIDTH = 560
+local KANATA_HUD_HEIGHT = 320
+local KANATA_HUD_MARGIN_X = 28
+local KANATA_HUD_MARGIN_Y = 28
 
-local function kanataHudPids()
-	local out = hs.execute('/usr/bin/pgrep -f "' .. KANATA_HUD_SCRIPT .. '"')
-	local pids = {}
-	for pid in (out or ""):gmatch("%d+") do
-		table.insert(pids, pid)
+local kanataHudState = {
+	view = nil,
+	socket = nil,
+	buffer = "",
+	visible = false,
+	connected = false,
+	currentLayer = "base",
+	status = "waiting for Kanata TCP",
+	events = {
+		"HUD ready",
+		("Press Cmd+Shift+W to hide or show"),
+	},
+}
+
+local function kanataHudPushEvent(message)
+	table.insert(kanataHudState.events, 1, message)
+	while #kanataHudState.events > 4 do
+		table.remove(kanataHudState.events)
 	end
-	return pids
 end
 
-local function toggleKanataHud()
-	local pids = kanataHudPids()
-	if #pids > 0 then
-		for _, pid in ipairs(pids) do
-			hs.execute('/bin/kill "' .. pid .. '"')
-		end
+local function kanataHudFrame()
+	local screen = hs.mouse.getCurrentScreen() or hs.screen.mainScreen()
+	local frame = screen:frame()
+
+	return {
+		x = frame.x + frame.w - KANATA_HUD_WIDTH - KANATA_HUD_MARGIN_X,
+		y = frame.y + KANATA_HUD_MARGIN_Y,
+		w = KANATA_HUD_WIDTH,
+		h = KANATA_HUD_HEIGHT,
+	}
+end
+
+local function kanataHudHtml()
+	return [[
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: rgba(7, 10, 14, 0.82);
+      --panel: rgba(14, 19, 26, 0.86);
+      --line: rgba(150, 214, 255, 0.16);
+      --ink: #f7fbff;
+      --muted: #88a2b6;
+      --accent: #91f3db;
+      --accent-2: #79a7ff;
+      --warn: #ffd98f;
+      --shadow: rgba(4, 8, 13, 0.56);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      background: transparent;
+      overflow: hidden;
+      user-select: none;
+      font-family: "SF Pro Display", "Avenir Next", sans-serif;
+    }
+
+    body {
+      padding: 18px;
+      display: grid;
+      place-items: stretch;
+    }
+
+    .panel {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 28px;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at top left, rgba(121, 167, 255, 0.18), transparent 38%),
+        radial-gradient(circle at 78% 24%, rgba(145, 243, 219, 0.18), transparent 34%),
+        linear-gradient(145deg, rgba(9, 13, 18, 0.94), rgba(12, 16, 22, 0.82));
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow:
+        0 28px 60px var(--shadow),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.03);
+      backdrop-filter: blur(28px) saturate(135%);
+      -webkit-backdrop-filter: blur(28px) saturate(135%);
+    }
+
+    .panel::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(90deg, transparent 0, transparent calc(100% - 1px), rgba(255, 255, 255, 0.03) 100%),
+        linear-gradient(transparent 0, transparent calc(100% - 1px), rgba(255, 255, 255, 0.03) 100%);
+      background-size: 100% 100%, 100% 100%;
+      pointer-events: none;
+    }
+
+    .content {
+      position: relative;
+      z-index: 1;
+      height: 100%;
+      padding: 20px 22px 22px;
+      display: grid;
+      grid-template-rows: auto auto 1fr;
+      gap: 16px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 36px;
+      padding: 0 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    .badge-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--warn);
+      box-shadow: 0 0 18px rgba(255, 217, 143, 0.6);
+      flex: none;
+    }
+
+    .badge.online .badge-dot {
+      background: var(--accent);
+      box-shadow: 0 0 20px rgba(145, 243, 219, 0.7);
+    }
+
+    .meta {
+      color: var(--muted);
+      font-family: "SF Mono", "IBM Plex Mono", monospace;
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      text-align: right;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 16px;
+      align-items: end;
+      padding: 18px 18px 16px;
+      border-radius: 24px;
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02)),
+        rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--line);
+    }
+
+    .eyebrow {
+      margin: 0 0 8px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+    }
+
+    .layer {
+      margin: 0;
+      color: var(--ink);
+      font-size: 68px;
+      line-height: 0.9;
+      font-weight: 700;
+      letter-spacing: -0.06em;
+      text-transform: lowercase;
+      text-wrap: balance;
+    }
+
+    .pulse {
+      width: 96px;
+      height: 96px;
+      border-radius: 28px;
+      background:
+        radial-gradient(circle at 30% 30%, rgba(145, 243, 219, 0.9), rgba(145, 243, 219, 0.12) 38%, transparent 62%),
+        linear-gradient(180deg, rgba(121, 167, 255, 0.18), rgba(121, 167, 255, 0.02));
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.1),
+        0 14px 28px rgba(5, 10, 18, 0.36);
+    }
+
+    .feed {
+      min-height: 0;
+      padding: 16px 18px 14px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      display: grid;
+      grid-template-rows: auto 1fr;
+      gap: 12px;
+    }
+
+    .feed-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .feed-title {
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .feed-hint {
+      color: var(--muted);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .events {
+      display: grid;
+      gap: 8px;
+      align-content: start;
+    }
+
+    .event {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 12px;
+      align-items: start;
+      padding: 10px 12px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      color: #d6e2ec;
+      font-family: "SF Mono", "IBM Plex Mono", monospace;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .event-index {
+      color: var(--accent-2);
+      opacity: 0.9;
+    }
+
+    .empty {
+      color: var(--muted);
+      font-family: "SF Mono", "IBM Plex Mono", monospace;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="panel">
+    <div class="content">
+      <div class="topbar">
+        <div id="badge" class="badge">
+          <span class="badge-dot"></span>
+          <span id="badgeLabel">Offline</span>
+        </div>
+        <div id="status" class="meta">waiting for Kanata TCP</div>
+      </div>
+
+      <section class="hero">
+        <div>
+          <p class="eyebrow">Active Layer</p>
+          <h1 id="layer" class="layer">base</h1>
+        </div>
+        <div class="pulse" aria-hidden="true"></div>
+      </section>
+
+      <section class="feed">
+        <div class="feed-head">
+          <div class="feed-title">Live Feed</div>
+          <div class="feed-hint">Cmd+Shift+W</div>
+        </div>
+        <div id="events" class="events"></div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const badge = document.getElementById("badge");
+    const badgeLabel = document.getElementById("badgeLabel");
+    const layer = document.getElementById("layer");
+    const status = document.getElementById("status");
+    const events = document.getElementById("events");
+
+    function renderEvents(items) {
+      if (!items || items.length === 0) {
+        events.innerHTML = '<div class="empty">No events yet.</div>';
+        return;
+      }
+
+      const escapeHtml = (value) =>
+        String(value)
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;");
+
+      events.innerHTML = items
+        .map((item, index) => (
+          '<div class="event">' +
+            '<div class="event-index">0' + (index + 1) + '</div>' +
+            '<div>' + escapeHtml(item) + '</div>' +
+          '</div>'
+        ))
+        .join("");
+    }
+
+    window.KanataHUD = {
+      update(payload) {
+        const online = !!payload.connected;
+        badge.classList.toggle("online", online);
+        badgeLabel.textContent = online ? "Live" : "Offline";
+        layer.textContent = payload.layer || "base";
+        status.textContent = payload.status || "waiting for Kanata TCP";
+        renderEvents(payload.events || []);
+      }
+    };
+  </script>
+</body>
+</html>
+]]
+end
+
+local function kanataHudPayload()
+	return {
+		connected = kanataHudState.connected,
+		layer = kanataHudState.currentLayer,
+		status = kanataHudState.status,
+		events = kanataHudState.events,
+	}
+end
+
+local function renderKanataHud()
+	if not kanataHudState.view then
 		return
 	end
 
-	hs.task.new(KANATA_HUD_PYTHON, nil, { KANATA_HUD_SCRIPT }):start()
+	local payload = hs.json.encode(kanataHudPayload())
+	if not payload then
+		return
+	end
+
+	kanataHudState.view:evaluateJavaScript(
+		"window.KanataHUD && window.KanataHUD.update(" .. payload .. ");"
+	)
+end
+
+local function ensureKanataHudView()
+	if kanataHudState.view then
+		return kanataHudState.view
+	end
+
+	kanataHudState.view = hs.webview
+		.new(kanataHudFrame())
+		:windowTitle("Kanata HUD")
+		:windowStyle({ "borderless", "nonactivating" })
+		:behaviorAsLabels({
+			"canJoinAllSpaces",
+			"stationary",
+			"ignoresCycle",
+			"fullScreenAuxiliary",
+		})
+		:level(hs.drawing.windowLevels.status)
+		:shadow(true)
+		:transparent(true)
+		:closeOnEscape(false)
+		:allowTextEntry(false)
+		:html(kanataHudHtml())
+
+	hs.timer.doAfter(0.05, renderKanataHud)
+	return kanataHudState.view
+end
+
+local function positionKanataHud()
+	if kanataHudState.view then
+		kanataHudState.view:frame(kanataHudFrame())
+	end
+end
+
+local function recordKanataHudRaw(message)
+	kanataHudPushEvent(message)
+	renderKanataHud()
+end
+
+local function handleKanataHudEvent(event)
+	if event.LayerChange then
+		local layer = event.LayerChange.new or "?"
+		kanataHudState.currentLayer = layer
+		kanataHudPushEvent("layer -> " .. layer)
+	elseif event.MessagePush then
+		local message = event.MessagePush.message or tostring(event.MessagePush)
+		kanataHudPushEvent("message -> " .. message)
+	elseif event.CurrentLayerInfo then
+		local layer = event.CurrentLayerInfo.name or "?"
+		kanataHudState.currentLayer = layer
+		kanataHudPushEvent("current -> " .. layer)
+	else
+		local payload = hs.json.encode(event) or "{ event }"
+		kanataHudPushEvent("event -> " .. payload)
+	end
+
+	renderKanataHud()
+end
+
+local function readKanataHudStream()
+	if kanataHudState.socket then
+		kanataHudState.socket:read("\n", "kanata-line")
+	end
+end
+
+local function resetKanataHudSocket()
+	if kanataHudState.socket then
+		kanataHudState.socket:disconnect()
+	end
+
+	kanataHudState.socket = nil
+	kanataHudState.connected = false
+end
+
+local function connectKanataHud()
+	if kanataHudState.socket and kanataHudState.socket:connected() then
+		return
+	end
+
+	if kanataHudState.socket then
+		resetKanataHudSocket()
+	end
+
+	kanataHudState.status = ("connecting to %s:%d"):format(KANATA_HUD_HOST, KANATA_HUD_PORT)
+	kanataHudState.connected = false
+	renderKanataHud()
+
+	local client
+	client = hs.socket.new(function(data)
+		if type(data) ~= "string" then
+			return
+		end
+
+		local line = data:gsub("%s+$", "")
+		if line ~= "" then
+			local ok, event = pcall(hs.json.decode, line)
+			if ok and type(event) == "table" then
+				kanataHudState.connected = true
+				kanataHudState.status = ("live on %s:%d"):format(KANATA_HUD_HOST, KANATA_HUD_PORT)
+				handleKanataHudEvent(event)
+			else
+				recordKanataHudRaw("raw -> " .. line)
+			end
+		end
+
+		readKanataHudStream()
+	end)
+
+	local ok = pcall(function()
+		client:connect(KANATA_HUD_HOST, KANATA_HUD_PORT)
+	end)
+
+	if not ok then
+		kanataHudState.status = ("connection failed on %s:%d"):format(
+			KANATA_HUD_HOST,
+			KANATA_HUD_PORT
+		)
+		kanataHudPushEvent("start Kanata with `just start` or `just start-config ...`")
+		renderKanataHud()
+		return
+	end
+
+	kanataHudState.socket = client
+	readKanataHudStream()
+
+	hs.timer.doAfter(1.2, function()
+		if kanataHudState.socket == client and not kanataHudState.connected then
+			kanataHudState.status = ("waiting for %s:%d"):format(
+				KANATA_HUD_HOST,
+				KANATA_HUD_PORT
+			)
+			kanataHudPushEvent("start Kanata with `just start` or `just start-config ...`")
+			renderKanataHud()
+		end
+	end)
+end
+
+local function toggleKanataHud()
+	local view = ensureKanataHudView()
+
+	if kanataHudState.visible then
+		view:hide()
+		kanataHudState.visible = false
+		return
+	end
+
+	positionKanataHud()
+	view:show()
+	kanataHudState.visible = true
+	connectKanataHud()
+	renderKanataHud()
 end
 
 hs.hotkey.bind({ "cmd", "shift" }, "W", toggleKanataHud)
