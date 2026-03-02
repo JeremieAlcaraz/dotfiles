@@ -116,7 +116,7 @@ local function toggleKanataHud()
 	local win = findKanataHudWindow()
 	if win then
 		local app = win:application()
-		if app and hs.application.frontmostApplication() == app then
+		if app and not app:isHidden() then
 			app:hide()
 		else
 			if app then
