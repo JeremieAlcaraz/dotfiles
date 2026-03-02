@@ -1,5 +1,6 @@
 -- Hammerspoon config (XDG-aware)
 hs.loadSpoon("SpoonInstall")
+require("hs.ipc")
 local Install = spoon.SpoonInstall
 
 -- 1) déclare le repo local
@@ -102,7 +103,7 @@ hs.hotkey.bind({ "alt" }, "space", toggleWezTermInCurrentSpace)
 local KANATA_HUD_HOST = "127.0.0.1"
 local KANATA_HUD_PORT = 7070
 local KANATA_HUD_WIDTH = 560
-local KANATA_HUD_HEIGHT = 320
+local KANATA_HUD_HEIGHT = 408
 local KANATA_HUD_MARGIN_X = 28
 local KANATA_HUD_MARGIN_Y = 28
 local KANATA_HUD_READ_TAG = 1
@@ -178,7 +179,7 @@ local function kanataHudHtml()
     }
 
     body {
-      padding: 18px;
+      padding: 12px;
       display: grid;
       place-items: stretch;
     }
@@ -193,11 +194,10 @@ local function kanataHudHtml()
         radial-gradient(circle at top left, rgba(121, 167, 255, 0.18), transparent 38%),
         radial-gradient(circle at 78% 24%, rgba(145, 243, 219, 0.18), transparent 34%),
         linear-gradient(145deg, rgba(9, 13, 18, 0.94), rgba(12, 16, 22, 0.82));
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.05);
       box-shadow:
-        0 28px 60px var(--shadow),
-        inset 0 1px 0 rgba(255, 255, 255, 0.08),
-        inset 0 -1px 0 rgba(255, 255, 255, 0.03);
+        inset 0 1px 0 rgba(255, 255, 255, 0.06),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.02);
       backdrop-filter: blur(28px) saturate(135%);
       -webkit-backdrop-filter: blur(28px) saturate(135%);
     }
@@ -217,10 +217,10 @@ local function kanataHudHtml()
       position: relative;
       z-index: 1;
       height: 100%;
-      padding: 20px 22px 22px;
+      padding: 18px 18px 18px;
       display: grid;
       grid-template-rows: auto auto 1fr;
-      gap: 16px;
+      gap: 14px;
     }
 
     .topbar {
@@ -235,12 +235,12 @@ local function kanataHudHtml()
       align-items: center;
       gap: 8px;
       min-height: 36px;
-      padding: 0 14px;
+      padding: 0 13px;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.04);
       border: 1px solid rgba(255, 255, 255, 0.06);
       color: var(--muted);
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 600;
       letter-spacing: 0.16em;
       text-transform: uppercase;
@@ -263,7 +263,7 @@ local function kanataHudHtml()
     .meta {
       color: var(--muted);
       font-family: "SF Mono", "IBM Plex Mono", monospace;
-      font-size: 12px;
+      font-size: 11px;
       letter-spacing: 0.04em;
       text-align: right;
     }
@@ -271,29 +271,29 @@ local function kanataHudHtml()
     .hero {
       display: grid;
       grid-template-columns: 1fr auto;
-      gap: 16px;
+      gap: 14px;
       align-items: end;
-      padding: 18px 18px 16px;
+      padding: 16px 16px 14px;
       border-radius: 24px;
       background:
         linear-gradient(135deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02)),
         rgba(255, 255, 255, 0.02);
-      border: 1px solid var(--line);
+      border: 1px solid rgba(150, 214, 255, 0.12);
     }
 
     .eyebrow {
       margin: 0 0 8px;
       color: var(--muted);
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 700;
-      letter-spacing: 0.24em;
+      letter-spacing: 0.22em;
       text-transform: uppercase;
     }
 
     .layer {
       margin: 0;
       color: var(--ink);
-      font-size: 68px;
+      font-size: 58px;
       line-height: 0.9;
       font-weight: 700;
       letter-spacing: -0.06em;
@@ -302,27 +302,26 @@ local function kanataHudHtml()
     }
 
     .pulse {
-      width: 96px;
-      height: 96px;
-      border-radius: 28px;
+      width: 84px;
+      height: 84px;
+      border-radius: 24px;
       background:
         radial-gradient(circle at 30% 30%, rgba(145, 243, 219, 0.9), rgba(145, 243, 219, 0.12) 38%, transparent 62%),
         linear-gradient(180deg, rgba(121, 167, 255, 0.18), rgba(121, 167, 255, 0.02));
-      border: 1px solid rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.04);
       box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.1),
-        0 14px 28px rgba(5, 10, 18, 0.36);
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
 
     .feed {
       min-height: 0;
-      padding: 16px 18px 14px;
+      padding: 14px 16px 14px;
       border-radius: 22px;
       background: rgba(255, 255, 255, 0.035);
-      border: 1px solid rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.045);
       display: grid;
       grid-template-rows: auto 1fr;
-      gap: 12px;
+      gap: 10px;
     }
 
     .feed-head {
@@ -334,7 +333,7 @@ local function kanataHudHtml()
 
     .feed-title {
       color: var(--ink);
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 600;
       letter-spacing: 0.08em;
       text-transform: uppercase;
@@ -342,30 +341,30 @@ local function kanataHudHtml()
 
     .feed-hint {
       color: var(--muted);
-      font-size: 11px;
+      font-size: 10px;
       letter-spacing: 0.12em;
       text-transform: uppercase;
     }
 
     .events {
       display: grid;
-      gap: 8px;
+      gap: 7px;
       align-content: start;
     }
 
     .event {
       display: grid;
       grid-template-columns: auto 1fr;
-      gap: 12px;
+      gap: 10px;
       align-items: start;
-      padding: 10px 12px;
-      border-radius: 16px;
+      padding: 9px 11px;
+      border-radius: 14px;
       background: rgba(255, 255, 255, 0.03);
       border: 1px solid rgba(255, 255, 255, 0.04);
       color: #d6e2ec;
       font-family: "SF Mono", "IBM Plex Mono", monospace;
-      font-size: 12px;
-      line-height: 1.5;
+      font-size: 11px;
+      line-height: 1.45;
     }
 
     .event-index {
@@ -494,7 +493,7 @@ local function ensureKanataHudView()
 			"fullScreenAuxiliary",
 		})
 		:level(hs.drawing.windowLevels.status)
-		:shadow(true)
+		:shadow(false)
 		:transparent(true)
 		:closeOnEscape(false)
 		:allowTextEntry(false)
@@ -629,6 +628,7 @@ local function toggleKanataHud()
 	renderKanataHud()
 end
 
+kanataHudToggle = toggleKanataHud
 hs.hotkey.bind({ "cmd", "shift" }, "W", toggleKanataHud)
 
 ---
