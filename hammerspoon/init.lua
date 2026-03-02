@@ -284,7 +284,7 @@ local function kanataHudHtml()
     .eyebrow {
       margin: 0 0 6px;
       color: var(--muted);
-      font-size: 9px;
+      font-size: 8px;
       font-weight: 700;
       letter-spacing: 0.18em;
       text-transform: uppercase;
@@ -293,7 +293,7 @@ local function kanataHudHtml()
     .layer {
       margin: 0;
       color: var(--ink);
-      font-size: 42px;
+      font-size: 34px;
       line-height: 0.95;
       font-weight: 680;
       letter-spacing: -0.045em;
@@ -302,9 +302,9 @@ local function kanataHudHtml()
     }
 
     .pulse {
-      width: 68px;
-      height: 68px;
-      border-radius: 20px;
+      width: 54px;
+      height: 54px;
+      border-radius: 16px;
       background:
         radial-gradient(circle at 30% 30%, rgba(145, 243, 219, 0.9), rgba(145, 243, 219, 0.12) 38%, transparent 62%),
         linear-gradient(180deg, rgba(121, 167, 255, 0.18), rgba(121, 167, 255, 0.02));
