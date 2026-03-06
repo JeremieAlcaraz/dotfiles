@@ -707,83 +707,9 @@ local brootChooser = nil
 local brootAppsCache = nil
 local brootAppsCacheAt = 0
 local BROOT_APPS_CACHE_TTL = 30
-local BROOT_PICKER_RECENT_KEY = "brootPickerRecentApps"
-local BROOT_PICKER_EXT_KEY = "brootPickerExtToApp"
-local BROOT_PICKER_RECENT_MAX = 25
-local BROOT_FAVORITE_APPS = {
-  "Preview",
-  "Visual Studio Code",
-  "Cursor",
-  "Zed",
-  "TextEdit",
-}
-local BROOT_FAVORITES_RANK = {}
-for i, name in ipairs(BROOT_FAVORITE_APPS) do
-  BROOT_FAVORITES_RANK[name:lower()] = i
-end
 
 local function shellQuote(s)
   return "'" .. tostring(s):gsub("'", "'\\''") .. "'"
-end
-
-local function basename(path)
-  return tostring(path or ""):match("([^/]+)$") or tostring(path or "")
-end
-
-local function fileExtension(path)
-  local ext = tostring(path or ""):match("%.([^.\\/]+)$")
-  if not ext or ext == "" then
-    return nil
-  end
-  return ext:lower()
-end
-
-local function getRecentApps()
-  local v = hs.settings.get(BROOT_PICKER_RECENT_KEY)
-  if type(v) ~= "table" then
-    return {}
-  end
-  return v
-end
-
-local function saveRecentApps(recentApps)
-  hs.settings.set(BROOT_PICKER_RECENT_KEY, recentApps)
-end
-
-local function getExtensionMap()
-  local v = hs.settings.get(BROOT_PICKER_EXT_KEY)
-  if type(v) ~= "table" then
-    return {}
-  end
-  return v
-end
-
-local function saveExtensionMap(extMap)
-  hs.settings.set(BROOT_PICKER_EXT_KEY, extMap)
-end
-
-local function touchRecentApp(appPath)
-  local recent = getRecentApps()
-  local nextRecent = { appPath }
-  for _, p in ipairs(recent) do
-    if p ~= appPath then
-      table.insert(nextRecent, p)
-    end
-    if #nextRecent >= BROOT_PICKER_RECENT_MAX then
-      break
-    end
-  end
-  saveRecentApps(nextRecent)
-end
-
-local function rememberExtensionChoice(filePath, appPath)
-  local ext = fileExtension(filePath)
-  if not ext then
-    return
-  end
-  local extMap = getExtensionMap()
-  extMap[ext] = appPath
-  saveExtensionMap(extMap)
 end
 
 local function scanApplications()
@@ -802,13 +728,11 @@ local function scanApplications()
   for path in tostring(out or ""):gmatch("[^\n]+") do
     if not seen[path] then
       seen[path] = true
-      local info = hs.application.infoForBundlePath(path) or {}
-      local appName = info.CFBundleDisplayName or info.CFBundleName or (path:match("([^/]+)%.app$") or path)
+      local appName = path:match("([^/]+)%.app$") or path
       table.insert(choices, {
         text = appName,
+        subText = path,
         path = path,
-        bundleID = info.CFBundleIdentifier or "",
-        image = hs.image.imageFromAppBundle(path),
       })
     end
   end
@@ -832,65 +756,6 @@ local function openFileWithApp(appPath, filePath)
   hs.task.new("/usr/bin/open", nil, { "-a", appPath, filePath }):start()
 end
 
-local function rankedChoicesForFile(filePath)
-  local ext = fileExtension(filePath)
-  local extMap = getExtensionMap()
-  local extPreferredPath = ext and extMap[ext] or nil
-  local recent = getRecentApps()
-  local recentRank = {}
-  for i, p in ipairs(recent) do
-    recentRank[p] = i
-  end
-
-  local ranked = {}
-  for _, base in ipairs(getApplicationChoices()) do
-    local c = {
-      text = base.text,
-      path = base.path,
-      bundleID = base.bundleID,
-      image = base.image,
-    }
-    c._favoriteRank = BROOT_FAVORITES_RANK[c.text:lower()]
-    c._recentRank = recentRank[c.path]
-    c._isExtPreferred = (extPreferredPath ~= nil and c.path == extPreferredPath) or false
-
-    local tags = {}
-    if c._favoriteRank then
-      table.insert(tags, "favorite")
-    end
-    if c._isExtPreferred and ext then
-      table.insert(tags, "for ." .. ext)
-    end
-    if c._recentRank then
-      table.insert(tags, "recent")
-    end
-
-    local prefix = #tags > 0 and ("[" .. table.concat(tags, " · ") .. "] ") or ""
-    c.subText = prefix .. c.path
-    table.insert(ranked, c)
-  end
-
-  local INF = 10 ^ 9
-  table.sort(ranked, function(a, b)
-    local aFav = a._favoriteRank or INF
-    local bFav = b._favoriteRank or INF
-    if aFav ~= bFav then
-      return aFav < bFav
-    end
-    if a._isExtPreferred ~= b._isExtPreferred then
-      return a._isExtPreferred
-    end
-    local aRecent = a._recentRank or INF
-    local bRecent = b._recentRank or INF
-    if aRecent ~= bRecent then
-      return aRecent < bRecent
-    end
-    return a.text:lower() < b.text:lower()
-  end)
-
-  return ranked
-end
-
 local function showBrootAppChooser(filePath)
   local targetPath = tostring(filePath or "")
   if targetPath == "" then
@@ -898,7 +763,7 @@ local function showBrootAppChooser(filePath)
     return
   end
 
-  local choices = rankedChoicesForFile(targetPath)
+  local choices = getApplicationChoices()
   if #choices == 0 then
     hs.alert.show("No applications found")
     return
@@ -913,12 +778,10 @@ local function showBrootAppChooser(filePath)
     if not choice then
       return
     end
-    touchRecentApp(choice.path)
-    rememberExtensionChoice(targetPath, choice.path)
     openFileWithApp(choice.path, targetPath)
   end)
   brootChooser:choices(choices)
-  brootChooser:placeholderText("Open " .. basename(targetPath) .. " with app…")
+  brootChooser:placeholderText("Open with app…")
   brootChooser:searchSubText(true)
   brootChooser:show()
 end
