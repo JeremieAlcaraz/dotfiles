@@ -57,3 +57,6 @@ fi
 if [[ -n "$ZSH_DEBUGRC" ]]; then
   zprof
 fi
+
+# opencode
+export PATH=~/.opencode/bin:$PATH
