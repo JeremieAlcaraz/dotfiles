@@ -4,14 +4,29 @@
 -- IMPORTANT: définir mouse_bindings remplace TOUS les défauts WezTerm.
 -- Il faut donc explicitement les remettre + ajouter nos personnalisations.
 --
+-- Double-clic → sélectionne la ligne logique et la copie dans le clipboard
+-- en supprimant l'indentation de début et les espaces de fin.
 -- Triple-clic sur un chemin absolu → ouvre dans un nouvel onglet neovim.
--- Fonctionne pour les chemins sur une seule ligne.
 -- Pour les chemins wrappés (hard newlines agents) : SHIFT+clic + LEADER+o.
 -- ══════════════════════════════════════════════════════════════════════
 
 local wezterm = require("wezterm")
 local act = wezterm.action
 local M = {}
+
+local function copy_trimmed_selection(window, pane)
+  local sel = window:get_selection_text_for_pane(pane)
+  if not sel or sel == "" then
+    return
+  end
+
+  local trimmed = sel:gsub("^%s+", ""):gsub("%s+$", "")
+  if trimmed == "" then
+    return
+  end
+
+  window:copy_to_clipboard(trimmed, "ClipboardAndPrimarySelection")
+end
 
 function M.apply(config)
   config.mouse_bindings = {
@@ -24,9 +39,9 @@ function M.apply(config)
     { event = { Down = { streak = 1, button = "Left" } }, mods = "NONE",
       action = act.SelectTextAtMouseCursor("Cell") },
 
-    -- Double-clic : sélectionne le mot
+    -- Double-clic : sélectionne la ligne logique
     { event = { Down = { streak = 2, button = "Left" } }, mods = "NONE",
-      action = act.SelectTextAtMouseCursor("Word") },
+      action = act.SelectTextAtMouseCursor("Line") },
 
     -- Triple-clic (Down) : sélectionne la ligne logique
     { event = { Down = { streak = 3, button = "Left" } }, mods = "NONE",
@@ -36,7 +51,7 @@ function M.apply(config)
     { event = { Drag = { streak = 1, button = "Left" } }, mods = "NONE",
       action = act.ExtendSelectionToMouseCursor("Cell") },
     { event = { Drag = { streak = 2, button = "Left" } }, mods = "NONE",
-      action = act.ExtendSelectionToMouseCursor("Word") },
+      action = act.ExtendSelectionToMouseCursor("Line") },
     { event = { Drag = { streak = 3, button = "Left" } }, mods = "NONE",
       action = act.ExtendSelectionToMouseCursor("Line") },
 
@@ -44,13 +59,20 @@ function M.apply(config)
     { event = { Down = { streak = 1, button = "Left" } }, mods = "SHIFT",
       action = act.ExtendSelectionToMouseCursor("Cell") },
 
-    -- Release clic simple : copie vers la sélection primaire + ouvre lien si CTRL
+    -- Release clic simple : finalise la sélection sans ouvrir de lien
     { event = { Up = { streak = 1, button = "Left" } }, mods = "NONE",
-      action = act.CompleteSelectionOrOpenLinkAtMouseCursor("PrimarySelection") },
-
-    -- Release double-clic
-    { event = { Up = { streak = 2, button = "Left" } }, mods = "NONE",
       action = act.CompleteSelection("PrimarySelection") },
+
+    -- CTRL+clic : ouvre explicitement le lien sous le curseur
+    { event = { Up = { streak = 1, button = "Left" } }, mods = "CTRL",
+      action = act.OpenLinkAtMouseCursor },
+
+    -- Release double-clic : garde la ligne sélectionnée et la copie
+    { event = { Up = { streak = 2, button = "Left" } }, mods = "NONE",
+      action = wezterm.action_callback(function(window, pane)
+        window:perform_action(act.CompleteSelection("PrimarySelection"), pane)
+        copy_trimmed_selection(window, pane)
+      end) },
 
     -- Clic milieu : colle depuis la sélection primaire
     { event = { Down = { streak = 1, button = "Middle" } }, mods = "NONE",
