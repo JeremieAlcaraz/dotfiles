@@ -703,13 +703,41 @@ hs.hotkey.bind({"ctrl","cmd"}, "P", function() focusOrLaunch(ZEN_PRO) end) -- Pr
 hs.hotkey.bind({"ctrl","cmd"}, "D", function() focusOrLaunch(ZEN_PER) end) -- Perso
 
 -- === Broot -> Hammerspoon app picker =======================================
-local brootChooser = nil
+local brootPickerView = nil
+local brootPickerTargetPath = nil
+local brootPickerPreviousApp = nil
 local brootAppsCache = nil
 local brootAppsCacheAt = 0
 local BROOT_APPS_CACHE_TTL = 30
+local BROOT_PICKER_SELECT_EVENT = "broot_picker_select"
+local BROOT_PICKER_CLOSE_EVENT = "broot_picker_close"
+local BROOT_PICKER_FAVORITES = {
+  "Preview",
+  "Visual Studio Code",
+  "Cursor",
+  "Zed",
+  "TextEdit",
+}
+local BROOT_PICKER_FAVORITE_RANK = {}
+for i, name in ipairs(BROOT_PICKER_FAVORITES) do
+  BROOT_PICKER_FAVORITE_RANK[name:lower()] = i
+end
 
 local function shellQuote(s)
   return "'" .. tostring(s):gsub("'", "'\\''") .. "'"
+end
+
+local function basename(path)
+  return tostring(path or ""):match("([^/]+)$") or tostring(path or "")
+end
+
+local function escapeHtml(s)
+  return tostring(s or "")
+    :gsub("&", "&amp;")
+    :gsub("<", "&lt;")
+    :gsub(">", "&gt;")
+    :gsub('"', "&quot;")
+    :gsub("'", "&#39;")
 end
 
 local function scanApplications()
@@ -724,22 +752,26 @@ local function scanApplications()
     .. shellQuote(roots[3])
     .. " -maxdepth 2 -type d -name '*.app' 2>/dev/null")
   local seen = {}
-  local choices = {}
+  local apps = {}
   for path in tostring(out or ""):gmatch("[^\n]+") do
     if not seen[path] then
       seen[path] = true
       local appName = path:match("([^/]+)%.app$") or path
-      table.insert(choices, {
+      table.insert(apps, {
         text = appName,
-        subText = path,
         path = path,
       })
     end
   end
-  table.sort(choices, function(a, b)
+  table.sort(apps, function(a, b)
+    local ar = BROOT_PICKER_FAVORITE_RANK[a.text:lower()] or 9999
+    local br = BROOT_PICKER_FAVORITE_RANK[b.text:lower()] or 9999
+    if ar ~= br then
+      return ar < br
+    end
     return a.text:lower() < b.text:lower()
   end)
-  return choices
+  return apps
 end
 
 local function getApplicationChoices()
@@ -756,35 +788,323 @@ local function openFileWithApp(appPath, filePath)
   hs.task.new("/usr/bin/open", nil, { "-a", appPath, filePath }):start()
 end
 
+local function hideBrootPicker()
+  if brootPickerView then
+    brootPickerView:hide()
+  end
+end
+
+local function pickerPanelSize()
+  local screen = hs.screen.mainScreen()
+  local sf = screen:frame()
+  local w = math.floor(math.min(860, sf.w * 0.56))
+  local h = math.floor(math.min(640, sf.h * 0.64))
+  return { w = w, h = h }
+end
+
+local function pickerFrame()
+  local screen = hs.mouse.getCurrentScreen() or hs.screen.mainScreen()
+  local sf = screen:fullFrame()
+  return {
+    x = sf.x,
+    y = sf.y,
+    w = sf.w,
+    h = sf.h,
+  }
+end
+
+local function buildBrootPickerHtml(filePath, apps)
+  local payload = hs.json.encode(apps) or "[]"
+  local fileName = basename(filePath)
+  local panel = pickerPanelSize()
+  return string.format([[
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg: rgba(14, 18, 27, 0.92);
+      --panel: rgba(20, 25, 37, 0.9);
+      --line: rgba(255, 255, 255, 0.08);
+      --text: #ecf2ff;
+      --muted: #98a9c8;
+      --accent: #9fd3ff;
+      --chip: rgba(159, 211, 255, 0.14);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      width: 100%%;
+      height: 100%%;
+      background: transparent;
+      font-family: "Avenir Next", "SF Pro Text", sans-serif;
+      color: var(--text);
+    }
+    .overlay {
+      width: 100%%;
+      height: 100%%;
+      display: grid;
+      place-items: center;
+      background: rgba(7, 10, 17, 0.42);
+      backdrop-filter: blur(4px) saturate(110%%);
+      -webkit-backdrop-filter: blur(4px) saturate(110%%);
+    }
+    .shell {
+      width: %dpx;
+      height: %dpx;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background:
+        radial-gradient(circle at 6%% 0%%, rgba(159, 211, 255, 0.18), transparent 42%%),
+        linear-gradient(160deg, rgba(18, 23, 35, 0.96), var(--bg));
+      backdrop-filter: blur(20px) saturate(130%%);
+      -webkit-backdrop-filter: blur(20px) saturate(130%%);
+      overflow: hidden;
+      display: grid;
+      grid-template-rows: auto auto 1fr;
+    }
+    .head {
+      padding: 14px 16px 10px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .title {
+      font-size: 13px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .target {
+      font-size: 14px;
+      max-width: 65%%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: var(--accent);
+    }
+    .searchWrap {
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--line);
+    }
+    #q {
+      width: 100%%;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--panel);
+      color: var(--text);
+      padding: 11px 12px;
+      font-size: 15px;
+      outline: none;
+    }
+    #q:focus {
+      border-color: rgba(159, 211, 255, 0.55);
+      box-shadow: 0 0 0 2px rgba(159, 211, 255, 0.2);
+    }
+    #list {
+      overflow: auto;
+      padding: 8px;
+    }
+    .row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 10px 12px;
+      cursor: pointer;
+    }
+    .row:hover, .row.active {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: rgba(255, 255, 255, 0.1);
+    }
+    .name {
+      font-size: 15px;
+      line-height: 1.2;
+    }
+    .path {
+      margin-top: 2px;
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 540px;
+    }
+    .chip {
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: var(--chip);
+      border: 1px solid rgba(159, 211, 255, 0.34);
+      border-radius: 999px;
+      height: fit-content;
+      padding: 4px 7px;
+    }
+    .foot {
+      position: absolute;
+      right: 12px;
+      bottom: 8px;
+      font-size: 11px;
+      color: rgba(160, 171, 194, 0.72);
+    }
+  </style>
+</head>
+<body>
+  <div class="overlay" id="overlay">
+    <div class="shell" id="panel">
+      <div class="head">
+        <div class="title">Open With</div>
+        <div class="target">%s</div>
+      </div>
+      <div class="searchWrap">
+        <input id="q" type="text" placeholder="Filter apps..." autocomplete="off" />
+      </div>
+      <div id="list"></div>
+      <div class="foot">Enter open · Esc close</div>
+    </div>
+  </div>
+  <script>
+    const apps = %s;
+    const favs = new Set(%s);
+    const qEl = document.getElementById("q");
+    const listEl = document.getElementById("list");
+    const overlayEl = document.getElementById("overlay");
+    const panelEl = document.getElementById("panel");
+    let filtered = apps.slice();
+    let activeIdx = 0;
+
+    function openChoice(path) {
+      window.location.href = "hammerspoon://%s?app=" + encodeURIComponent(path);
+    }
+    function closePicker() {
+      window.location.href = "hammerspoon://%s";
+    }
+    function rankAndFilter(q) {
+      const n = (q || "").trim().toLowerCase();
+      const arr = [];
+      for (const a of apps) {
+        const hay = (a.text + " " + a.path).toLowerCase();
+        if (!n || hay.includes(n)) arr.push(a);
+      }
+      return arr;
+    }
+    function render() {
+      filtered = rankAndFilter(qEl.value);
+      if (activeIdx >= filtered.length) activeIdx = 0;
+      const rows = filtered.slice(0, 120).map((a, i) => {
+        const safeText = a.text.replaceAll("&", "&amp;").replaceAll("<", "&lt;");
+        const safePath = a.path.replaceAll("&", "&amp;").replaceAll("<", "&lt;");
+        const chip = favs.has(a.text) ? '<span class="chip">favorite</span>' : '';
+        const cls = i === activeIdx ? "row active" : "row";
+        return `<div class="${cls}" data-path="${a.path}">
+          <div>
+            <div class="name">${safeText}</div>
+            <div class="path">${safePath}</div>
+          </div>
+          ${chip}
+        </div>`;
+      }).join("");
+      listEl.innerHTML = rows || '<div class="row"><div class="name">No app found</div></div>';
+      for (const row of listEl.querySelectorAll(".row[data-path]")) {
+        row.addEventListener("click", () => openChoice(row.dataset.path));
+      }
+    }
+    qEl.addEventListener("input", () => { activeIdx = 0; render(); });
+    qEl.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowDown") { e.preventDefault(); activeIdx = Math.min(activeIdx + 1, Math.max(filtered.length - 1, 0)); render(); }
+      if (e.key === "ArrowUp") { e.preventDefault(); activeIdx = Math.max(activeIdx - 1, 0); render(); }
+      if (e.key === "Enter") { e.preventDefault(); if (filtered[activeIdx]) openChoice(filtered[activeIdx].path); }
+      if (e.key === "Escape") { e.preventDefault(); closePicker(); }
+    });
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") { e.preventDefault(); closePicker(); }
+    });
+    overlayEl.addEventListener("click", closePicker);
+    panelEl.addEventListener("click", (e) => e.stopPropagation());
+    render();
+    requestAnimationFrame(() => qEl.focus());
+  </script>
+</body>
+</html>
+]], panel.w, panel.h, escapeHtml(fileName), payload, hs.json.encode(BROOT_PICKER_FAVORITES) or "[]", BROOT_PICKER_SELECT_EVENT, BROOT_PICKER_CLOSE_EVENT)
+end
+
+local function ensureBrootPickerView()
+  if brootPickerView then
+    return brootPickerView
+  end
+  brootPickerView = hs.webview.new(pickerFrame())
+    :windowTitle("Broot App Picker")
+    :windowStyle({ "borderless" })
+    :behaviorAsLabels({
+      "canJoinAllSpaces",
+      "stationary",
+      "ignoresCycle",
+      "fullScreenAuxiliary",
+    })
+    :level(hs.drawing.windowLevels.modalPanel)
+    :allowTextEntry(true)
+    :shadow(true)
+    :transparent(true)
+    :closeOnEscape(true)
+  return brootPickerView
+end
+
 local function showBrootAppChooser(filePath)
   local targetPath = tostring(filePath or "")
   if targetPath == "" then
     hs.alert.show("broot: missing file path")
     return
   end
-
   local choices = getApplicationChoices()
   if #choices == 0 then
     hs.alert.show("No applications found")
     return
   end
-
-  if brootChooser then
-    brootChooser:delete()
-    brootChooser = nil
+  brootPickerPreviousApp = hs.application.frontmostApplication()
+  brootPickerTargetPath = targetPath
+  local hsApp = hs.application.get("Hammerspoon")
+  if hsApp then
+    hsApp:activate(true)
   end
-
-  brootChooser = hs.chooser.new(function(choice)
-    if not choice then
-      return
+  local view = ensureBrootPickerView()
+  view:frame(pickerFrame())
+  view:html(buildBrootPickerHtml(targetPath, choices))
+  view:show()
+  view:bringToFront(true)
+  hs.timer.doAfter(0.03, function()
+    local win = view:hswindow()
+    if win then
+      win:focus()
     end
-    openFileWithApp(choice.path, targetPath)
   end)
-  brootChooser:choices(choices)
-  brootChooser:placeholderText("Open with app…")
-  brootChooser:searchSubText(true)
-  brootChooser:show()
 end
+
+hs.urlevent.bind(BROOT_PICKER_SELECT_EVENT, function(_, params)
+  local appPath = params and params.app or nil
+  if not appPath or appPath == "" or not brootPickerTargetPath then
+    hideBrootPicker()
+    return
+  end
+  openFileWithApp(appPath, brootPickerTargetPath)
+  hideBrootPicker()
+  if brootPickerPreviousApp then
+    brootPickerPreviousApp:activate(true)
+  end
+end)
+
+hs.urlevent.bind(BROOT_PICKER_CLOSE_EVENT, function()
+  hideBrootPicker()
+  if brootPickerPreviousApp then
+    brootPickerPreviousApp:activate(true)
+  end
+end)
 
 function brootOpenPickerFromBase64(pathB64)
   local decoded = hs.base64.decode(tostring(pathB64 or ""))
