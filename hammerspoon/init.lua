@@ -701,3 +701,96 @@ end
 -- Raccourcis (garde ceux qui marchent chez toi)
 hs.hotkey.bind({"ctrl","cmd"}, "P", function() focusOrLaunch(ZEN_PRO) end) -- Pro
 hs.hotkey.bind({"ctrl","cmd"}, "D", function() focusOrLaunch(ZEN_PER) end) -- Perso
+
+-- === Broot -> Hammerspoon app picker =======================================
+local brootChooser = nil
+local brootAppsCache = nil
+local brootAppsCacheAt = 0
+local BROOT_APPS_CACHE_TTL = 30
+
+local function shellQuote(s)
+  return "'" .. tostring(s):gsub("'", "'\\''") .. "'"
+end
+
+local function scanApplications()
+  local roots = {
+    "/Applications",
+    "/System/Applications",
+    (os.getenv("HOME") or "") .. "/Applications",
+  }
+  local out = hs.execute("/usr/bin/find "
+    .. shellQuote(roots[1]) .. " "
+    .. shellQuote(roots[2]) .. " "
+    .. shellQuote(roots[3])
+    .. " -maxdepth 2 -type d -name '*.app' 2>/dev/null")
+  local seen = {}
+  local choices = {}
+  for path in tostring(out or ""):gmatch("[^\n]+") do
+    if not seen[path] then
+      seen[path] = true
+      local appName = path:match("([^/]+)%.app$") or path
+      table.insert(choices, {
+        text = appName,
+        subText = path,
+        path = path,
+      })
+    end
+  end
+  table.sort(choices, function(a, b)
+    return a.text:lower() < b.text:lower()
+  end)
+  return choices
+end
+
+local function getApplicationChoices()
+  local now = hs.timer.secondsSinceEpoch()
+  if brootAppsCache and (now - brootAppsCacheAt) < BROOT_APPS_CACHE_TTL then
+    return brootAppsCache
+  end
+  brootAppsCache = scanApplications()
+  brootAppsCacheAt = now
+  return brootAppsCache
+end
+
+local function openFileWithApp(appPath, filePath)
+  hs.task.new("/usr/bin/open", nil, { "-a", appPath, filePath }):start()
+end
+
+local function showBrootAppChooser(filePath)
+  local targetPath = tostring(filePath or "")
+  if targetPath == "" then
+    hs.alert.show("broot: missing file path")
+    return
+  end
+
+  local choices = getApplicationChoices()
+  if #choices == 0 then
+    hs.alert.show("No applications found")
+    return
+  end
+
+  if brootChooser then
+    brootChooser:delete()
+    brootChooser = nil
+  end
+
+  brootChooser = hs.chooser.new(function(choice)
+    if not choice then
+      return
+    end
+    openFileWithApp(choice.path, targetPath)
+  end)
+  brootChooser:choices(choices)
+  brootChooser:placeholderText("Open with app…")
+  brootChooser:searchSubText(true)
+  brootChooser:show()
+end
+
+function brootOpenPickerFromBase64(pathB64)
+  local decoded = hs.base64.decode(tostring(pathB64 or ""))
+  if not decoded or decoded == "" then
+    hs.alert.show("broot: invalid file payload")
+    return
+  end
+  showBrootAppChooser(decoded)
+end
