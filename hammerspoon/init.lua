@@ -718,6 +718,8 @@ local BROOT_PICKER_FAVORITES = {
   "Zed",
   "TextEdit",
 }
+local BROOT_PICKER_COMMAND_PREFIX = "cmd://"
+local BROOT_PICKER_CUSTOM_CHOICES = {}
 local BROOT_PICKER_FAVORITE_RANK = {}
 for i, name in ipairs(BROOT_PICKER_FAVORITES) do
   BROOT_PICKER_FAVORITE_RANK[name:lower()] = i
@@ -763,6 +765,19 @@ local function scanApplications()
       })
     end
   end
+  for _, choice in ipairs(BROOT_PICKER_CUSTOM_CHOICES) do
+    local commandPath = tostring(choice.command or "")
+    if commandPath ~= "" and hs.fs.attributes(commandPath) then
+      table.insert(apps, {
+        text = tostring(choice.text or "Command"),
+        path = tostring(choice.path or ""),
+        kind = "command",
+        command = commandPath,
+        args = choice.args or {},
+        detail = tostring(choice.detail or commandPath),
+      })
+    end
+  end
   table.sort(apps, function(a, b)
     local ar = BROOT_PICKER_FAVORITE_RANK[a.text:lower()] or 9999
     local br = BROOT_PICKER_FAVORITE_RANK[b.text:lower()] or 9999
@@ -786,6 +801,41 @@ end
 
 local function openFileWithApp(appPath, filePath)
   hs.task.new("/usr/bin/open", nil, { "-a", appPath, filePath }):start()
+end
+
+local function openFileWithCommand(command, args, filePath, launch)
+  local argv = {}
+  for _, arg in ipairs(args or {}) do
+    table.insert(argv, tostring(arg))
+  end
+  table.insert(argv, filePath)
+  if launch == "wezterm" then
+    local wezArgs = { "-na", "WezTerm", "--args", "start", "--", command }
+    for _, arg in ipairs(argv) do
+      table.insert(wezArgs, arg)
+    end
+    hs.task.new("/usr/bin/open", nil, wezArgs):start()
+    return
+  end
+  hs.task.new(command, nil, argv):start()
+end
+
+local function openFileWithChoice(choicePath, filePath)
+  local marker = tostring(choicePath or "")
+  if marker:sub(1, #BROOT_PICKER_COMMAND_PREFIX) == BROOT_PICKER_COMMAND_PREFIX then
+    for _, choice in ipairs(BROOT_PICKER_CUSTOM_CHOICES) do
+      if choice.path == marker then
+        local commandPath = tostring(choice.command or "")
+        if commandPath ~= "" and hs.fs.attributes(commandPath) then
+          openFileWithCommand(commandPath, choice.args or {}, filePath, choice.launch)
+          return
+        end
+      end
+    end
+    hs.alert.show("Command not available: " .. marker)
+    return
+  end
+  openFileWithApp(choicePath, filePath)
 end
 
 local function hideBrootPicker()
@@ -989,7 +1039,7 @@ local function buildBrootPickerHtml(filePath, apps)
       const n = (q || "").trim().toLowerCase();
       const arr = [];
       for (const a of apps) {
-        const hay = (a.text + " " + a.path).toLowerCase();
+        const hay = (a.text + " " + (a.detail || a.path)).toLowerCase();
         if (!n || hay.includes(n)) arr.push(a);
       }
       return arr;
@@ -999,7 +1049,7 @@ local function buildBrootPickerHtml(filePath, apps)
       if (activeIdx >= filtered.length) activeIdx = 0;
       const rows = filtered.slice(0, 120).map((a, i) => {
         const safeText = a.text.replaceAll("&", "&amp;").replaceAll("<", "&lt;");
-        const safePath = a.path.replaceAll("&", "&amp;").replaceAll("<", "&lt;");
+        const safePath = (a.detail || a.path).replaceAll("&", "&amp;").replaceAll("<", "&lt;");
         const chip = favs.has(a.text) ? '<span class="chip">favorite</span>' : '';
         const cls = i === activeIdx ? "row active" : "row";
         return `<div class="${cls}" data-path="${a.path}">
@@ -1092,7 +1142,7 @@ hs.urlevent.bind(BROOT_PICKER_SELECT_EVENT, function(_, params)
     hideBrootPicker()
     return
   end
-  openFileWithApp(appPath, brootPickerTargetPath)
+  openFileWithChoice(appPath, brootPickerTargetPath)
   hideBrootPicker()
   if brootPickerPreviousApp then
     brootPickerPreviousApp:activate(true)
