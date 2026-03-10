@@ -10,7 +10,7 @@ local previewers = require("telescope.previewers")
 
 -- ─── CONFIGURATION ────────────────────────────────────────────────────────────
 M.config = {
-  images_dir = "~/Desktop/1.Progress/Pro/Assets/Branding/Jeremie_Branding/todoux",
+  images_dir = "~/Downloads/captures",
   extensions = { "png", "jpg", "jpeg", "gif", "webp", "svg" },
   insert_format = "markdown", -- "markdown", "path", ou "filename"
 }
@@ -64,13 +64,20 @@ local function get_picker_config()
     previewer = image_previewer(),
     find_command = {
       "fd",
-      "--type", "f",
-      "--extension", "png",
-      "--extension", "jpg",
-      "--extension", "jpeg",
-      "--extension", "gif",
-      "--extension", "webp",
-      "--extension", "svg",
+      "--type",
+      "f",
+      "--extension",
+      "png",
+      "--extension",
+      "jpg",
+      "--extension",
+      "jpeg",
+      "--extension",
+      "gif",
+      "--extension",
+      "webp",
+      "--extension",
+      "svg",
     },
     layout_config = {
       width = 0.6,
