@@ -28,7 +28,6 @@ local M = {
 		"json5",
 		"jsonc",
 		"kdl",
-		"latex",
 		"lua",
 		"luap",
 		"make",
@@ -81,6 +80,7 @@ return {
 
 			configs.setup {
 				ensure_installed = M.ts_langs,
+				ignore_install = { "latex" },
 				highlight = {
 					enable = true,
 					disable = function(lang, bufnr) return vim.api.nvim_buf_line_count(bufnr) > 5000 end,
