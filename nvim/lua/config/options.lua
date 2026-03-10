@@ -21,6 +21,10 @@ vim.g.catppuccin_flavour = vim.g.catppuccin_flavour or "frappe"
 -- })
 
 vim.opt.clipboard = "unnamedplus" -- Configuration avancée du clipboard
+vim.opt.foldmethod = "expr"
+vim.opt.foldexpr = "v:lua.vim.treesitter.foldexpr()"
+vim.opt.foldlevel = 99
+vim.opt.foldenable = true
 
 -- Force la synchronisation du clipboard pour tous les buffers
 vim.g.clipboard = {
