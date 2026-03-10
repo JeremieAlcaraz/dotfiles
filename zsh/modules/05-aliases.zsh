@@ -53,7 +53,6 @@ function y() {
     rm -f -- "$raycast_state_file"
     rm -f -- "$tmp"
 }
-alias e="emacs -nw" # lance emacs dans mon terminal
 
 # === AI ASSISTANT ===
 alias moltbot="clawdbot" # Alias pour le nouveau nom du projet

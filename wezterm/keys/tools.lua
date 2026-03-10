@@ -59,6 +59,24 @@ exec $SHELL -l
         end),
       },
     },
+
+    -- Ouvrir Emacs client terminal dans un nouveau pane à droite
+    {
+      key = "e",
+      mods = "CTRL|SHIFT",
+      action = wezterm.action_callback(function(window, pane)
+        window:perform_action(
+          act.SplitPane {
+            direction = "Right",
+            size = { Percent = 50 },
+            command = {
+              args = { "/usr/bin/env", "bash", "-lc", "e" },
+            },
+          },
+          pane
+        )
+      end),
+    },
   }
 end
 
