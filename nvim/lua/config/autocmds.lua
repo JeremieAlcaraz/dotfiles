@@ -19,3 +19,38 @@ vim.api.nvim_create_autocmd("BufWritePre", {
     vim.fn.winrestview(view) -- Restaure la position du curseur
   end,
 })
+
+local pkm_repo = "~/Development/_programmation/tries/2026-03-07-pkm"
+local pkm_entities_prefix = pkm_repo .. "/pkm/entities/"
+
+vim.api.nvim_create_autocmd("BufWritePost", {
+  pattern = "*.md",
+  callback = function(args)
+    local file = vim.fn.fnamemodify(args.file, ":p")
+    if not vim.startswith(file, pkm_entities_prefix) then
+      return
+    end
+
+    local result = vim.system({
+      "just",
+      "sync-frontmatter",
+      file,
+    }, { cwd = pkm_repo, text = true }):wait()
+
+    if result.code ~= 0 then
+      local err = (result.stderr and result.stderr ~= "") and result.stderr or result.stdout or "sync-frontmatter failed"
+      vim.schedule(function()
+        vim.notify(err, vim.log.levels.ERROR)
+      end)
+      return
+    end
+
+    if vim.api.nvim_buf_is_valid(args.buf) and not vim.bo[args.buf].modified then
+      local view = vim.fn.winsaveview()
+      vim.api.nvim_buf_call(args.buf, function()
+        vim.cmd("silent! checktime")
+      end)
+      vim.fn.winrestview(view)
+    end
+  end,
+})
