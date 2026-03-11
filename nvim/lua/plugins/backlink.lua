@@ -3,6 +3,7 @@ return {
     dir = "~/Development/_programmation/tries/2026-03-11-backlink-nvim",
     keys = {
       { "<leader>nb", "<cmd>BacklinkInsert<cr>", desc = "Insert Backlink" },
+      { "<leader>nl", "<cmd>BacklinkList<cr>", desc = "List Backlinks" },
       { "<leader>ns", "<cmd>BacklinkSync<cr>", desc = "Sync Backlinks" },
     },
     config = function()
