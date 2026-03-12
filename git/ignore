@@ -86,3 +86,6 @@ $RECYCLE.BIN/
 # === Other ===
 .env.local
 .env.*.local
+
+# === Local App State ===
+keyboardcowboy/backups/
