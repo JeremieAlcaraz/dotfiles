@@ -107,6 +107,39 @@ return {
     },
     config = function()
       local cmp = require("cmp")
+      local border = {
+        { "╭", "CmpPmenuBorder" },
+        { "─", "CmpPmenuBorder" },
+        { "╮", "CmpPmenuBorder" },
+        { "│", "CmpPmenuBorder" },
+        { "╯", "CmpPmenuBorder" },
+        { "─", "CmpPmenuBorder" },
+        { "╰", "CmpPmenuBorder" },
+        { "│", "CmpPmenuBorder" },
+      }
+
+      vim.api.nvim_set_hl(0, "CmpPmenu", { bg = "#303446" })
+      vim.api.nvim_set_hl(0, "CmpPmenuBorder", { fg = "#99b4ff", bg = "#303446" })
+      vim.api.nvim_set_hl(0, "CmpPmenuSel", { bg = "#51576d", bold = true })
+      vim.api.nvim_set_hl(0, "CmpDoc", { bg = "#303446" })
+      vim.api.nvim_set_hl(0, "CmpDocBorder", { fg = "#99b4ff", bg = "#303446" })
+
+      local completion_window = cmp.config.window.bordered({
+        border = border,
+        winhighlight = "Normal:CmpPmenu,FloatBorder:CmpPmenuBorder,CursorLine:CmpPmenuSel,Search:None",
+        col_offset = 0,
+        side_padding = 1,
+        scrollbar = false,
+      })
+
+      local documentation_window = cmp.config.window.bordered({
+        border = border,
+        winhighlight = "Normal:CmpDoc,FloatBorder:CmpDocBorder,Search:None",
+        max_width = 80,
+        max_height = 20,
+        scrollbar = false,
+      })
+
       cmp.setup({
         preselect = cmp.PreselectMode.None,
         mapping = {
@@ -129,8 +162,8 @@ return {
           completeopt = "menu,menuone,noinsert",
         },
         window = {
-          completion = cmp.config.window.bordered(),
-          documentation = cmp.config.window.bordered(),
+          completion = completion_window,
+          documentation = documentation_window,
         },
         sources = {
           { name = "nvim_lsp" },
