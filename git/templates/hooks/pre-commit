@@ -25,7 +25,7 @@ fi
 # ============================================================================
 # 2. Vérifier les markers de merge conflict
 # ============================================================================
-if git diff --cached | grep -E "^(\+<<<<<<<|^\+>>>>>>>|^\+=======)"; then
+if git diff --cached | grep -E '^\+(<<<<<<<|>>>>>>>|=======)'; then
     echo -e "${RED}✗${NC} Merge conflict markers detected!"
     exit 1
 else
