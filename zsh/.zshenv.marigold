@@ -7,6 +7,12 @@ if [[ -f "$HOME/.local/state/nix/profiles/home-manager/home-path/etc/profile.d/h
   source "$HOME/.local/state/nix/profiles/home-manager/home-path/etc/profile.d/hm-session-vars.sh"
 fi
 
+# === PATH PRIORITY ===
+# Keep mutable user-managed toolchains ahead of Nix profile bins.
+[[ -d "/opt/homebrew/bin" ]] && export PATH="/opt/homebrew/bin:$PATH"
+[[ -d "/opt/homebrew/sbin" ]] && export PATH="/opt/homebrew/sbin:$PATH"
+[[ -d "/usr/local/bin" ]] && export PATH="/usr/local/bin:$PATH"
+
 # === XDG Base Directory ===
 export XDG_CONFIG_HOME="$HOME/.config"
 export XDG_DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}"
