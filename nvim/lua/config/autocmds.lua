@@ -10,6 +10,70 @@
 -- Désactiver le spell checker de LazyVim pour markdown et text
 vim.api.nvim_del_augroup_by_name("lazyvim_wrap_spell")
 
+local folds_view_group = vim.api.nvim_create_augroup("jerem_fold_views", { clear = true })
+
+local function supports_view(bufnr)
+  if not vim.api.nvim_buf_is_valid(bufnr) then
+    return false
+  end
+
+  if vim.bo[bufnr].buftype ~= "" then
+    return false
+  end
+
+  local name = vim.api.nvim_buf_get_name(bufnr)
+  return name ~= ""
+end
+
+local function save_view(bufnr)
+  if not supports_view(bufnr) then
+    return
+  end
+
+  vim.api.nvim_buf_call(bufnr, function()
+    vim.cmd("silent! mkview! 1")
+  end)
+end
+
+local function load_view(bufnr)
+  if not supports_view(bufnr) then
+    return
+  end
+
+  vim.api.nvim_buf_call(bufnr, function()
+    vim.cmd("silent! loadview 1")
+  end)
+end
+
+vim.api.nvim_create_autocmd("BufWinEnter", {
+  group = folds_view_group,
+  callback = function(args)
+    load_view(args.buf)
+  end,
+})
+
+vim.api.nvim_create_autocmd("BufWinLeave", {
+  group = folds_view_group,
+  callback = function(args)
+    save_view(args.buf)
+  end,
+})
+
+vim.api.nvim_create_autocmd("BufWritePre", {
+  group = folds_view_group,
+  callback = function(args)
+    save_view(args.buf)
+  end,
+})
+
+vim.api.nvim_create_autocmd("BufWritePost", {
+  group = folds_view_group,
+  callback = function(args)
+    load_view(args.buf)
+    save_view(args.buf)
+  end,
+})
+
 -- Auto-indentation pour les fichiers HJSON à la sauvegarde
 vim.api.nvim_create_autocmd("BufWritePre", {
   pattern = { "*.hjson" },
