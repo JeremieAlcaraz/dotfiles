@@ -53,9 +53,32 @@ if command -v any-nix-shell &> /dev/null; then
 fi
 
 # === ZOXIDE - Navigation intelligente ===
-# Géré par Home Manager
 if command -v zoxide &> /dev/null; then
-    eval "$(zoxide init zsh)"
+    eval "$(zoxide init zsh --no-cmd)"
+    alias z='__zoxide_z'
+    alias za='__zoxide_za'
+    alias zq='__zoxide_zq'
+
+    # zi : paths abrégés (~) + preview eza colorée
+    zi() {
+      local result
+      result=$(zoxide query --list --score 2>/dev/null \
+        | sed "s|$HOME|~|g" \
+        | awk 'BEGIN{OFS="\t"} {path=$2; n=split(path,a,"/"); proj=a[n]; print "\033[38;5;219m" proj "\033[0m" OFS path}' \
+        | fzf \
+            --height=50% \
+            --layout=reverse \
+            --border=rounded \
+            --prompt='z> ' \
+            --ansi \
+            --delimiter='\t' \
+            --with-nth=1 \
+            --preview='p=$(echo {2} | sed "s|~|'"$HOME"'|"); eza --color=always --icons --oneline --group-directories-first "$p" 2>/dev/null' \
+            --preview-window=right:67%:nowrap \
+            --tiebreak=index \
+        | cut -f2)
+      [[ -n "$result" ]] && cd "${result/\~/$HOME}"
+    }
 fi
 
 # === ATUIN - Shell history sync ===
