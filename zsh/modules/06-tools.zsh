@@ -29,7 +29,27 @@ if command -v any-nix-shell &> /dev/null; then
 fi
 # === ZOXIDE - Navigation intelligente ===
 if command -v zoxide &> /dev/null; then
-    eval "$(zoxide init zsh)"
+    eval "$(zoxide init zsh --no-cmd)"
+    alias z='__zoxide_z'
+    alias za='__zoxide_za'
+    alias zq='__zoxide_zq'
+
+    # zi : paths abrégés (~) + preview du contenu du dossier
+    zi() {
+      local result
+      result=$(zoxide query --list --score 2>/dev/null \
+        | sed "s|$HOME|~|g" \
+        | fzf \
+            --height=50% \
+            --layout=reverse \
+            --border=rounded \
+            --prompt='z> ' \
+            --preview='ls -1 "${$(echo {2..}):s/~/$HOME/}" 2>/dev/null | head -20' \
+            --preview-window=right:35%:wrap \
+            --with-nth=2.. \
+        | awk '{print $NF}')
+      [[ -n "$result" ]] && cd "${result/\~/$HOME}"
+    }
 fi
 
 # === ATUIN - Shell history sync ===

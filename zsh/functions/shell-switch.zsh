@@ -13,11 +13,6 @@ nu() {
     exec command nu "$@"
 }
 
-# Switch to Zsh (reload) - zz to not conflict with zoxide
-zz() {
-    unset ZSH_VERSION FISH_VERSION NU_VERSION STARSHIP_SHELL
-    exec zsh
-}
 
 # Switch to Fish
 f() {
