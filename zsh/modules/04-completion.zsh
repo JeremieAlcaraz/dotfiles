@@ -65,6 +65,8 @@ bindkey -M menuselect '^[[D' backward-char
 # -----------------------------------------------------------------
 if command -v carapace &>/dev/null; then
   source <(carapace _carapace zsh)
+  # Empêche carapace d'intercepter zoxide (z/__zoxide_z) — on veut la complétion de dossiers
+  compdef _cd z __zoxide_z
 fi
 
 # Raccourci : forcer la complétion Carapace (Alt-m)
