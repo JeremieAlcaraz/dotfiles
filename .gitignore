@@ -1,3 +1,4 @@
 .DS_Store
 keyboardcowboy/backups/
 result
+.env
