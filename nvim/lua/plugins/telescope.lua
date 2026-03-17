@@ -6,6 +6,7 @@ local live_grep = require("telescope.pickers.live_grep")
 local grep_in_folder = require("telescope.pickers.grep_in_folder")
 local todoux = require("telescope.pickers.todoux")
 local todoux_kitty = require("telescope.pickers.todoux_kitty")
+local links = require("telescope.pickers.links")
 
 return {
   "nvim-telescope/telescope.nvim",
@@ -18,6 +19,7 @@ return {
     grep_in_folder.get_keymap(), -- <leader>tf pour Folder → live_grep
     todoux.get_keymap(), -- <leader>ti pour Todoux image picker (chafa)
     todoux_kitty.get_keymap(), -- <leader>tp pour Todoux image picker (Kitty/image.nvim)
+    links.get_keymap(), -- <leader>tl pour Links picker
   },
 
   -- ─── CONFIGURATION ───────────────────────────────────────────────────────
