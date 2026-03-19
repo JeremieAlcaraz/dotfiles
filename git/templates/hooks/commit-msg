@@ -1,2 +1,0 @@
-#!/usr/bin/env sh
-~/dotfiles/emacs/.config/emacs/bin/doom --no-color ci hook commit-msg "$@"

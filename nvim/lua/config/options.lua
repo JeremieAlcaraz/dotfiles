@@ -1,18 +1,30 @@
+-- Définit le nom du colorscheme actif (utilisé par certains plugins pour détecter le thème)
 vim.g.colors_name = "catppuccin"
+
+-- Indique à LazyVim quel thème utiliser par défaut
 vim.g.lazyvim_colorscheme = "catppuccin"
+
+-- Définit la variante Catppuccin (latte, frappe, macchiato, mocha)
+-- Ici "frappe" est utilisé par défaut si rien n'est défini ailleurs
 vim.g.catppuccin_flavour = vim.g.catppuccin_flavour or "frappe"
 
--- -- Default options that are always set: https://github.com/LazyVim/LazyVim/blob/main/lua/lazyvim/config/options.lua
--- -- Add any additional options here
--- -- Forcer vim à déclencher l'autocomplétion automatiquement
+-- =========================
+-- AUTOCOMPLÉTION (désactivé)
+-- =========================
+
+-- Options de complétion :
+-- menu        → affiche le menu
+-- menuone     → affiche même avec une seule suggestion
+-- noinsert    → n'insère rien automatiquement
 -- vim.opt.completeopt = "menu,menuone,noinsert"
---
--- -- Activer l'autocomplétion automatique
+
+-- Active l'autocomplétion automatique dès qu'on entre en mode insertion
 -- vim.api.nvim_create_autocmd("InsertEnter", {
 --   callback = function()
 --     require("cmp").setup({
 --       completion = {
 --         autocomplete = {
+--           -- Déclenche la complétion à chaque changement de texte
 --           require("cmp").TriggerEvent.TextChanged,
 --         },
 --       },
@@ -20,25 +32,54 @@ vim.g.catppuccin_flavour = vim.g.catppuccin_flavour or "frappe"
 --   end,
 -- })
 
-vim.opt.clipboard = "unnamedplus" -- Configuration avancée du clipboard
-vim.opt.foldmethod = "expr"
-vim.opt.foldexpr = "v:lua.vim.treesitter.foldexpr()"
-vim.opt.foldlevel = 99
-vim.opt.foldenable = true
+-- =========================
+-- OPTIONS GÉNÉRALES
+-- =========================
 
--- Force la synchronisation du clipboard pour tous les buffers
+-- Utilise le clipboard système (+ registre principal)
+-- Permet de copier/coller entre Neovim et le système (Mac ici)
+vim.opt.clipboard = "unnamedplus"
+
+-- Active les folds basés sur une expression (ici Treesitter)
+vim.opt.foldmethod = "expr"
+
+-- Active l'historique d'undo persistant (sur disque)
+-- Permet de retrouver les undo même après fermeture de Neovim
+vim.opt.undofile = true
+
+-- Utilise Treesitter pour calculer les folds automatiquement
+vim.opt.foldexpr = "v:lua.vim.treesitter.foldexpr()"
+
+-- Ouvre tous les folds par défaut (99 = niveau très profond)
+vim.opt.foldlevel = 99
+
+-- Active le système de folding
+vim.opt.foldenable = true
+vim.opt.undofile = true -- undo persistant même après fermeture
+-- =========================
+-- CLIPBOARD CUSTOM (MACOS)
+-- =========================
+
+-- Override du provider clipboard pour forcer pbcopy/pbpaste
+-- Utile si Neovim ne détecte pas correctement le clipboard système
 vim.g.clipboard = {
   name = "system",
   copy = {
-    ["+"] = "pbcopy", -- macOS
-    ["*"] = "pbcopy", -- macOS
+    ["+"] = "pbcopy", -- registre principal
+    ["*"] = "pbcopy", -- registre secondaire
   },
   paste = {
-    ["+"] = "pbpaste", -- macOS
-    ["*"] = "pbpaste", -- macOS
+    ["+"] = "pbpaste",
+    ["*"] = "pbpaste",
   },
 }
 
+-- =========================
+-- FILETYPES CUSTOM
+-- =========================
+
+-- Associe les fichiers .mdx au filetype markdown
+-- Permet d’avoir highlighting + plugins markdown compatibles MDX
 vim.filetype.add({
   extension = {
     mdx = "markdown",
