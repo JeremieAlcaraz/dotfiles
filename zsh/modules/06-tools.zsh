@@ -79,6 +79,10 @@ fi
 # === SCRIPTS PERSONNELS - Utilitaires GitHub ===
 if [[ -d "$HOME/.config/zsh/scripts" ]]; then
     export PATH="$HOME/.config/zsh/scripts:$PATH"
+
+# Dotfiles scripts (dev tools)
+if [[ -d "$HOME/dotfiles/scripts" ]]; then
+    export PATH="$HOME/dotfiles/scripts:$PATH"
     
     # Alias pour le téléchargeur de dossiers GitHub
     if [[ -f "$HOME/.config/zsh/scripts/github-folder-downloader.sh" ]]; then
@@ -92,6 +96,11 @@ if [[ -d "$HOME/.config/zsh/scripts" ]]; then
     if [[ -f "$HOME/.config/zsh/scripts/mkrepo.sh" ]]; then
         alias cgh="mkrepo.sh"
     fi
+fi
+
+# Dotfiles scripts alias
+if [[ -f "$HOME/dotfiles/scripts/pick-local-skill.sh" ]]; then
+    alias pick-local-skill="pick-local-skill.sh"
 fi
 
 
