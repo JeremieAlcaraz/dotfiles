@@ -100,7 +100,7 @@ fi
 
 # Dotfiles scripts alias
 if [[ -f "$HOME/dotfiles/scripts/pick-local-skill.sh" ]]; then
-    alias pick-local-skill="pick-local-skill.sh"
+    alias pick-local-skill="$HOME/dotfiles/scripts/pick-local-skill.sh"
 fi
 
 
