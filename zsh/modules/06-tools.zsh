@@ -16,8 +16,14 @@ fi
 # === DOTFILES SCRIPTS ===
 if [[ -d "$HOME/dotfiles/scripts" ]]; then
     export PATH="$HOME/dotfiles/scripts:$PATH"
-    if [[ -f "$HOME/dotfiles/scripts/pick-local-skill.sh" ]]; then
-        alias pick-local-skill="$HOME/dotfiles/scripts/pick-local-skill.sh"
+    if [[ -f "$HOME/dotfiles/scripts/skills-manager.sh" ]]; then
+        alias skills-list="skills-manager.sh list"
+        alias skills-find="skills-manager.sh find"
+        alias skills-remove="skills-manager.sh remove"
+        alias skills-check="skills-manager.sh check"
+        alias skills-update="skills-manager.sh update"
+        alias skills-init="skills-manager.sh init"
+        alias skills-pick="skills-manager.sh pick"
     fi
 fi
 

@@ -1,0 +1,32 @@
+% Skills Manager
+
+# List installed skills
+skills-list
+npx skills list
+
+# Find skills interactively
+skills-find
+npx skills find
+
+# Find skills by keyword
+skills-find <query>
+npx skills find <query>
+
+# Remove installed skills (multi-select)
+skills-remove
+npx skills remove <selected>
+
+# Check for skill updates
+skills-check
+npx skills check
+
+# Update all skills
+skills-update
+npx skills update
+
+# Create new skill template
+skills-init <name>
+npx skills init <name>
+
+# Pick and add local skill
+skills-pick
