@@ -53,6 +53,22 @@ if command -v try &> /dev/null; then
   }
 fi
 
+# === PROD INITIALIZATION (lazy) ===
+# Charge prod seulement au premier appel de la commande.
+if [[ -x "$HOME/.local/bin/prod.rb" ]]; then
+  prod() {
+    local prod_top="${PROD_PATH:-$HOME/c}"
+    unfunction prod
+    eval "$("$HOME/.local/bin/prod.rb" init "$prod_top")"
+
+    if typeset -f prod >/dev/null 2>&1; then
+      prod "$@"
+    else
+      "$HOME/.local/bin/prod.rb" "$@"
+    fi
+  }
+fi
+
 # Debug: afficher le temps de chargement
 if [[ -n "$ZSH_DEBUGRC" ]]; then
   zprof
@@ -60,3 +76,4 @@ fi
 
 # opencode
 export PATH=~/.opencode/bin:$PATH
+
