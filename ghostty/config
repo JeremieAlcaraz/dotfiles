@@ -1,1 +1,5 @@
 macos-hidden = always
+
+quick-terminal-position = bottom
+keybind = global:cmd+ctrl+j=toggle_quick_terminal
+keybind = escape=toggle_quick_terminal
