@@ -1,5 +1,9 @@
 macos-hidden = always
 
+theme = Catppuccin Frappe
+background-opacity = 0.5
+background-blur = true
+
 quick-terminal-position = bottom
 quick-terminal-screen = main
 command = tmux new-session -A -s main
