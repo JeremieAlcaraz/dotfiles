@@ -15,7 +15,7 @@ after-login-command = []
 after-startup-command = [
   # JankyBorders has a built-in detection of already running process,
   # so it won't be run twice on AeroSpace restart
-  "exec-and-forget borders style=round width=6.0 active_color='gradient(top_left=0xfff72585,bottom_right=0xff4cc9f0)' inactive_color=0x00000000",
+  "exec-and-forget borders style=round width=6.0 active_color='gradient(top_left=0xfff72585,bottom_right=0xff4cc9f0)' inactive_color=0x00000000 blacklist='Ghostty'",
 ]
 
 # Notify Sketchybar about workspace change
@@ -30,6 +30,7 @@ exec-on-workspace-change = [
 on-focus-changed = [
   'exec-and-forget sketchybar --trigger aerospace_focus_change FOCUSED_WORKSPACE=$AEROSPACE_FOCUSED_WORKSPACE',
   'exec-and-forget /bin/bash ~/.config/aerospace/raycast-ai-overlay.sh',
+  'exec-and-forget /bin/bash ~/.config/aerospace/ghostty-overlay.sh',
 ]
 
 # Start AeroSpace at login
@@ -231,6 +232,11 @@ run = 'layout floating'
 [[on-window-detected]]
 if.app-id = 'org.python.python'
 if.window-title-regex-substring = '^Kanata HUD$'
+run = 'layout floating'
+
+# Ghostty Quake overlay should never be tiled by AeroSpace.
+[[on-window-detected]]
+if.app-name-regex-substring = '^Ghostty$'
 run = 'layout floating'
 
 # [[on-window-detected]]
