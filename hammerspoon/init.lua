@@ -1164,3 +1164,259 @@ function brootOpenPickerFromBase64(pathB64)
   end
   showBrootAppChooser(decoded)
 end
+
+---
+
+local GHOSTTY_APP_NAME = "Ghostty"
+local GHOSTTY_LAUNCH_CMD = "tmux new-session -A -s main"
+local GHOSTTY_HOTKEY_MODS = { "ctrl", "alt" }
+local GHOSTTY_HOTKEY_KEY = "space"
+
+local GHOSTTY_OVERLAY_WIDTH_RATIO = 0.94
+local GHOSTTY_OVERLAY_HEIGHT_RATIO = 0.42
+local GHOSTTY_OVERLAY_TOP_MARGIN = 8
+local GHOSTTY_ANIM_IN = 0.13
+local GHOSTTY_ANIM_OUT = 0.11
+local GHOSTTY_HIDE_LEAVE_DELAY = 0.24
+local GHOSTTY_MIN_VISIBLE_TIME = 0.55
+local GHOSTTY_EDGE_THRESHOLD = 2
+local GHOSTTY_EDGE_COOLDOWN = 0.80
+local GHOSTTY_HITBOX_PADDING = 18
+local GHOSTTY_HIDE_CONFIRM_TICKS = 4
+
+local ghosttyHudState = {
+  launching = false,
+  visible = false,
+  shownAt = 0,
+  lastEdgeTriggerAt = 0,
+  leaveStartedAt = nil,
+  edgeTap = nil,
+  hideWatcher = nil,
+  outsideTicks = 0,
+}
+
+local function ghosttyHudNow()
+  return hs.timer.secondsSinceEpoch()
+end
+
+local function ghosttyHudFrameForScreen(screen)
+  local targetScreen = screen or hs.mouse.getCurrentScreen() or hs.screen.mainScreen()
+  local frame = targetScreen:frame()
+  local width = math.floor(frame.w * GHOSTTY_OVERLAY_WIDTH_RATIO)
+  local height = math.floor(frame.h * GHOSTTY_OVERLAY_HEIGHT_RATIO)
+  local x = math.floor(frame.x + (frame.w - width) / 2)
+  local y = math.floor(frame.y + GHOSTTY_OVERLAY_TOP_MARGIN)
+  return { x = x, y = y, w = width, h = height }
+end
+
+local function ghosttyHudFindWindow()
+  local app = hs.appfinder.appFromName(GHOSTTY_APP_NAME)
+  if not app then
+    return nil, nil
+  end
+
+  local windows = app:allWindows() or {}
+  for _, window in ipairs(windows) do
+    if window and window:isStandard() and not window:isMinimized() then
+      return app, window
+    end
+  end
+
+  if #windows > 0 then
+    return app, windows[1]
+  end
+  return app, nil
+end
+
+local function ghosttyHudForceAeroSpaceFloating()
+  hs.task.new("/opt/homebrew/bin/aerospace", nil, { "layout", "floating" }):start()
+end
+
+local function ghosttyHudAnimateIn(window)
+  if not window then
+    return
+  end
+  local target = ghosttyHudFrameForScreen(hs.mouse.getCurrentScreen())
+  local startFrame = {
+    x = target.x,
+    y = target.y - target.h - 26,
+    w = target.w,
+    h = target.h,
+  }
+  window:setFrame(startFrame, 0)
+  ghosttyHudForceAeroSpaceFloating()
+  window:setFrame(target, GHOSTTY_ANIM_IN)
+  window:focus()
+  hs.timer.doAfter(0.10, function()
+    local _, refreshed = ghosttyHudFindWindow()
+    if refreshed then
+      ghosttyHudForceAeroSpaceFloating()
+      refreshed:setFrame(target, 0)
+      refreshed:focus()
+    end
+  end)
+  ghosttyHudState.visible = true
+  ghosttyHudState.shownAt = ghosttyHudNow()
+  ghosttyHudState.leaveStartedAt = nil
+  ghosttyHudState.outsideTicks = 0
+end
+
+local function ghosttyHudHide()
+  local app, window = ghosttyHudFindWindow()
+  if not app then
+    ghosttyHudState.visible = false
+    ghosttyHudState.leaveStartedAt = nil
+    ghosttyHudState.outsideTicks = 0
+    return
+  end
+
+  if window then
+    local frame = window:frame()
+    local endFrame = {
+      x = frame.x,
+      y = frame.y - frame.h - 18,
+      w = frame.w,
+      h = frame.h,
+    }
+    window:setFrame(endFrame, GHOSTTY_ANIM_OUT)
+    hs.timer.doAfter(GHOSTTY_ANIM_OUT + 0.02, function()
+      app:hide()
+      ghosttyHudState.visible = false
+      ghosttyHudState.leaveStartedAt = nil
+      ghosttyHudState.outsideTicks = 0
+    end)
+    return
+  end
+
+  app:hide()
+  ghosttyHudState.visible = false
+  ghosttyHudState.leaveStartedAt = nil
+  ghosttyHudState.outsideTicks = 0
+end
+
+local function ghosttyHudLaunchThenShow()
+  if ghosttyHudState.launching then
+    return
+  end
+  ghosttyHudState.launching = true
+  hs.task.new("/usr/bin/open", nil, {
+    "-na",
+    "Ghostty.app",
+    "--args",
+    "-e",
+    "zsh",
+    "-lc",
+    GHOSTTY_LAUNCH_CMD,
+  }):start()
+
+  local attempts = 0
+  local maxAttempts = 28
+  local poll
+  poll = hs.timer.doEvery(0.10, function()
+    attempts = attempts + 1
+    local _, window = ghosttyHudFindWindow()
+    if window then
+      poll:stop()
+      ghosttyHudState.launching = false
+      ghosttyHudAnimateIn(window)
+      return
+    end
+    if attempts >= maxAttempts then
+      poll:stop()
+      ghosttyHudState.launching = false
+      hs.alert.show("Ghostty launch timeout")
+    end
+  end)
+end
+
+local function ghosttyHudShowOrFocus()
+  local app, window = ghosttyHudFindWindow()
+  if not app then
+    ghosttyHudLaunchThenShow()
+    return
+  end
+
+  app:activate(true)
+  hs.timer.doAfter(0.03, function()
+    local _, refreshedWindow = ghosttyHudFindWindow()
+    ghosttyHudAnimateIn(refreshedWindow or window)
+  end)
+end
+
+local function ghosttyHudToggle()
+  local app, window = ghosttyHudFindWindow()
+  local front = hs.application.frontmostApplication()
+  local frontName = front and front:name() or ""
+
+  if app and window and frontName == GHOSTTY_APP_NAME then
+    ghosttyHudHide()
+    return
+  end
+
+  ghosttyHudShowOrFocus()
+end
+
+hs.hotkey.bind(GHOSTTY_HOTKEY_MODS, GHOSTTY_HOTKEY_KEY, ghosttyHudToggle)
+
+-- Auto-open overlay when mouse touches the top edge of the current screen.
+ghosttyHudState.edgeTap = hs.eventtap.new({ hs.eventtap.event.types.mouseMoved }, function(event)
+  local now = ghosttyHudNow()
+  local location = event:location()
+  local screen = hs.mouse.getCurrentScreen() or hs.screen.mainScreen()
+  local frame = screen:frame()
+
+  if location.y <= frame.y + GHOSTTY_EDGE_THRESHOLD then
+    if (now - ghosttyHudState.lastEdgeTriggerAt) >= GHOSTTY_EDGE_COOLDOWN and not ghosttyHudState.visible and not ghosttyHudState.launching then
+      ghosttyHudState.lastEdgeTriggerAt = now
+      ghosttyHudShowOrFocus()
+    end
+  end
+  return false
+end)
+ghosttyHudState.edgeTap:start()
+
+-- Auto-hide once cursor leaves the overlay area.
+ghosttyHudState.hideWatcher = hs.timer.doEvery(0.08, function()
+  if not ghosttyHudState.visible then
+    return
+  end
+
+  local _, window = ghosttyHudFindWindow()
+  if not window then
+    ghosttyHudState.visible = false
+    ghosttyHudState.leaveStartedAt = nil
+    ghosttyHudState.outsideTicks = 0
+    return
+  end
+
+  local now = ghosttyHudNow()
+  if (now - ghosttyHudState.shownAt) < GHOSTTY_MIN_VISIBLE_TIME then
+    return
+  end
+
+  local frame = window:frame()
+  local pos = hs.mouse.absolutePosition()
+  local pad = GHOSTTY_HITBOX_PADDING
+  local minX = frame.x - pad
+  local maxX = frame.x + frame.w + pad
+  local minY = frame.y - pad
+  local maxY = frame.y + frame.h + pad
+  local inside = pos.x >= minX and pos.x <= maxX and pos.y >= minY and pos.y <= maxY
+
+  if inside then
+    ghosttyHudState.leaveStartedAt = nil
+    ghosttyHudState.outsideTicks = 0
+    return
+  end
+
+  if not ghosttyHudState.leaveStartedAt then
+    ghosttyHudState.leaveStartedAt = now
+    ghosttyHudState.outsideTicks = 1
+    return
+  end
+
+  ghosttyHudState.outsideTicks = ghosttyHudState.outsideTicks + 1
+  if ghosttyHudState.outsideTicks >= GHOSTTY_HIDE_CONFIRM_TICKS and (now - ghosttyHudState.leaveStartedAt) >= GHOSTTY_HIDE_LEAVE_DELAY then
+    ghosttyHudHide()
+  end
+end)
