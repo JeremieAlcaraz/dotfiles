@@ -30,7 +30,7 @@ exec-on-workspace-change = [
 on-focus-changed = [
   'exec-and-forget sketchybar --trigger aerospace_focus_change FOCUSED_WORKSPACE=$AEROSPACE_FOCUSED_WORKSPACE',
   'exec-and-forget /bin/bash ~/.config/aerospace/raycast-ai-overlay.sh',
-  'exec-and-forget /bin/bash ~/.config/aerospace/ghostty-overlay.sh',
+  'exec-and-forget /bin/bash ~/.config/aerospace/borders-ghostty-guard.sh',
 ]
 
 # Start AeroSpace at login
