@@ -1180,6 +1180,7 @@ local GHOSTTY_ANIM_OUT = 0.11
 local GHOSTTY_HIDE_LEAVE_DELAY = 0.24
 local GHOSTTY_MIN_VISIBLE_TIME = 0.55
 local GHOSTTY_EDGE_THRESHOLD = 2
+local GHOSTTY_EDGE_CENTER_RATIO = 0.40 -- zone centrale : 40% autour du centre (30%–70%)
 local GHOSTTY_EDGE_COOLDOWN = 0.80
 local GHOSTTY_HITBOX_PADDING = 18
 local GHOSTTY_HIDE_CONFIRM_TICKS = 4
@@ -1416,7 +1417,10 @@ ghosttyHudState.edgeTap = hs.eventtap.new({ hs.eventtap.event.types.mouseMoved }
   local screen = hs.mouse.getCurrentScreen() or hs.screen.mainScreen()
   local frame = screen:frame()
 
-  if location.y <= frame.y + GHOSTTY_EDGE_THRESHOLD then
+  local edgeCenterStart = frame.x + frame.w * (0.5 - GHOSTTY_EDGE_CENTER_RATIO / 2)
+  local edgeCenterEnd   = frame.x + frame.w * (0.5 + GHOSTTY_EDGE_CENTER_RATIO / 2)
+  if location.y <= frame.y + GHOSTTY_EDGE_THRESHOLD
+     and location.x >= edgeCenterStart and location.x <= edgeCenterEnd then
     if (now - ghosttyHudState.lastEdgeTriggerAt) >= GHOSTTY_EDGE_COOLDOWN and not ghosttyHudState.visible and not ghosttyHudState.launching then
       ghosttyHudState.lastEdgeTriggerAt = now
       ghosttyHudShowOrFocus()
