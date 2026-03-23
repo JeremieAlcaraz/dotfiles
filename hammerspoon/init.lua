@@ -1233,8 +1233,34 @@ local function ghosttyHudFindWindow()
   return app, nil
 end
 
-local function ghosttyHudForceAeroSpaceFloating()
-  hs.task.new("/opt/homebrew/bin/aerospace", nil, { "layout", "floating" }):start()
+local function ghosttyHudTrim(s)
+  return (tostring(s or "")):gsub("^%s+", ""):gsub("%s+$", "")
+end
+
+local function ghosttyHudCurrentWorkspace()
+  local out = hs.execute("/opt/homebrew/bin/aerospace list-workspaces --focused")
+  local ws = ghosttyHudTrim(out)
+  if ws == "" then
+    return nil
+  end
+  return ws
+end
+
+local function ghosttyHudMoveWindowToCurrentWorkspace(window)
+  if not window then
+    return
+  end
+  local workspace = ghosttyHudCurrentWorkspace()
+  if not workspace then
+    return
+  end
+  local windowId = tostring(window:id() or "")
+  if windowId == "" then
+    return
+  end
+  hs.task
+    .new("/opt/homebrew/bin/aerospace", nil, { "move-node-to-workspace", "--window-id", windowId, workspace })
+    :start()
 end
 
 local function ghosttyHudMoveCursorToInput(window)
@@ -1260,7 +1286,6 @@ local function ghosttyHudAnimateIn(window)
     h = target.h,
   }
   window:setFrame(startFrame, 0)
-  ghosttyHudForceAeroSpaceFloating()
   window:setFrame(target, GHOSTTY_ANIM_IN)
   window:focus()
   hs.timer.doAfter(0.02, function()
@@ -1270,7 +1295,6 @@ local function ghosttyHudAnimateIn(window)
   hs.timer.doAfter(0.10, function()
     local _, refreshed = ghosttyHudFindWindow()
     if refreshed then
-      ghosttyHudForceAeroSpaceFloating()
       refreshed:setFrame(target, 0)
       refreshed:focus()
       ghosttyHudMoveCursorToInput(refreshed)
@@ -1361,9 +1385,11 @@ local function ghosttyHudShowOrFocus()
     return
   end
 
+  ghosttyHudMoveWindowToCurrentWorkspace(window)
   app:activate(true)
   hs.timer.doAfter(0.03, function()
     local _, refreshedWindow = ghosttyHudFindWindow()
+    ghosttyHudMoveWindowToCurrentWorkspace(refreshedWindow or window)
     ghosttyHudAnimateIn(refreshedWindow or window)
   end)
 end
