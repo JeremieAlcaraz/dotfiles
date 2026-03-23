@@ -1183,14 +1183,19 @@ local GHOSTTY_EDGE_THRESHOLD = 2
 local GHOSTTY_EDGE_COOLDOWN = 0.80
 local GHOSTTY_HITBOX_PADDING = 18
 local GHOSTTY_HIDE_CONFIRM_TICKS = 4
+local GHOSTTY_IDLE_HIDE_SECONDS = 10
+local GHOSTTY_INPUT_CURSOR_X_RATIO = 0.08
+local GHOSTTY_INPUT_CURSOR_Y_RATIO = 0.16
 
 local ghosttyHudState = {
   launching = false,
   visible = false,
   shownAt = 0,
+  lastInputAt = 0,
   lastEdgeTriggerAt = 0,
   leaveStartedAt = nil,
   edgeTap = nil,
+  keyTap = nil,
   hideWatcher = nil,
   outsideTicks = 0,
 }
@@ -1232,6 +1237,17 @@ local function ghosttyHudForceAeroSpaceFloating()
   hs.task.new("/opt/homebrew/bin/aerospace", nil, { "layout", "floating" }):start()
 end
 
+local function ghosttyHudMoveCursorToInput(window)
+  if not window then
+    return
+  end
+  local frame = window:frame()
+  hs.mouse.absolutePosition({
+    x = math.floor(frame.x + (frame.w * GHOSTTY_INPUT_CURSOR_X_RATIO)),
+    y = math.floor(frame.y + (frame.h * GHOSTTY_INPUT_CURSOR_Y_RATIO)),
+  })
+end
+
 local function ghosttyHudAnimateIn(window)
   if not window then
     return
@@ -1247,16 +1263,22 @@ local function ghosttyHudAnimateIn(window)
   ghosttyHudForceAeroSpaceFloating()
   window:setFrame(target, GHOSTTY_ANIM_IN)
   window:focus()
+  hs.timer.doAfter(0.02, function()
+    local _, focused = ghosttyHudFindWindow()
+    ghosttyHudMoveCursorToInput(focused or window)
+  end)
   hs.timer.doAfter(0.10, function()
     local _, refreshed = ghosttyHudFindWindow()
     if refreshed then
       ghosttyHudForceAeroSpaceFloating()
       refreshed:setFrame(target, 0)
       refreshed:focus()
+      ghosttyHudMoveCursorToInput(refreshed)
     end
   end)
   ghosttyHudState.visible = true
   ghosttyHudState.shownAt = ghosttyHudNow()
+  ghosttyHudState.lastInputAt = ghosttyHudState.shownAt
   ghosttyHudState.leaveStartedAt = nil
   ghosttyHudState.outsideTicks = 0
 end
@@ -1265,6 +1287,7 @@ local function ghosttyHudHide()
   local app, window = ghosttyHudFindWindow()
   if not app then
     ghosttyHudState.visible = false
+    ghosttyHudState.lastInputAt = 0
     ghosttyHudState.leaveStartedAt = nil
     ghosttyHudState.outsideTicks = 0
     return
@@ -1282,6 +1305,7 @@ local function ghosttyHudHide()
     hs.timer.doAfter(GHOSTTY_ANIM_OUT + 0.02, function()
       app:hide()
       ghosttyHudState.visible = false
+      ghosttyHudState.lastInputAt = 0
       ghosttyHudState.leaveStartedAt = nil
       ghosttyHudState.outsideTicks = 0
     end)
@@ -1290,6 +1314,7 @@ local function ghosttyHudHide()
 
   app:hide()
   ghosttyHudState.visible = false
+  ghosttyHudState.lastInputAt = 0
   ghosttyHudState.leaveStartedAt = nil
   ghosttyHudState.outsideTicks = 0
 end
@@ -1375,6 +1400,20 @@ ghosttyHudState.edgeTap = hs.eventtap.new({ hs.eventtap.event.types.mouseMoved }
 end)
 ghosttyHudState.edgeTap:start()
 
+ghosttyHudState.keyTap = hs.eventtap.new({ hs.eventtap.event.types.keyDown }, function()
+  if not ghosttyHudState.visible then
+    return false
+  end
+  local front = hs.application.frontmostApplication()
+  local frontName = front and front:name() or ""
+  if frontName ~= GHOSTTY_APP_NAME then
+    return false
+  end
+  ghosttyHudState.lastInputAt = ghosttyHudNow()
+  return false
+end)
+ghosttyHudState.keyTap:start()
+
 -- Auto-hide once cursor leaves the overlay area.
 ghosttyHudState.hideWatcher = hs.timer.doEvery(0.08, function()
   if not ghosttyHudState.visible then
@@ -1391,6 +1430,10 @@ ghosttyHudState.hideWatcher = hs.timer.doEvery(0.08, function()
 
   local now = ghosttyHudNow()
   if (now - ghosttyHudState.shownAt) < GHOSTTY_MIN_VISIBLE_TIME then
+    return
+  end
+  if ghosttyHudState.lastInputAt > 0 and (now - ghosttyHudState.lastInputAt) >= GHOSTTY_IDLE_HIDE_SECONDS then
+    ghosttyHudHide()
     return
   end
 
