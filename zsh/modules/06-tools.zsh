@@ -27,6 +27,11 @@ if [[ -d "$HOME/dotfiles/scripts" ]]; then
     fi
 fi
 
+# === MISE - Version manager (Ruby, Node, Python...) ===
+if [[ -f "$HOME/.local/bin/mise" ]]; then
+    eval "$($HOME/.local/bin/mise activate zsh)"
+fi
+
 # === FNM - Node manager (lazy init) ===
 # Flow recommandé:
 # - node/npm globaux (Nix) par défaut pour shell/scripts/agents.
