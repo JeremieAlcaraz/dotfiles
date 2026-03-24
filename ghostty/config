@@ -6,6 +6,5 @@ background-blur = true
 
 quick-terminal-position = bottom
 quick-terminal-screen = main
-command = tmux new-session -A -s main
 keybind = global:cmd+ctrl+j=toggle_quick_terminal
 keybind = escape=toggle_quick_terminal
