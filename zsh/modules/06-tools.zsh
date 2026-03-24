@@ -173,6 +173,11 @@ ccl() {
     command ccl "$@"
 }
 
+# === GHOSTTY - Quick Terminal tmux auto-attach ===
+if [[ -n "${GHOSTTY_QUICK_TERMINAL:-}" ]]; then
+    tmux new-session -A -s main
+fi
+
 # === WEZTERM - Titres de tabs intelligents ===
 # Envoie le contexte git/dossier à WezTerm via OSC 1337 SetUserVar.
 # Déclenché après chaque commande (precmd hook).
