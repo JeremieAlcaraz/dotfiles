@@ -1,5 +1,9 @@
 macos-hidden = always
 
+# Test visuel: tabs intégrées dans la titlebar (macOS)
+# Ouvre une nouvelle fenêtre Ghostty pour voir le rendu.
+macos-titlebar-style = tabs
+
 theme = Catppuccin Frappe
 background-opacity = 0.5
 background-blur = true
