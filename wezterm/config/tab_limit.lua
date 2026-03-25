@@ -47,42 +47,21 @@ local function banner_text()
 	return string.format("  LIMITE: %d ONGLET(S)  ", M.max_tabs)
 end
 
-local function banner_format()
-	return wezterm.format({
-		{ Attribute = { Intensity = "Bold" } },
-		{ Foreground = { Color = PALETTE.fg } },
-		{ Background = { Color = PALETTE.bg } },
-		{ Text = banner_text() },
-	})
-end
-
-local function show_banner(window)
-	window:set_left_status(banner_format())
-end
-
-local function clear_banner(window)
-	window:set_left_status("")
-end
-
-wezterm.on("update-right-status", function(window, _pane)
+function M.get_banner_text()
 	if M._banner_until == 0 then
-		return
+		return nil
 	end
-
-	if os.time() <= M._banner_until then
-		show_banner(window)
-		return
+	if os.time() > M._banner_until then
+		M._banner_until = 0
+		return nil
 	end
-
-	clear_banner(window)
-	M._banner_until = 0
-end)
+	return banner_text()
+end
 
 function M.allow_new_tab(window)
 	local tabs = get_tabs(window)
 	if #tabs >= M.max_tabs then
 		M._banner_until = os.time() + M.banner_duration_s
-		show_banner(window)
 		window:toast_notification(
 			"WezTerm",
 			"Trop d'onglets ouverts (max " .. M.max_tabs .. ").",

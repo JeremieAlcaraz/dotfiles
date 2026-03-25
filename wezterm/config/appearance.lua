@@ -15,6 +15,12 @@ function M.apply(config)
 	config.window_decorations = "RESIZE"
 	config.use_ime = false -- Faster startup on macOS
 	config.native_macos_fullscreen_mode = true
+	config.window_padding = {
+		left = "0cell",
+		right = "0cell",
+		top = "0cell",
+		bottom = "0cell",
+	}
 
 	-- ═══════════════════════════════════════════════════════════════════
 	-- Configuration clavier AZERTY français sur macOS

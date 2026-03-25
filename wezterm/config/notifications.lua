@@ -111,36 +111,36 @@ end
 
 function M.apply(config)
   config.status_update_interval = config.status_update_interval or 1000
+end
 
-  wezterm.on("update-status", function(window, pane)
-    if not pane then
-      return
-    end
+function M.on_update_status(window, pane)
+  if not pane then
+    return
+  end
 
-    local text = pane:get_lines_as_text(POLL_LINES)
-    local now = os.time()
+  local text = pane:get_lines_as_text(POLL_LINES)
+  local now = os.time()
 
-    if now ~= STATE.queue_checked_at then
-      STATE.queue_checked_at = now
-      notify_from_queue(window)
-    end
+  if now ~= STATE.queue_checked_at then
+    STATE.queue_checked_at = now
+    notify_from_queue(window)
+  end
 
-    for _, spec in ipairs(PATTERNS) do
-      local line = find_latest_match(text, spec)
-      if line then
-        local key = string.format("%s::%s", pane:pane_id(), spec.name)
-        local last_seen = STATE.last_seen[key]
-        local last_notified = STATE.last_notified_at[key] or 0
+  for _, spec in ipairs(PATTERNS) do
+    local line = find_latest_match(text, spec)
+    if line then
+      local key = string.format("%s::%s", pane:pane_id(), spec.name)
+      local last_seen = STATE.last_seen[key]
+      local last_notified = STATE.last_notified_at[key] or 0
 
-        if last_seen ~= line and (now - last_notified) >= COOLDOWN_SECONDS then
-          local message = string.format("%s\n%s", spec.message, line)
-          window:toast_notification(spec.title, message, nil, 4000)
-          STATE.last_seen[key] = line
-          STATE.last_notified_at[key] = now
-        end
+      if last_seen ~= line and (now - last_notified) >= COOLDOWN_SECONDS then
+        local message = string.format("%s\n%s", spec.message, line)
+        window:toast_notification(spec.title, message, nil, 4000)
+        STATE.last_seen[key] = line
+        STATE.last_notified_at[key] = now
       end
     end
-  end)
+  end
 end
 
 return M

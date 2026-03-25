@@ -5,9 +5,11 @@
 local wezterm = require("wezterm")
 
 local M = {}
+M._modal = nil
 
 function M.apply(config)
 	local modal = require("modal")
+	M._modal = modal
 	modal.enable_defaults()
 
 	if not config.colors then
@@ -68,22 +70,17 @@ function M.apply(config)
 		create_mode_badge("VISUAL", config.colors.ansi[3]))
 
 	config.key_tables = modal.key_tables
+end
 
-	-- Utiliser update-status pour afficher le badge en haut à droite
-	wezterm.on("update-status", function(window, _pane)
-		local mode = modal.get_mode(window)
-		if mode and mode.status_text then
-			window:set_right_status(mode.status_text)
-		end
-	end)
-
-	wezterm.on("modal.exit", function(_name, window, _pane)
-		window:set_right_status("")
-	end)
-
-	wezterm.on("modal.exit_all", function(_name, window, _pane)
-		window:set_right_status("")
-	end)
+function M.current_badge(window)
+	if not M._modal then
+		return nil
+	end
+	local mode = M._modal.get_mode(window)
+	if mode and mode.status_text then
+		return mode.status_text
+	end
+	return nil
 end
 
 return M
