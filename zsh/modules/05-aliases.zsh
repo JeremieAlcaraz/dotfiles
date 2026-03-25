@@ -91,5 +91,12 @@ alias sops-edit='SOPS_AGE_KEY_FILE="$HOME/.config/sops/age/key.txt" sops'
 alias sops-view='SOPS_AGE_KEY_FILE="$HOME/.config/sops/age/key.txt" sops --decrypt'
 
 # Home Manager - profil unique
-alias hm-switch='cd "$HOME/code/nix-config" && home-manager switch --flake .#jeremiealcaraz'
-alias hms='hm-switch'
+# Utilise un suffixe horodaté pour éviter les collisions de fichiers *.backup.
+hm_switch() {
+  local backup_ext
+  backup_ext="backup-$(date +%Y%m%d-%H%M%S)"
+  cd "$HOME/code/nix-config" || return 1
+  home-manager switch -b "$backup_ext" --flake .#jeremiealcaraz
+}
+alias hm-switch='hm_switch'
+alias hms='hm_switch'
