@@ -17,18 +17,21 @@ local PALETTE = {
 		title_fg = "#232634",
 		number_bg = "#f4b8e4",
 		number_fg = "#232634",
+		sep_fg = "#f4b8e4",
 	},
 	inactive = {
 		title_bg = "#292c3c",
 		title_fg = "#51576d",
 		number_bg = "#292c3c",
 		number_fg = "#51576d",
+		sep_fg = "#51576d",
 	},
 	hover = {
 		title_bg = "#292c3c",
 		title_fg = "#f4b8e4",
 		number_bg = "#292c3c",
 		number_fg = "#f4b8e4",
+		sep_fg = "#f4b8e4",
 	},
 }
 
@@ -119,7 +122,7 @@ function M.apply(config)
 
 		return {
 			{ Background = { Color = PALETTE.bar_bg } },
-			{ Foreground = { Color = colors.title_bg } },
+			{ Foreground = { Color = colors.sep_fg } },
 			{ Text = LEFT_SEP },
 			{ Background = { Color = colors.title_bg } },
 			{ Foreground = { Color = colors.title_fg } },
@@ -131,7 +134,7 @@ function M.apply(config)
 			{ Foreground = { Color = colors.number_fg } },
 			{ Text = " " .. index .. " " },
 			{ Background = { Color = PALETTE.bar_bg } },
-			{ Foreground = { Color = colors.number_bg } },
+			{ Foreground = { Color = colors.sep_fg } },
 			{ Text = RIGHT_SEP },
 		}
 	end)
