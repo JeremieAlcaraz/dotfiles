@@ -3,6 +3,16 @@
 Ce dossier contient la config Sketchybar. Les icones d'apps utilisees dans la barre
 viennent d'un mapping base sur le nom d'app renvoye par AeroSpace.
 
+## Providers WM
+
+- Provider par defaut: `aerospace`
+- Provider experimental: `paperwm` (stub safe, sans integration workspace)
+
+Selection provider:
+- variable `WM_SKETCHYBAR_PROVIDER` (prioritaire)
+- sinon `SKETCHYBAR_PROVIDER`
+- fallback automatique: `aerospace`
+
 ## Comment ca fonctionne
 
 - `modules/dotfiles/sketchybar/items/spaces.lua` liste les fenetres via:
