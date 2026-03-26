@@ -1428,7 +1428,7 @@ ghosttyHudState.edgeTap = hs.eventtap.new({ hs.eventtap.event.types.mouseMoved }
   end
   return false
 end)
-ghosttyHudState.edgeTap:start()
+-- ghosttyHudState.edgeTap:start() -- DISABLED: edge trigger (mouse top-center)
 
 ghosttyHudState.keyTap = hs.eventtap.new({ hs.eventtap.event.types.keyDown }, function()
   if not ghosttyHudState.visible then

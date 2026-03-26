@@ -11,5 +11,5 @@ background-blur = true
 
 quick-terminal-position = bottom
 quick-terminal-screen = main
-keybind = global:cmd+ctrl+j=toggle_quick_terminal
+keybind = global:cmd+ctrl+u=toggle_quick_terminal
 keybind = escape=toggle_quick_terminal
