@@ -2,3 +2,5 @@
 keyboardcowboy/backups/
 result
 .env
+reports/
+.crush/
