@@ -96,6 +96,121 @@ if PAPERWM_TEST_ENABLED then
 	end
 end
 
+local function resolveWmStateDir()
+	local home = os.getenv("HOME")
+	if not home then
+		return nil
+	end
+	local xdgState = os.getenv("XDG_STATE_HOME")
+	if not xdgState or xdgState == "" then
+		xdgState = home .. "/.local/state"
+	end
+	return xdgState .. "/wm-switcher"
+end
+
+local function writeFileAtomic(path, content)
+	local tmpPath = path .. ".tmp"
+	local file = io.open(tmpPath, "w")
+	if not file then
+		return false
+	end
+	file:write(content)
+	file:close()
+	os.rename(tmpPath, path)
+	return true
+end
+
+local function listAllSpaceIds()
+	local ok, allSpaces = pcall(hs.spaces.allSpaces)
+	if not ok or type(allSpaces) ~= "table" then
+		return {}
+	end
+	local seen = {}
+	local ids = {}
+	for _, perScreen in pairs(allSpaces) do
+		if type(perScreen) == "table" then
+			for _, sid in ipairs(perScreen) do
+				local s = tostring(sid)
+				if not seen[s] then
+					seen[s] = true
+					table.insert(ids, s)
+				end
+			end
+		end
+	end
+	table.sort(ids, function(a, b)
+		return tonumber(a) < tonumber(b)
+	end)
+	return ids
+end
+
+local function getFocusedDisplayName()
+	local focusedWindow = hs.window.focusedWindow()
+	if focusedWindow and focusedWindow:screen() then
+		return focusedWindow:screen():name() or "unknown"
+	end
+	local screen = hs.mouse.getCurrentScreen() or hs.screen.mainScreen()
+	if screen then
+		return screen:name() or "unknown"
+	end
+	return "unknown"
+end
+
+local function collectPaperwmSnapshot()
+	local activeSpace = nil
+	local ok, focused = pcall(hs.spaces.focusedSpace)
+	if ok and focused ~= nil then
+		activeSpace = tostring(focused)
+	end
+
+	local windowsBySpace = {}
+	for _, win in ipairs(hs.window.orderedWindows() or {}) do
+		local app = win:application()
+		local appName = app and app:name() or win:title() or "unknown"
+		local okSpaces, windowSpaces = pcall(hs.spaces.windowSpaces, win)
+		if okSpaces and type(windowSpaces) == "table" then
+			for _, sid in ipairs(windowSpaces) do
+				local key = tostring(sid)
+				if windowsBySpace[key] == nil then
+					windowsBySpace[key] = {}
+				end
+				table.insert(windowsBySpace[key], appName)
+			end
+		end
+	end
+
+	return {
+		active_space = activeSpace,
+		ordered_spaces = listAllSpaceIds(),
+		windows_by_space = windowsBySpace,
+		focused_display = getFocusedDisplayName(),
+		timestamp = os.time(),
+	}
+end
+
+local paperwmSnapshotTimer = nil
+local function startPaperwmSnapshotExporter()
+	if WM_PROFILE ~= "paperwm" then
+		return
+	end
+	local stateDir = resolveWmStateDir()
+	if not stateDir then
+		return
+	end
+	os.execute('mkdir -p "' .. stateDir .. '"')
+	local snapshotPath = stateDir .. "/paperwm-snapshot.json"
+
+	local function exportNow()
+		local payload = hs.json.encode(collectPaperwmSnapshot()) or "{}"
+		writeFileAtomic(snapshotPath, payload)
+	end
+
+	exportNow()
+	paperwmSnapshotTimer = hs.timer.doEvery(1.0, exportNow)
+end
+
+startPaperwmSnapshotExporter()
+
 -- Quitter Aerospace (désactive le tiling manager)
 hs.hotkey.bind({ "cmd", "alt" }, "Q", function()
 	hs.execute("killall AeroSpace")
