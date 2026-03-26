@@ -91,3 +91,11 @@ function is_workspace_selected(workspace)
 
     return false
 end
+
+function list_workspace_windows(workspace, callback)
+    sbar.exec("aerospace list-windows --workspace " .. workspace .. " --format '%{app-name}' --json ", callback)
+end
+
+function focus_workspace(workspace)
+    sbar.exec("aerospace workspace " .. workspace)
+end
