@@ -35,3 +35,14 @@ end
 function is_workspace_selected(_workspace)
     return false
 end
+
+function list_workspace_windows(_workspace, callback)
+    warn_once()
+    if type(callback) == "function" then
+        callback({})
+    end
+end
+
+function focus_workspace(_workspace)
+    warn_once()
+end

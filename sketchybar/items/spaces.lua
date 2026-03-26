@@ -5,14 +5,70 @@ local app_icons = require("helpers.app_icons")
 
 local spaces = {}
 
+local function provider_fn(name)
+    local fn = _G[name]
+    if type(fn) == "function" then
+        return fn
+    end
+    return nil
+end
+
+local function safe_workspaces()
+    local fn = provider_fn("get_workspaces")
+    if fn == nil then
+        return {}
+    end
+    return fn() or {}
+end
+
+local function safe_current_workspace()
+    local fn = provider_fn("get_current_workspace")
+    if fn == nil then
+        return nil
+    end
+    return fn()
+end
+
+local function provider_list_workspace_windows(workspace, callback)
+    local fn = provider_fn("list_workspace_windows")
+    if fn ~= nil then
+        fn(workspace, callback)
+        return
+    end
+    callback({})
+end
+
+local function provider_focus_workspace(workspace)
+    local fn = provider_fn("focus_workspace")
+    if fn ~= nil then
+        fn(workspace)
+    end
+end
+
+local function build_icon_line(apps)
+    local icon_line = ""
+    local no_app = true
+    for _, app in ipairs(apps or {}) do
+        no_app = false
+        local app_name = app["app-name"]
+        local lookup = app_icons[app_name]
+        local icon = ((lookup == nil) and app_icons["default"] or lookup)
+        icon_line = icon_line .. " " .. icon
+    end
+    if no_app then
+        icon_line = " —"
+    end
+    return icon_line
+end
+
 local max_workspaces = 6
-local workspaces = get_workspaces()
+local workspaces = safe_workspaces()
 if #workspaces > max_workspaces then
     for i = max_workspaces + 1, #workspaces do
         workspaces[i] = nil
     end
 end
-local current_workspace = get_current_workspace()
+local current_workspace = safe_current_workspace()
 local workspace_index = {}
 for i, workspace in ipairs(workspaces) do
     workspace_index[workspace] = i
@@ -75,21 +131,8 @@ for i, workspace in ipairs(display_workspaces) do
     spaces[i] = space
 
     -- Define the icons for open apps on each space initially
-    sbar.exec("aerospace list-windows --workspace " .. workspace .. " --format '%{app-name}' --json ", function(apps)
-        local icon_line = ""
-        local no_app = true
-        for i, app in ipairs(apps) do
-            no_app = false
-            local app_name = app["app-name"]
-            local lookup = app_icons[app_name]
-            local icon = ((lookup == nil) and app_icons["default"] or lookup)
-            icon_line = icon_line .. " " .. icon
-        end
-
-        if no_app then
-            icon_line = " —"
-        end
-
+    provider_list_workspace_windows(workspace, function(apps)
+        local icon_line = build_icon_line(apps)
         sbar.animate("tanh", 10, function()
             space:set({
                 label = icon_line
@@ -149,7 +192,7 @@ for i, workspace in ipairs(display_workspaces) do
                 }
             })
         else
-            sbar.exec("aerospace workspace " .. workspace_name)
+            provider_focus_workspace(workspace_name)
         end
     end)
 
@@ -195,21 +238,8 @@ local spaces_indicator = sbar.add("item", {
 -- Event handles
 space_window_observer:subscribe("space_windows_change", function(env)
     for i, workspace in ipairs(display_workspaces) do
-        sbar.exec("aerospace list-windows --workspace " .. workspace .. " --format '%{app-name}' --json ", function(apps)
-            local icon_line = ""
-            local no_app = true
-            for i, app in ipairs(apps) do
-                no_app = false
-                local app_name = app["app-name"]
-                local lookup = app_icons[app_name]
-                local icon = ((lookup == nil) and app_icons["default"] or lookup)
-                icon_line = icon_line .. " " .. icon
-            end
-
-            if no_app then
-                icon_line = " —"
-            end
-
+        provider_list_workspace_windows(workspace, function(apps)
+            local icon_line = build_icon_line(apps)
             sbar.animate("tanh", 10, function()
                 spaces[i]:set({
                     label = icon_line
@@ -221,21 +251,8 @@ end)
 
 space_window_observer:subscribe("aerospace_focus_change", function(env)
     for i, workspace in ipairs(display_workspaces) do
-        sbar.exec("aerospace list-windows --workspace " .. workspace .. " --format '%{app-name}' --json ", function(apps)
-            local icon_line = ""
-            local no_app = true
-            for i, app in ipairs(apps) do
-                no_app = false
-                local app_name = app["app-name"]
-                local lookup = app_icons[app_name]
-                local icon = ((lookup == nil) and app_icons["default"] or lookup)
-                icon_line = icon_line .. " " .. icon
-            end
-
-            if no_app then
-                icon_line = " —"
-            end
-
+        provider_list_workspace_windows(workspace, function(apps)
+            local icon_line = build_icon_line(apps)
             sbar.animate("tanh", 10, function()
                 spaces[i]:set({
                     label = icon_line
