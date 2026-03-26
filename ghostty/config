@@ -1,11 +1,12 @@
 macos-hidden = always
 
-# Test visuel: tabs intégrées dans la titlebar (macOS)
-# Ouvre une nouvelle fenêtre Ghostty pour voir le rendu.
-macos-titlebar-style = tabs
+# `tabs` peut perturber le quick terminal sur macOS.
+# On garde un style simple/stable pour le toggle show/hide.
+macos-titlebar-style = hidden
+initial-window = false
 
 theme = Catppuccin Frappe
-background-opacity = 0.5
+background-opacity = 0.8
 background-blur = true
 
 quick-terminal-position = bottom
