@@ -26,6 +26,76 @@ Install:andUse("TextConverter", {
 	start = true,
 })
 
+local function readWmProfile()
+	local envProfile = os.getenv("WM_PROFILE")
+	if envProfile == "aerospace" or envProfile == "paperwm" then
+		return envProfile
+	end
+
+	local home = os.getenv("HOME")
+	if not home then
+		return "aerospace"
+	end
+
+	local xdgState = os.getenv("XDG_STATE_HOME")
+	if not xdgState or xdgState == "" then
+		xdgState = home .. "/.local/state"
+	end
+
+	local profilePath = xdgState .. "/wm-switcher/active-profile"
+	local file = io.open(profilePath, "r")
+	if not file then
+		return "aerospace"
+	end
+
+	local profile = file:read("*l")
+	file:close()
+
+	if profile == "aerospace" or profile == "paperwm" then
+		return profile
+	end
+
+	return "aerospace"
+end
+
+local WM_PROFILE = readWmProfile()
+hs.notify.new({ title = "WM Profile", informativeText = "Profil actif: " .. WM_PROFILE }):send()
+
+-- Temporary PaperWM guard (gated by WM profile for now).
+local PAPERWM_TEST_ENABLED = WM_PROFILE == "paperwm"
+
+if PAPERWM_TEST_ENABLED then
+	local ok, loadErr = pcall(hs.loadSpoon, "PaperWM")
+	if ok and spoon.PaperWM then
+		if type(spoon.PaperWM.bindHotkeys) == "function" and spoon.PaperWM.default_hotkeys then
+			local hotkeys = {}
+			for action, spec in pairs(spoon.PaperWM.default_hotkeys) do
+				hotkeys[action] = spec
+			end
+			-- Direct focus shortcuts for testing: alt + 1..9
+			hotkeys.focus_window_1 = { { "alt" }, "1" }
+			hotkeys.focus_window_2 = { { "alt" }, "2" }
+			hotkeys.focus_window_3 = { { "alt" }, "3" }
+			hotkeys.focus_window_4 = { { "alt" }, "4" }
+			hotkeys.focus_window_5 = { { "alt" }, "5" }
+			hotkeys.focus_window_6 = { { "alt" }, "6" }
+			hotkeys.focus_window_7 = { { "alt" }, "7" }
+			hotkeys.focus_window_8 = { { "alt" }, "8" }
+			hotkeys.focus_window_9 = { { "alt" }, "9" }
+			spoon.PaperWM:bindHotkeys(hotkeys)
+		end
+		if type(spoon.PaperWM.start) == "function" then
+			spoon.PaperWM:start()
+		end
+		hs.notify.new({ title = "PaperWM", informativeText = "Mode test activé" }):send()
+	else
+		hs.notify.new({
+			title = "PaperWM",
+			informativeText = "Spoon introuvable (" .. tostring(loadErr) .. ")",
+		}):send()
+	end
+end
+
 -- Quitter Aerospace (désactive le tiling manager)
 hs.hotkey.bind({ "cmd", "alt" }, "Q", function()
 	hs.execute("killall AeroSpace")
