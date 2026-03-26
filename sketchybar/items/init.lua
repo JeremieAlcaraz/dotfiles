@@ -17,7 +17,7 @@ local provider = resolve_provider()
 if provider == "paperwm" then
     require("providers.paperwm")
 else
-    require("items.aerospace")
+    require("providers.aerospace")
 end
 
 require("items.apple")
