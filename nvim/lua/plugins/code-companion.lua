@@ -4,49 +4,56 @@ return {
   dependencies = {
     "nvim-lua/plenary.nvim",
     "nvim-treesitter/nvim-treesitter",
-    -- "zbirenbaum/copilot.lua", -- ❌ DÉSACTIVÉ : Copilot spam "Not authenticated"
-    "ravitemer/mcphub.nvim", -- ✅ AJOUTÉ : Déclare mcphub comme dépendance de CodeCompanion
-    -- Cela signifie que mcphub sera installé ET chargé AVANT CodeCompanion
-    -- Nécessaire pour que CodeCompanion puisse accéder aux fonctions de mcphub
   },
   keys = {
-    { "<leader>ac", "<cmd>CodeCompanionChat Toggle<CR>", desc = "Chat" },
-    { "<leader>ai", "<cmd>CodeCompanion<CR>", desc = "Inline assistant", mode = "v" }, -- Mode visuel seulement
-    { "<leader>aa", "<cmd>CodeCompanionActions<CR>", desc = "Ace prompt" },
+    { "<leader>av", "<cmd>CodeCompanionChat Toggle<CR>", desc = "Companion Chat" },
+    { "<leader>ay", "<cmd>CodeCompanion<CR>", desc = "Companion Inline", mode = "v" },
+    { "<leader>at", "<cmd>CodeCompanionActions<CR>", desc = "Companion Actions" },
   },
 
   config = function()
-    -- Récupération de la clé API via 1Password avec --reveal
-    local api_key = vim.fn.system("op item get 'openai-codecompanion' --field credential --reveal"):gsub("%s+", "")
+    -- Récupération des clés API via 1Password
+    local openai_key = vim.fn.system("op item get 'openai-all-api-key' --field credential --reveal"):gsub("%s+", "")
+    local zai_key = vim.fn.system("op item get 'zai-api-key' --field credential --reveal"):gsub("%s+", "")
 
     require("codecompanion").setup({
       adapters = {
-        openai = function()
-          return require("codecompanion.adapters").extend("openai", {
-            env = {
-              api_key = api_key,
-            },
-            model = "gpt-4o-mini",
-          })
-        end,
-        -- copilot = function()
-        --   return require("codecompanion.adapters").extend("copilot", {})
-        -- end,
+        http = {
+          openai = function()
+            return require("codecompanion.adapters").extend("openai", {
+              env = { api_key = openai_key },
+              schema = { model = { default = "gpt-4o-mini" } },
+            })
+          end,
+          zai = function()
+            return require("codecompanion.adapters").extend("openai", {
+              name = "zai",
+              formatted_name = "Z.AI (GLM)",
+              url = "https://api.z.ai/api/coding/paas/v4/chat/completions",
+              env = {
+                api_key = zai_key,
+              },
+              schema = {
+                model = {
+                  default = "glm-5.1",
+                  choices = {
+                    ["glm-5.1"] = { opts = { can_reason = true } },
+                    ["glm-5"] = { opts = { can_reason = true } },
+                    ["glm-5-turbo"] = { opts = { can_reason = true } },
+                    ["glm-4.7"] = { opts = { can_reason = true } },
+                    ["glm-4.6"] = {},
+                    ["glm-4.5"] = {},
+                  },
+                },
+              },
+            })
+          end,
+        },
       },
       strategies = {
-        chat = { adapter = "openai" }, -- ✅ AVANT: copilot -> maintenant OpenAI
+        chat = { adapter = "openai" },
         inline = { adapter = "openai" },
         agent = { adapter = "openai" },
-      },
-      extensions = { -- Configuration des extensions
-        mcphub = {
-          callback = "mcphub.extensions.codecompanion", -- Module d'intégration
-          opts = {
-            make_vars = true, -- Variables personnalisées (#mcphub_*)
-            make_slash_commands = true, -- Commandes slash (/mcp_*)
-            show_result_in_chat = true, -- Résultats dans le chat
-          },
-        },
       },
     })
   end,
