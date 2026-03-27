@@ -45,39 +45,103 @@ local function provider_focus_workspace(workspace)
     end
 end
 
+local function safe_columns()
+    local fn = provider_fn("get_columns")
+    if fn == nil then
+        return {}
+    end
+    return fn() or {}
+end
+
+local function safe_current_column()
+    local fn = provider_fn("get_current_column")
+    if fn == nil then
+        return nil
+    end
+    return fn()
+end
+
+local function provider_list_column_windows(column, callback)
+    local fn = provider_fn("list_column_windows")
+    if fn ~= nil then
+        fn(column, callback)
+        return
+    end
+    callback({})
+end
+
+local function provider_focus_column(column)
+    local fn = provider_fn("focus_column")
+    if fn ~= nil then
+        fn(column)
+    end
+end
+
 local function build_icon_line(apps)
-    local icon_line = ""
-    local no_app = true
-    for _, app in ipairs(apps or {}) do
-        no_app = false
-        local app_name = app["app-name"]
-        local lookup = app_icons[app_name]
-        local icon = ((lookup == nil) and app_icons["default"] or lookup)
-        icon_line = icon_line .. " " .. icon
-    end
-    if no_app then
-        icon_line = " —"
-    end
-    return icon_line
+	local layout = nil
+	local dominant_ratio = 0
+	local dominant_icon = nil
+	local icon_line = ""
+	local icons_list = {}
+	local no_app = true
+	for _, app in ipairs(apps or {}) do
+		no_app = false
+		local app_name = app["app-name"]
+		layout = layout or app.layout
+		dominant_ratio = tonumber(app.dominant_ratio or dominant_ratio or 0)
+		local lookup = app_icons[app_name]
+		local icon = ((lookup == nil) and app_icons["default"] or lookup)
+		table.insert(icons_list, icon)
+		if app.dominant then
+			dominant_icon = icon
+		end
+	end
+	if no_app then
+		icon_line = " —"
+	elseif dominant_icon ~= nil and dominant_ratio >= 0.9 then
+		icon_line = dominant_icon
+	else
+		local app_count = #(apps or {})
+		local separator = " "
+		if app_count > 1 then
+			if layout == "vertical" then
+				separator = " | "
+			elseif layout == "horizontal" then
+				separator = " -- "
+			end
+		end
+		icon_line = table.concat(icons_list, separator)
+	end
+	return icon_line
 end
 
 local max_workspaces = 6
-local workspaces = safe_workspaces()
-if #workspaces > max_workspaces then
-    for i = max_workspaces + 1, #workspaces do
-        workspaces[i] = nil
+local render_mode = "workspaces"
+local units = safe_workspaces()
+local current_unit = safe_current_workspace()
+local columns = safe_columns()
+if #columns > 0 then
+    render_mode = "columns"
+    units = {}
+    for _, c in ipairs(columns) do
+        table.insert(units, tostring(c))
+    end
+    current_unit = tostring(safe_current_column() or "")
+end
+if #units > max_workspaces then
+    for i = max_workspaces + 1, #units do
+        units[i] = nil
     end
 end
-local current_workspace = safe_current_workspace()
-local workspace_index = {}
-for i, workspace in ipairs(workspaces) do
-    workspace_index[workspace] = i
+local unit_index = {}
+for i, unit in ipairs(units) do
+    unit_index[unit] = i
 end
-local display_workspaces = {}
-for i = #workspaces, 1, -1 do
-    display_workspaces[#display_workspaces + 1] = workspaces[i]
+local display_units = {}
+for i = #units, 1, -1 do
+    display_units[#display_units + 1] = units[i]
 end
-local workspace_by_item = {}
+local unit_by_item = {}
 local function split(str, sep)
     local result = {}
     local regex = ("([^%s]+)"):format(sep)
@@ -87,33 +151,53 @@ local function split(str, sep)
     return result
 end
 
-for i, workspace in ipairs(display_workspaces) do
-    local selected = workspace == current_workspace
-    local order = workspace_index[workspace] or i
-    workspace_by_item[i] = workspace
+for i, unit in ipairs(display_units) do
+    local selected = tostring(unit) == tostring(current_unit)
+    local order = unit_index[unit] or i
+    unit_by_item[i] = unit
+    local icon_string = unit
+    local icon_padding_left = settings.items.padding.left
+    local icon_padding_right = settings.items.padding.left / 2
+    local icon_drawing = "on"
+    local label_padding_left = 0
+    local label_padding_right = settings.items.padding.right
+    local item_padding_left = 1
+    local item_padding_right = 1
+    if render_mode == "columns" then
+        icon_string = ""
+        icon_padding_left = 0
+        icon_padding_right = 0
+        icon_drawing = "off"
+        label_padding_left = 4
+        label_padding_right = 4
+        item_padding_left = 1
+        item_padding_right = 1
+    end
     local space = sbar.add("item", "item." .. i, {
         position = "q",
         icon = {
             font = {
                 family = settings.font.numbers
             },
-            string = workspace,
-            padding_left = settings.items.padding.left,
-            padding_right = settings.items.padding.left / 2,
+            string = icon_string,
+            drawing = icon_drawing,
+            padding_left = icon_padding_left,
+            padding_right = icon_padding_right,
             color = settings.items.default_color(order),
             highlight_color = settings.items.highlight_color(order),
             highlight = selected
         },
         label = {
-            padding_right = settings.items.padding.right,
+            padding_left = label_padding_left,
+            padding_right = label_padding_right,
             color = settings.items.default_color(order),
             highlight_color = settings.items.highlight_color(order),
             font = settings.icons,
             y_offset = -1,
             highlight = selected
         },
-        padding_right = 1,
-        padding_left = 1,
+        padding_right = item_padding_right,
+        padding_left = item_padding_left,
         background = {
             color = settings.items.colors.background,
             border_width = 1,
@@ -131,7 +215,11 @@ for i, workspace in ipairs(display_workspaces) do
     spaces[i] = space
 
     -- Define the icons for open apps on each space initially
-    provider_list_workspace_windows(workspace, function(apps)
+    local list_windows = provider_list_workspace_windows
+    if render_mode == "columns" then
+        list_windows = provider_list_column_windows
+    end
+    list_windows(unit, function(apps)
         local icon_line = build_icon_line(apps)
         sbar.animate("tanh", 10, function()
             space:set({
@@ -162,7 +250,7 @@ for i, workspace in ipairs(display_workspaces) do
     })
 
     space:subscribe("aerospace_workspace_change", function(env)
-        local selected = env.FOCUSED_WORKSPACE == workspace
+        local selected = env.FOCUSED_WORKSPACE == unit
         space:set({
             icon = {
                 highlight = selected
@@ -179,7 +267,7 @@ for i, workspace in ipairs(display_workspaces) do
 
     space:subscribe("mouse.clicked", function(env)
         local SID = split(env.NAME, ".")[2]
-        local workspace_name = workspace_by_item[tonumber(SID)]
+        local unit_name = unit_by_item[tonumber(SID)]
         if env.BUTTON == "other" then
             space_popup:set({
                 background = {
@@ -192,7 +280,11 @@ for i, workspace in ipairs(display_workspaces) do
                 }
             })
         else
-            provider_focus_workspace(workspace_name)
+            if render_mode == "columns" then
+                provider_focus_column(unit_name)
+            else
+                provider_focus_workspace(unit_name)
+            end
         end
     end)
 
@@ -237,8 +329,12 @@ local spaces_indicator = sbar.add("item", {
 
 -- Event handles
 space_window_observer:subscribe("space_windows_change", function(env)
-    for i, workspace in ipairs(display_workspaces) do
-        provider_list_workspace_windows(workspace, function(apps)
+    for i, unit in ipairs(display_units) do
+        local list_windows = provider_list_workspace_windows
+        if render_mode == "columns" then
+            list_windows = provider_list_column_windows
+        end
+        list_windows(unit, function(apps)
             local icon_line = build_icon_line(apps)
             sbar.animate("tanh", 10, function()
                 spaces[i]:set({
@@ -250,8 +346,12 @@ space_window_observer:subscribe("space_windows_change", function(env)
 end)
 
 space_window_observer:subscribe("aerospace_focus_change", function(env)
-    for i, workspace in ipairs(display_workspaces) do
-        provider_list_workspace_windows(workspace, function(apps)
+    for i, unit in ipairs(display_units) do
+        local list_windows = provider_list_workspace_windows
+        if render_mode == "columns" then
+            list_windows = provider_list_column_windows
+        end
+        list_windows(unit, function(apps)
             local icon_line = build_icon_line(apps)
             sbar.animate("tanh", 10, function()
                 spaces[i]:set({

@@ -156,6 +156,138 @@ local function getFocusedDisplayName()
 	return "unknown"
 end
 
+local function inferLayoutFromFrames(frames)
+	if #frames <= 1 then
+		return nil
+	end
+	local minCx, maxCx = nil, nil
+	local minCy, maxCy = nil, nil
+	for _, frame in ipairs(frames) do
+		local cx = frame.x + (frame.w / 2)
+		local cy = frame.y + (frame.h / 2)
+		if minCx == nil or cx < minCx then
+			minCx = cx
+		end
+		if maxCx == nil or cx > maxCx then
+			maxCx = cx
+		end
+		if minCy == nil or cy < minCy then
+			minCy = cy
+		end
+		if maxCy == nil or cy > maxCy then
+			maxCy = cy
+		end
+	end
+	local spanX = (maxCx or 0) - (minCx or 0)
+	local spanY = (maxCy or 0) - (minCy or 0)
+	if spanX >= spanY then
+		return "vertical"
+	end
+	return "horizontal"
+end
+
+local function readPaperwmColumns()
+	local out = {
+		active_column = nil,
+		columns_count = 0,
+		ordered_columns = {},
+		windows_by_column = {},
+		column_layout_by_id = {},
+		focused_window_index_by_column = {},
+		dominant_index_by_column = {},
+		dominant_ratio_by_column = {},
+	}
+	if not (spoon and spoon.PaperWM and spoon.PaperWM.state and spoon.PaperWM.state.get) then
+		return out
+	end
+
+	local okState, state = pcall(function()
+		return spoon.PaperWM.state:get()
+	end)
+	if not okState or type(state) ~= "table" then
+		return out
+	end
+
+	local focusedWindow = hs.window.focusedWindow()
+	local focusedId = focusedWindow and focusedWindow:id() or nil
+	local indexTable = state.index_table or {}
+	if focusedId and indexTable[focusedId] and indexTable[focusedId].col then
+		out.active_column = tonumber(indexTable[focusedId].col)
+	end
+
+	local activeSpaceIndex = 1
+	if focusedId and indexTable[focusedId] and indexTable[focusedId].space then
+		activeSpaceIndex = tonumber(indexTable[focusedId].space) or 1
+	end
+
+	local windowList = state.window_list or {}
+	local columnsForSpace = windowList[activeSpaceIndex] or {}
+	for colIndex, columnRows in ipairs(columnsForSpace) do
+		local colKey = tostring(colIndex)
+		table.insert(out.ordered_columns, colIndex)
+		local apps = {}
+		local frames = {}
+		local focusedIndex = nil
+		local dominantIndex = nil
+		local dominantArea = 0
+		local totalArea = 0
+
+		if type(columnRows) == "table" then
+				for rowIndex, row in ipairs(columnRows) do
+					local win = nil
+					if type(row) == "userdata" then
+						win = row
+					elseif type(row) == "table" then
+						if type(row[1]) == "userdata" then
+							win = row[1]
+						elseif type(row.window) == "userdata" then
+							win = row.window
+						end
+					end
+				if win ~= nil then
+					local app = win:application()
+					local appName = app and app:name() or win:title() or "unknown"
+					table.insert(apps, appName)
+
+					local frame = win:frame()
+					if frame ~= nil then
+						table.insert(frames, frame)
+						local area = (tonumber(frame.w) or 0) * (tonumber(frame.h) or 0)
+						totalArea = totalArea + area
+						if area > dominantArea then
+							dominantArea = area
+							dominantIndex = #apps
+						end
+					end
+
+					if focusedId and win:id() == focusedId then
+						focusedIndex = #apps
+					elseif focusedIndex == nil and tonumber(rowIndex) == tonumber(indexTable[win:id()] and indexTable[win:id()].row) then
+						focusedIndex = #apps
+					end
+				end
+			end
+		end
+
+		out.windows_by_column[colKey] = apps
+		out.column_layout_by_id[colKey] = inferLayoutFromFrames(frames)
+		out.focused_window_index_by_column[colKey] = focusedIndex or 1
+		out.dominant_index_by_column[colKey] = dominantIndex or 1
+		if totalArea > 0 then
+			out.dominant_ratio_by_column[colKey] = math.floor((dominantArea / totalArea) * 1000 + 0.5) / 1000
+		else
+			out.dominant_ratio_by_column[colKey] = 1.0
+		end
+	end
+
+	out.columns_count = #out.ordered_columns
+	if out.active_column == nil and out.columns_count > 0 then
+		out.active_column = 1
+	end
+
+	return out
+end
+
 local function collectPaperwmSnapshot()
 	local activeSpace = nil
 	local ok, focused = pcall(hs.spaces.focusedSpace)
@@ -179,10 +311,20 @@ local function collectPaperwmSnapshot()
 		end
 	end
 
+	local columns = readPaperwmColumns()
+
 	return {
 		active_space = activeSpace,
 		ordered_spaces = listAllSpaceIds(),
 		windows_by_space = windowsBySpace,
+		active_column = columns.active_column,
+		columns_count = columns.columns_count,
+		ordered_columns = columns.ordered_columns,
+		windows_by_column = columns.windows_by_column,
+		column_layout_by_id = columns.column_layout_by_id,
+		focused_window_index_by_column = columns.focused_window_index_by_column,
+		dominant_index_by_column = columns.dominant_index_by_column,
+		dominant_ratio_by_column = columns.dominant_ratio_by_column,
 		focused_display = getFocusedDisplayName(),
 		timestamp = os.time(),
 	}
