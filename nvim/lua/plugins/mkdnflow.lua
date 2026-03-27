@@ -5,6 +5,10 @@ return {
     mappings = {
       MkdnFollowLink = false,
       MkdnEnter = false,
+      MkdnTableAlignLeft = false,
+      MkdnTableAlignRight = false,
+      MkdnTableAlignCenter = false,
+      MkdnTableAlignDefault = false,
     },
   },
   keys = {
