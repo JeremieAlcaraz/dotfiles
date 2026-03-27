@@ -13,7 +13,7 @@ function M.apply(config)
 	config.use_fancy_tab_bar = false
 	config.hide_tab_bar_if_only_one_tab = false
 	config.window_decorations = "RESIZE"
-	config.use_ime = false -- Faster startup on macOS
+	config.use_ime = true
 	config.native_macos_fullscreen_mode = true
 	config.window_padding = {
 		left = "0cell",

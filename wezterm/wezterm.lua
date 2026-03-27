@@ -5,7 +5,7 @@
 local wezterm = require('wezterm')
 local config = wezterm.config_builder()
 
-config.key_map_preference = "Mapped"
+config.key_map_preference = "Physical"
 
 -- Import des modules de configuration
 require('config.environment').apply(config)
