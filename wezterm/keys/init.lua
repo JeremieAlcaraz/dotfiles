@@ -9,6 +9,7 @@ local files = require("keys.files") -- NOUVEAU
 local ui = require("keys.ui") -- Assurez-vous que cette ligne existe
 local panes = require("keys.panes")
 local modal = require("keys.modal")
+local resurrect = require("keys.resurrect")
 
 local M = {}
 
@@ -51,6 +52,10 @@ function M.apply(config)
 	end
 
 	for _, key in ipairs(modal.get_keys()) do
+		table.insert(keys, key)
+	end
+
+	for _, key in ipairs(resurrect.get_keys()) do
 		table.insert(keys, key)
 	end
 
