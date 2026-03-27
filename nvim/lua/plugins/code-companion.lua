@@ -12,9 +12,9 @@ return {
   },
 
   config = function()
-    -- Récupération des clés API via 1Password
-    local openai_key = vim.fn.system("op item get 'openai-all-api-key' --field credential --reveal"):gsub("%s+", "")
-    local zai_key = vim.fn.system("op item get 'zai-api-key' --field credential --reveal"):gsub("%s+", "")
+    -- Récupération des clés API via macOS Keychain (pas de Touch ID)
+    local openai_key = vim.fn.system("security find-generic-password -s 'openai-api-key' -w"):gsub("%s+", "")
+    local zai_key = vim.fn.system("security find-generic-password -s 'zai-api-key' -w"):gsub("%s+", "")
 
     require("codecompanion").setup({
       adapters = {
