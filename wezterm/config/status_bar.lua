@@ -55,6 +55,20 @@ local function cwd_name_from_pane(pane)
 	return basename(normalize_cwd(path))
 end
 
+local function smart_name_from_pane(pane)
+	if not pane then
+		return "~"
+	end
+
+	local user_vars = pane:get_user_vars() or {}
+	local smart = user_vars.WEZTERM_TAB_TITLE
+	if smart and smart ~= "" then
+		return smart
+	end
+
+	return cwd_name_from_pane(pane)
+end
+
 local function render_folder_badge(name)
 	return wezterm.format({
 		{ Background = { Color = PALETTE.bar_bg } },
@@ -100,10 +114,7 @@ function M.apply(_config)
 		local mode_badge = modal.current_badge(window) or ""
 		window:set_left_status(mode_badge)
 
-		local folder_name = "~"
-		if pane then
-			folder_name = cwd_name_from_pane(pane)
-		end
+		local folder_name = smart_name_from_pane(pane)
 		local folder_badge = render_folder_badge(folder_name)
 		local limit_text = tab_limit.get_banner_text()
 		if limit_text then
