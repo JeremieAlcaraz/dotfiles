@@ -32,6 +32,7 @@ return {
       picker = {
         sources = {
           explorer = {
+            exclude = { "**/_*" },
             actions = {
               toggle_underscore = function(picker)
                 local pattern = "**/_*"
