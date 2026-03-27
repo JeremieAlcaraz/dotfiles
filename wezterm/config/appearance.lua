@@ -9,16 +9,16 @@ function M.apply(config)
 	-- ═══════════════════════════════════════════════════════════════════
 	-- Core appearance
 	-- ═══════════════════════════════════════════════════════════════════
-	config.enable_tab_bar = true
+	config.enable_tab_bar = false
 	config.use_fancy_tab_bar = false
-	config.hide_tab_bar_if_only_one_tab = false
+	config.hide_tab_bar_if_only_one_tab = true
 	config.window_decorations = "RESIZE"
 	config.use_ime = false -- Faster startup on macOS
 	config.native_macos_fullscreen_mode = true
 	config.window_padding = {
 		left = "0cell",
 		right = "0cell",
-		top = "0cell",
+		top = "0.5cell",
 		bottom = "0cell",
 	}
 
