@@ -29,3 +29,10 @@ keymap.set("n", "sl", "<C-w>l")
 keymap.set("n", "<leader>@", function()
   require("telescope.pickers.todoux").open_picker()
 end, { desc = "󰋩 Todoux image picker" })
+
+-- Copie le chemin absolu du fichier courant dans le presse-papiers système.
+keymap.set("n", "<leader>cp", function()
+  local path = vim.fn.expand("%:p")
+  vim.fn.setreg("+", path)
+  print("Copied: " .. path)
+end, { desc = "Copy absolute file path" })
