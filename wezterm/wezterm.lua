@@ -20,6 +20,6 @@ require('config.hyperlinks').apply(config)
 require('config.mouse').apply(config)
 require('keys').apply(config)
 require('config.startup').apply()
-
+require('plugins.resurrect').apply(config)
 
 return config
