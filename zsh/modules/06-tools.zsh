@@ -183,6 +183,21 @@ fi
 # Déclenché après chaque commande (precmd hook).
 # Guard : ne s'active que dans WezTerm ($WEZTERM_PANE est défini par WezTerm).
 if [[ -n "${WEZTERM_PANE:-}" ]]; then
+  __wezterm_set_user_var() {
+    local name="$1"
+    local value="$2"
+    local encoded
+    encoded="$(printf '%s' "$value" | base64 | tr -d '\n')"
+
+    # In tmux, wrap OSC for passthrough to the outer terminal (WezTerm).
+    if [[ -n "${TMUX:-}" ]]; then
+      printf '\033Ptmux;\033\033]1337;SetUserVar=%s=%s\007\033\\' "$name" "$encoded"
+      return
+    fi
+
+    printf '\033]1337;SetUserVar=%s=%s\007' "$name" "$encoded"
+  }
+
   __wezterm_update_tab_title() {
     local title git_branch git_root repo_name
     git_branch=$(git branch --show-current 2>/dev/null)
@@ -202,10 +217,8 @@ if [[ -n "${WEZTERM_PANE:-}" ]]; then
       title="${PWD##*/}"
     fi
 
-    # Envoie la variable à WezTerm via OSC 1337
-    # base64 requis par le protocole ; tr -d '\n' supprime les sauts de ligne
-    printf "\033]1337;SetUserVar=WEZTERM_TAB_TITLE=%s\007" \
-      "$(printf '%s' "$title" | base64 | tr -d '\n')"
+    # Envoie la variable à WezTerm via OSC 1337 (avec passthrough tmux si besoin)
+    __wezterm_set_user_var "WEZTERM_TAB_TITLE" "$title"
   }
 
   autoload -Uz add-zsh-hook
