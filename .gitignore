@@ -4,3 +4,5 @@ result
 .env
 reports/
 .crush/
+pi/agent/auth.json
+pi/agent/sessions/
