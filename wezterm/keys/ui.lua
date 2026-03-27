@@ -15,6 +15,22 @@ function M.get_keys()
 			mods = "CMD",
 			action = tab_limit.guard_action(wezterm.action.SpawnTab("CurrentPaneDomain")),
 		},
+		-- Nouvelle tab avec auto-start tmux (CMD+y uniquement)
+		{
+			key = "y",
+			mods = "CMD",
+			action = tab_limit.guard_action(wezterm.action.SpawnCommandInNewTab({
+				domain = "CurrentPaneDomain",
+				args = {
+					"/usr/bin/env",
+					"tmux",
+					"new-session",
+					"-A",
+					"-s",
+					"wezterm",
+				},
+			})),
+		},
 		-- Renommer l'onglet (style tmux: Prefix + r)
 		{
 			key = "r",
