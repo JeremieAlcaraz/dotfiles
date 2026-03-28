@@ -6,3 +6,4 @@ reports/
 .crush/
 pi/agent/auth.json
 pi/agent/sessions/
+.continues-handoff.md
