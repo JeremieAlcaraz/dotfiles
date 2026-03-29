@@ -134,8 +134,8 @@ local function hudHtml(saveEvent, closeEvent)
     }
 
     @keyframes popIn {
-      from { opacity: 0; transform: scale(0.88) translateY(8px); }
-      to   { opacity: 1; transform: scale(1)    translateY(0);   }
+      from { opacity: 0; }
+      to   { opacity: 1; }
     }
 
     /* ── Header ── */
@@ -290,29 +290,31 @@ function obj:_closeHud()
   if self._view then self._view:hide() end
 end
 
+function obj:_ensureHud()
+  if self._view then return end
+  self._view = hs.webview.new(hudFrame())
+    :windowTitle("Quick Capture")
+    :windowStyle({ "borderless" })
+    :behaviorAsLabels({ "canJoinAllSpaces", "stationary", "ignoresCycle", "fullScreenAuxiliary" })
+    :level(hs.drawing.windowLevels.modalPanel)
+    :allowTextEntry(true)
+    :shadow(true)
+    :transparent(true)
+    :closeOnEscape(false)
+    :html(hudHtml(SAVE_EVENT, CLOSE_EVENT))
+end
+
 function obj:_openHud()
-  if not self._view then
-    self._view = hs.webview.new(hudFrame())
-      :windowTitle("Quick Capture")
-      :windowStyle({ "borderless" })
-      :behaviorAsLabels({ "canJoinAllSpaces", "stationary", "ignoresCycle", "fullScreenAuxiliary" })
-      :level(hs.drawing.windowLevels.modalPanel)
-      :allowTextEntry(true)
-      :shadow(true)
-      :transparent(true)
-      :closeOnEscape(false)
-  end
+  self:_ensureHud()
+  -- Reset textarea sans recharger le HTML
+  self._view:evaluateJavaScript(
+    "document.getElementById('txt').value = ''; document.getElementById('txt').focus();"
+  )
   self._view:frame(hudFrame())
-  self._view:html(hudHtml(SAVE_EVENT, CLOSE_EVENT))
   self._view:show()
 
   local hsApp = hs.application.get("Hammerspoon")
   if hsApp then hsApp:activate(true) end
-
-  hs.timer.doAfter(0.04, function()
-    local win = self._view:hswindow()
-    if win then win:focus() end
-  end)
 end
 
 --- Sauvegarde la note dans le fichier du jour sous la forme :
