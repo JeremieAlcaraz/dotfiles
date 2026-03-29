@@ -1496,7 +1496,7 @@ end
 
 local GHOSTTY_APP_NAME = "Ghostty"
 local GHOSTTY_BOOTSTRAP_SCRIPT = (os.getenv("HOME") or "") .. "/c/dotfiles/scripts/quick-overlay-session.sh"
-local GHOSTTY_LAUNCH_CMD = string.format("%q attach", GHOSTTY_BOOTSTRAP_SCRIPT)
+local GHOSTTY_LAUNCH_CMD = GHOSTTY_BOOTSTRAP_SCRIPT .. " attach"
 local GHOSTTY_HOTKEY_MODS = { "ctrl", "alt" }
 local GHOSTTY_HOTKEY_KEY = "space"
 local GHOSTTY_HOTKEY_DEBUG_MODS = { "cmd", "ctrl" }
@@ -1625,7 +1625,7 @@ local function ghosttyHudFocusWindow(window)
 end
 
 local function ghosttyHudResetSessionState()
-  hs.task.new(GHOSTTY_BOOTSTRAP_SCRIPT, nil, { "--reset" }):start()
+  hs.task.new("/bin/zsh", nil, { "-lc", GHOSTTY_BOOTSTRAP_SCRIPT .. " --reset" }):start()
 end
 
 local function ghosttyHudTrim(s)
