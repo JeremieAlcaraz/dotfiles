@@ -1876,3 +1876,12 @@ ghosttyHudState.hideWatcher = hs.timer.doEvery(0.08, function()
     ghosttyHudHide()
   end
 end)
+
+-- ==========================================================================
+-- QUICK CAPTURE  (Cmd+Shift+C)  — chargé via Spoon
+-- ==========================================================================
+Install:andUse("QuickCapture", {
+  repo    = "local",
+  hotkeys = { open = { { "cmd", "shift" }, "C" } },
+  start   = true,
+})
