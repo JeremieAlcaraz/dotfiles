@@ -1499,11 +1499,11 @@ local GHOSTTY_BOOTSTRAP_SCRIPT = (os.getenv("HOME") or "") .. "/c/dotfiles/scrip
 local GHOSTTY_LAUNCH_CMD = GHOSTTY_BOOTSTRAP_SCRIPT .. " attach"
 local GHOSTTY_HOTKEY_MODS = { "ctrl", "alt" }
 local GHOSTTY_HOTKEY_KEY = "space"
-local GHOSTTY_HOTKEY_DEBUG_MODS = { "cmd", "ctrl" }
-local GHOSTTY_HOTKEY_DEBUG_KEY = "9"
+local GHOSTTY_HOTKEY_ALT_MODS = { "cmd", "ctrl" }
+local GHOSTTY_HOTKEY_ALT_KEY = "9"
 
 local GHOSTTY_OVERLAY_WIDTH_RATIO = 0.94
-local GHOSTTY_OVERLAY_HEIGHT_RATIO = 0.42
+local GHOSTTY_OVERLAY_HEIGHT_RATIO = 0.62
 local GHOSTTY_ANIM_IN = 0
 local GHOSTTY_ANIM_OUT = 0
 local GHOSTTY_HIDE_LEAVE_DELAY = 0.24
@@ -1791,10 +1791,7 @@ local function ghosttyHudToggle()
 end
 
 hs.hotkey.bind(GHOSTTY_HOTKEY_MODS, GHOSTTY_HOTKEY_KEY, ghosttyHudToggle)
-hs.hotkey.bind(GHOSTTY_HOTKEY_DEBUG_MODS, GHOSTTY_HOTKEY_DEBUG_KEY, function()
-  hs.alert.show("Ghostty HUD debug hotkey")
-  ghosttyHudToggle()
-end)
+hs.hotkey.bind(GHOSTTY_HOTKEY_ALT_MODS, GHOSTTY_HOTKEY_ALT_KEY, ghosttyHudToggle)
 
 -- Auto-open overlay when mouse touches the top edge of the current screen.
 ghosttyHudState.edgeTap = hs.eventtap.new({ hs.eventtap.event.types.mouseMoved }, function(event)
