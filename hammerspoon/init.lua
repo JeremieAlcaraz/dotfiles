@@ -1499,11 +1499,13 @@ local GHOSTTY_BOOTSTRAP_SCRIPT = (os.getenv("HOME") or "") .. "/c/dotfiles/scrip
 local GHOSTTY_LAUNCH_CMD = string.format("%q attach", GHOSTTY_BOOTSTRAP_SCRIPT)
 local GHOSTTY_HOTKEY_MODS = { "ctrl", "alt" }
 local GHOSTTY_HOTKEY_KEY = "space"
+local GHOSTTY_HOTKEY_DEBUG_MODS = { "cmd", "ctrl" }
+local GHOSTTY_HOTKEY_DEBUG_KEY = "9"
 
 local GHOSTTY_OVERLAY_WIDTH_RATIO = 0.94
 local GHOSTTY_OVERLAY_HEIGHT_RATIO = 0.42
-local GHOSTTY_ANIM_IN = 0.13
-local GHOSTTY_ANIM_OUT = 0.11
+local GHOSTTY_ANIM_IN = 0
+local GHOSTTY_ANIM_OUT = 0
 local GHOSTTY_HIDE_LEAVE_DELAY = 0.24
 local GHOSTTY_MIN_VISIBLE_TIME = 0.55
 local GHOSTTY_EDGE_THRESHOLD = 2
@@ -1518,6 +1520,8 @@ local GHOSTTY_INPUT_CURSOR_Y_RATIO = 0.16
 local ghosttyHudState = {
   launching = false,
   visible = false,
+  hudWindowId = nil,
+  launchKnownWindowIds = {},
   shownAt = 0,
   lastInputAt = 0,
   lastEdgeTriggerAt = 0,
@@ -1548,17 +1552,76 @@ local function ghosttyHudFindWindow()
     return nil, nil
   end
 
-  local windows = app:allWindows() or {}
-  for _, window in ipairs(windows) do
-    if window and window:isStandard() and not window:isMinimized() then
-      return app, window
+  if ghosttyHudState.hudWindowId then
+    local byId = hs.window.get(ghosttyHudState.hudWindowId)
+    if byId then
+      local byIdApp = byId:application()
+      local byIdAppName = byIdApp and byIdApp:name() or ""
+      if byIdAppName == GHOSTTY_APP_NAME then
+        return app, byId
+      end
     end
   end
 
-  if #windows > 0 then
-    return app, windows[1]
-  end
   return app, nil
+end
+
+local function ghosttyHudRememberKnownWindows()
+  ghosttyHudState.launchKnownWindowIds = {}
+  local app = hs.appfinder.appFromName(GHOSTTY_APP_NAME)
+  if not app then
+    return
+  end
+  local windows = app:allWindows() or {}
+  for _, window in ipairs(windows) do
+    if window then
+      ghosttyHudState.launchKnownWindowIds[tostring(window:id() or "")] = true
+    end
+  end
+end
+
+local function ghosttyHudSelectLaunchedWindow()
+  local app = hs.appfinder.appFromName(GHOSTTY_APP_NAME)
+  if not app then
+    return nil
+  end
+  local windows = app:allWindows() or {}
+  local bestNewWindow = nil
+  local bestAnyWindow = nil
+  local bestAnyId = -1
+
+  for _, window in ipairs(windows) do
+    if window and window:isStandard() then
+      local id = tonumber(window:id() or 0) or 0
+      local key = tostring(id)
+      if id > bestAnyId then
+        bestAnyId = id
+        bestAnyWindow = window
+      end
+      if not ghosttyHudState.launchKnownWindowIds[key] then
+        if (not bestNewWindow) or id > (tonumber(bestNewWindow:id() or 0) or 0) then
+          bestNewWindow = window
+        end
+      end
+    end
+  end
+
+  return bestNewWindow or bestAnyWindow
+end
+
+local function ghosttyHudFocusWindow(window)
+  if not window then
+    return
+  end
+  if window:isMinimized() then
+    window:unminimize()
+  end
+  window:raise()
+  window:focus()
+  local app = window:application()
+  if app then
+    app:activate(true)
+  end
 end
 
 local function ghosttyHudTrim(s)
@@ -1607,15 +1670,8 @@ local function ghosttyHudAnimateIn(window)
     return
   end
   local target = ghosttyHudFrameForScreen(hs.mouse.getCurrentScreen())
-  local startFrame = {
-    x = target.x,
-    y = target.y - target.h - 26,
-    w = target.w,
-    h = target.h,
-  }
-  window:setFrame(startFrame, 0)
-  window:setFrame(target, GHOSTTY_ANIM_IN)
-  window:focus()
+  window:setFrame(target, 0)
+  ghosttyHudFocusWindow(window)
   hs.timer.doAfter(0.02, function()
     local _, focused = ghosttyHudFindWindow()
     ghosttyHudMoveCursorToInput(focused or window)
@@ -1624,7 +1680,7 @@ local function ghosttyHudAnimateIn(window)
     local _, refreshed = ghosttyHudFindWindow()
     if refreshed then
       refreshed:setFrame(target, 0)
-      refreshed:focus()
+      ghosttyHudFocusWindow(refreshed)
       ghosttyHudMoveCursorToInput(refreshed)
     end
   end)
@@ -1639,31 +1695,14 @@ local function ghosttyHudHide()
   local app, window = ghosttyHudFindWindow()
   if not app then
     ghosttyHudState.visible = false
+    ghosttyHudState.hudWindowId = nil
     ghosttyHudState.lastInputAt = 0
     ghosttyHudState.leaveStartedAt = nil
     ghosttyHudState.outsideTicks = 0
     return
   end
 
-  if window then
-    local frame = window:frame()
-    local endFrame = {
-      x = frame.x,
-      y = frame.y - frame.h - 18,
-      w = frame.w,
-      h = frame.h,
-    }
-    window:setFrame(endFrame, GHOSTTY_ANIM_OUT)
-    hs.timer.doAfter(GHOSTTY_ANIM_OUT + 0.02, function()
-      app:hide()
-      ghosttyHudState.visible = false
-      ghosttyHudState.lastInputAt = 0
-      ghosttyHudState.leaveStartedAt = nil
-      ghosttyHudState.outsideTicks = 0
-    end)
-    return
-  end
-
+  -- Native app hide is more reliable than off-screen positioning with AeroSpace.
   app:hide()
   ghosttyHudState.visible = false
   ghosttyHudState.lastInputAt = 0
@@ -1676,10 +1715,12 @@ local function ghosttyHudLaunchThenShow()
     return
   end
   ghosttyHudState.launching = true
+  ghosttyHudRememberKnownWindows()
   hs.task.new("/usr/bin/open", nil, {
     "-na",
     "Ghostty.app",
     "--args",
+    "--initial-window=true",
     "-e",
     "zsh",
     "-lc",
@@ -1691,10 +1732,11 @@ local function ghosttyHudLaunchThenShow()
   local poll
   poll = hs.timer.doEvery(0.10, function()
     attempts = attempts + 1
-    local _, window = ghosttyHudFindWindow()
+    local window = ghosttyHudSelectLaunchedWindow()
     if window then
       poll:stop()
       ghosttyHudState.launching = false
+      ghosttyHudState.hudWindowId = window:id()
       ghosttyHudAnimateIn(window)
       return
     end
@@ -1708,13 +1750,21 @@ end
 
 local function ghosttyHudShowOrFocus()
   local app, window = ghosttyHudFindWindow()
-  if not app then
+  if app and not window then
+    local fallbackWindow = ghosttyHudSelectLaunchedWindow()
+    if fallbackWindow then
+      ghosttyHudState.hudWindowId = fallbackWindow:id()
+      window = fallbackWindow
+    end
+  end
+
+  if not app or not window then
     ghosttyHudLaunchThenShow()
     return
   end
 
   ghosttyHudMoveWindowToCurrentWorkspace(window)
-  app:activate(true)
+  ghosttyHudFocusWindow(window)
   hs.timer.doAfter(0.03, function()
     local _, refreshedWindow = ghosttyHudFindWindow()
     ghosttyHudMoveWindowToCurrentWorkspace(refreshedWindow or window)
@@ -1736,6 +1786,10 @@ local function ghosttyHudToggle()
 end
 
 hs.hotkey.bind(GHOSTTY_HOTKEY_MODS, GHOSTTY_HOTKEY_KEY, ghosttyHudToggle)
+hs.hotkey.bind(GHOSTTY_HOTKEY_DEBUG_MODS, GHOSTTY_HOTKEY_DEBUG_KEY, function()
+  hs.alert.show("Ghostty HUD debug hotkey")
+  ghosttyHudToggle()
+end)
 
 -- Auto-open overlay when mouse touches the top edge of the current screen.
 ghosttyHudState.edgeTap = hs.eventtap.new({ hs.eventtap.event.types.mouseMoved }, function(event)
