@@ -1624,6 +1624,10 @@ local function ghosttyHudFocusWindow(window)
   end
 end
 
+local function ghosttyHudResetSessionState()
+  hs.task.new(GHOSTTY_BOOTSTRAP_SCRIPT, nil, { "--reset" }):start()
+end
+
 local function ghosttyHudTrim(s)
   return (tostring(s or "")):gsub("^%s+", ""):gsub("%s+$", "")
 end
@@ -1763,6 +1767,7 @@ local function ghosttyHudShowOrFocus()
     return
   end
 
+  ghosttyHudResetSessionState()
   ghosttyHudMoveWindowToCurrentWorkspace(window)
   ghosttyHudFocusWindow(window)
   hs.timer.doAfter(0.03, function()
