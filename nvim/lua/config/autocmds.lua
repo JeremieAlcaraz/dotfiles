@@ -84,22 +84,20 @@ vim.api.nvim_create_autocmd("BufWritePre", {
   end,
 })
 
-local pkm_repo = "~/Development/_programmation/tries/2026-03-07-pkm"
-local pkm_entities_prefix = pkm_repo .. "/pkm/entities/"
+local pkm_root = "~/code/pkm"
+local pkm_sync_script = pkm_root .. "/_tools/scripts/sync_frontmatter.py"
 
 vim.api.nvim_create_autocmd("BufWritePost", {
   pattern = "*.md",
   callback = function(args)
     local file = vim.fn.fnamemodify(args.file, ":p")
-    if not vim.startswith(file, pkm_entities_prefix) then
+    if not vim.startswith(file, pkm_root .. "/") then
       return
     end
 
     local result = vim.system({
-      "just",
-      "sync-frontmatter",
-      file,
-    }, { cwd = pkm_repo, text = true }):wait()
+      "uv", "run", "--script", pkm_sync_script, file,
+    }, { text = true }):wait()
 
     if result.code ~= 0 then
       local err = (result.stderr and result.stderr ~= "") and result.stderr or result.stdout or "sync-frontmatter failed"
@@ -109,6 +107,24 @@ vim.api.nvim_create_autocmd("BufWritePost", {
       return
     end
 
+    -- Detect file rename
+    local new_path = result.stdout and result.stdout:match("PKM_RENAMED:(.+%.md)")
+    if new_path then
+      new_path = vim.trim(new_path)
+      vim.schedule(function()
+        vim.cmd("edit " .. vim.fn.fnameescape(new_path))
+        if vim.api.nvim_buf_is_valid(args.buf) then
+          vim.api.nvim_buf_delete(args.buf, { force = true })
+        end
+        vim.notify(
+          string.format("PKM: renamed → %s", vim.fn.fnamemodify(new_path, ":t")),
+          vim.log.levels.INFO
+        )
+      end)
+      return
+    end
+
+    -- No rename: just reload buffer if unmodified
     if vim.api.nvim_buf_is_valid(args.buf) and not vim.bo[args.buf].modified then
       local view = vim.fn.winsaveview()
       vim.api.nvim_buf_call(args.buf, function()
