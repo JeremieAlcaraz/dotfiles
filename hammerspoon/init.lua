@@ -1502,7 +1502,6 @@ local GHOSTTY_HOTKEY_KEY = "space"
 
 local GHOSTTY_OVERLAY_WIDTH_RATIO = 0.94
 local GHOSTTY_OVERLAY_HEIGHT_RATIO = 0.42
-local GHOSTTY_OVERLAY_TOP_MARGIN = 8
 local GHOSTTY_ANIM_IN = 0.13
 local GHOSTTY_ANIM_OUT = 0.11
 local GHOSTTY_HIDE_LEAVE_DELAY = 0.24
@@ -1539,7 +1538,7 @@ local function ghosttyHudFrameForScreen(screen)
   local width = math.floor(frame.w * GHOSTTY_OVERLAY_WIDTH_RATIO)
   local height = math.floor(frame.h * GHOSTTY_OVERLAY_HEIGHT_RATIO)
   local x = math.floor(frame.x + (frame.w - width) / 2)
-  local y = math.floor(frame.y + GHOSTTY_OVERLAY_TOP_MARGIN)
+  local y = math.floor(frame.y + (frame.h - height) / 2)
   return { x = x, y = y, w = width, h = height }
 end
 
