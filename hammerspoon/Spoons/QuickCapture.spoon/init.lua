@@ -80,7 +80,7 @@ end
 
 local function hudFrame()
   local sf = hs.screen.mainScreen():frame()
-  local w, h = 460, 210
+  local w, h = 420, 260
   return {
     x = math.floor(sf.x + (sf.w - w) / 2),
     y = math.floor(sf.y + sf.h * 0.22),
@@ -96,64 +96,175 @@ local function hudHtml(saveEvent, closeEvent)
 <head>
   <meta charset="utf-8"/>
   <style>
-    :root { color-scheme: dark; }
+    @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap');
+
+    :root {
+      --pink:    #ffb8d0;
+      --lavender:#d4b8ff;
+      --mint:    #b8f0e0;
+      --bg:      rgba(255, 240, 248, 0.97);
+      --card:    #fff5fb;
+      --border:  rgba(255, 160, 200, 0.35);
+      --text:    #5a3a4a;
+      --muted:   #c49ab0;
+      --shadow:  rgba(220, 120, 170, 0.18);
+    }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
+
     html, body {
       width: 100%%; height: 100%%;
       background: transparent;
-      font-family: "SF Pro Text", "Avenir Next", sans-serif;
-      display: grid; place-items: center;
+      font-family: "Nunito", "SF Pro Rounded", "Avenir Next", sans-serif;
+      display: grid;
+      place-items: center;
     }
+
     .card {
-      width: 436px;
-      border-radius: 18px;
-      background: rgba(14, 18, 27, 0.96);
-      border: 1px solid rgba(255,255,255,0.08);
-      box-shadow: 0 24px 64px rgba(0,0,0,0.72);
-      backdrop-filter: blur(28px);
-      -webkit-backdrop-filter: blur(28px);
-      padding: 22px 24px 18px;
+      width: 400px;
+      border-radius: 28px;
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      box-shadow:
+        0 8px 32px var(--shadow),
+        0 2px 8px rgba(255,160,200,0.10),
+        inset 0 1px 0 rgba(255,255,255,0.9);
+      padding: 20px 22px 18px;
+      animation: popIn 0.18s cubic-bezier(0.34,1.56,0.64,1) both;
     }
-    .label {
-      font-size: 11px;
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.88) translateY(8px); }
+      to   { opacity: 1; transform: scale(1)    translateY(0);   }
+    }
+
+    /* ── Header ── */
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .cats {
+      font-size: 22px;
+      line-height: 1;
+      animation: wiggle 2.4s ease-in-out infinite;
+    }
+
+    @keyframes wiggle {
+      0%%,100%% { transform: rotate(0deg);   }
+      20%%       { transform: rotate(-8deg);  }
+      40%%       { transform: rotate( 6deg);  }
+      60%%       { transform: rotate(-4deg);  }
+      80%%       { transform: rotate( 3deg);  }
+    }
+
+    .title {
+      font-size: 13px;
       font-weight: 700;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      color: #88a2b6;
-      margin-bottom: 12px;
+      color: var(--text);
+      letter-spacing: 0.02em;
     }
+
+    .dot {
+      width: 7px; height: 7px;
+      border-radius: 50%%;
+      background: linear-gradient(135deg, var(--pink), var(--lavender));
+      margin-left: auto;
+      box-shadow: 0 0 8px rgba(255,184,208,0.7);
+      animation: pulse 1.8s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%%,100%% { transform: scale(1);    opacity: 1;   }
+      50%%       { transform: scale(1.35); opacity: 0.6; }
+    }
+
+    /* ── Textarea ── */
     textarea {
       width: 100%%;
-      min-height: 90px;
+      min-height: 100px;
       resize: none;
-      border: 1px solid rgba(255,255,255,0.12);
-      border-radius: 10px;
-      background: rgba(255,255,255,0.06);
-      color: #ecf2ff;
+      border: 1.5px solid rgba(255,160,200,0.3);
+      border-radius: 16px;
+      background: white;
+      color: var(--text);
       font-family: inherit;
-      font-size: 15px;
-      line-height: 1.5;
-      padding: 10px 12px;
+      font-size: 14.5px;
+      font-weight: 600;
+      line-height: 1.6;
+      padding: 11px 14px;
       outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      box-shadow: inset 0 2px 6px rgba(220,120,170,0.06);
     }
-    textarea:focus { border-color: rgba(159,211,255,0.55); box-shadow: 0 0 0 2px rgba(159,211,255,0.15); }
+
+    textarea::placeholder { color: #e0b0c8; font-weight: 400; }
+
+    textarea:focus {
+      border-color: var(--pink);
+      box-shadow:
+        inset 0 2px 6px rgba(220,120,170,0.06),
+        0 0 0 3px rgba(255,184,208,0.25);
+    }
+
+    /* ── Footer ── */
+    .footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 12px;
+    }
+
+    .paws { font-size: 15px; letter-spacing: 2px; opacity: 0.5; }
+
     .hint {
-      margin-top: 10px;
       font-size: 11px;
-      color: rgba(136,162,182,0.65);
-      text-align: right;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+
+    kbd {
+      display: inline-block;
+      background: rgba(255,160,200,0.15);
+      border: 1px solid rgba(255,160,200,0.35);
+      border-radius: 5px;
+      padding: 1px 5px;
+      font-family: inherit;
+      font-size: 10px;
+      font-weight: 700;
+      color: #c47090;
     }
   </style>
 </head>
 <body>
   <div class="card">
-    <div class="label">✦ Quick Capture</div>
-    <textarea id="txt" placeholder="Ta note ici… (Shift+Enter pour aller à la ligne)" autofocus></textarea>
-    <div class="hint">Enter — sauvegarder &nbsp;·&nbsp; Esc — annuler</div>
+    <div class="header">
+      <span class="cats">🐱</span>
+      <span class="title">Quick Capture</span>
+      <span class="dot"></span>
+    </div>
+
+    <textarea id="txt"
+      placeholder="Une idée, un lien, une pensée… ✨"
+      autofocus></textarea>
+
+    <div class="footer">
+      <span class="paws">🐾 🐾 🐾</span>
+      <span class="hint">
+        <kbd>↵</kbd> sauver &nbsp;
+        <kbd>esc</kbd> annuler
+      </span>
+    </div>
   </div>
+
   <script>
     const txt = document.getElementById("txt");
     requestAnimationFrame(() => txt.focus());
+
+    // Shift+Enter = saut de ligne, Enter seul = sauvegarder
     txt.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
         e.preventDefault();
