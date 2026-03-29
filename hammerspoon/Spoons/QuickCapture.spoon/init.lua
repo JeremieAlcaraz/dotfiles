@@ -126,8 +126,7 @@ local function hudHtml(saveEvent, closeEvent)
       background: var(--bg);
       border: 1.5px solid var(--border);
       box-shadow:
-        0 8px 32px var(--shadow),
-        0 2px 8px rgba(255,160,200,0.10),
+        0 4px 18px -4px rgba(220, 120, 170, 0.22),
         inset 0 1px 0 rgba(255,255,255,0.9);
       padding: 20px 22px 18px;
       animation: popIn 0.18s cubic-bezier(0.34,1.56,0.64,1) both;
