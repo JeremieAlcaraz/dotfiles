@@ -56,6 +56,11 @@ vim.opt.foldlevel = 99
 -- Active le système de folding
 vim.opt.foldenable = true
 vim.opt.undofile = true -- undo persistant même après fermeture
+
+-- Wrapping visuel des longues lignes (sans couper les mots n'importe comment)
+vim.opt.wrap = true
+vim.opt.linebreak = true
+vim.opt.breakindent = true
 -- =========================
 -- CLIPBOARD CUSTOM (MACOS)
 -- =========================
