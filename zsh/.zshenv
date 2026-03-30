@@ -26,6 +26,13 @@ export BG2=0xff414550
 # Mettre EN PREMIER pour éviter que Nix ne prenne le dessus
 export PATH="/opt/homebrew/bin:/opt/homebrew/sbin:$PATH"
 
+# Go binaries (go install)
+# Règle Go : binaire installé dans $GOBIN si défini, sinon $GOPATH/bin, sinon ~/go/bin.
+export GOPATH="${GOPATH:-$HOME/go}"
+export GOBIN="${GOBIN:-$GOPATH/bin}"
+if [[ ":$PATH:" != *":$GOBIN:"* ]]; then
+  export PATH="$GOBIN:$PATH"
+fi
 
 # Age Key
 export SOPS_AGE_KEY_FILE="$XDG_CONFIG_HOME/sops/age/keys.txt"
