@@ -1882,6 +1882,6 @@ end)
 -- ==========================================================================
 Install:andUse("QuickCapture", {
   repo    = "local",
-  hotkeys = { open = { { "cmd", "shift" }, "C" } },
+  hotkeys = { open = { { "cmd", "shift" }, "E" } },
   start   = true,
 })
