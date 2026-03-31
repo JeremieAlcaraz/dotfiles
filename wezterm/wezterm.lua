@@ -6,6 +6,7 @@ local wezterm = require('wezterm')
 local config = wezterm.config_builder()
 
 config.key_map_preference = "Physical"
+config.enable_kitty_keyboard = true
 
 -- Import des modules de configuration
 require('config.environment').apply(config)
