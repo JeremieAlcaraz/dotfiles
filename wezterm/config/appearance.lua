@@ -28,7 +28,7 @@ function M.apply(config)
 	config.use_dead_keys = false
 	config.send_composed_key_when_right_alt_is_pressed = true
 	config.send_composed_key_when_left_alt_is_pressed = false
-	config.debug_key_events = true
+	-- config.debug_key_events = true  -- Désactivé : flood le log (89MB+) et ralentit les tabs
 
 	-- ═══════════════════════════════════════════════════════════════════
 	-- Font
