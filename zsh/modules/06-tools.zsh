@@ -27,9 +27,14 @@ if [[ -d "$HOME/dotfiles/scripts" ]]; then
     fi
 fi
 
-# === MISE - Version manager (Ruby, Node, Python...) ===
-if [[ -f "$HOME/.local/bin/mise" ]]; then
-    eval "$($HOME/.local/bin/mise activate zsh)"
+# === MISE - Version manager (lazy init) ===
+# 34% du startup time pour rien si pas utilisé. On charge à la demande.
+if [[ -x "$HOME/.local/bin/mise" ]]; then
+    mise() {
+        unfunction mise
+        eval "$($HOME/.local/bin/mise activate zsh)"
+        command mise "$@"
+    }
 fi
 
 # === FNM - Node manager (lazy init) ===
