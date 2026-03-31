@@ -5,4 +5,4 @@ function show_tree() {
 }
 
 # On attache la fonction au hook Zsh
-chpwd_functions+=(show_tree)
+# chpwd_functions+=(show_tree)
