@@ -1,0 +1,44 @@
+% macOS – Sécurité & Quarantaine
+
+# Débloquer une app en quarantaine (picker interactif — 5 apps les plus récentes)
+unq
+
+# Supprimer manuellement la quarantaine d'une app spécifique
+sudo xattr -r -d com.apple.quarantine <app_path>
+
+# Vérifier si une app est en quarantaine
+xattr -l <app_path> | grep quarantine
+
+# Lister tous les attributs étendus d'une app
+xattr -l <app_path>
+
+# Supprimer tous les attributs étendus d'une app
+sudo xattr -rc <app_path>
+
+% macOS – Gatekeeper
+
+# Désactiver Gatekeeper globalement (à utiliser avec précaution)
+sudo spctl --master-disable
+
+# Réactiver Gatekeeper
+sudo spctl --master-enable
+
+# Vérifier le statut de Gatekeeper
+spctl --status
+
+# Autoriser une app spécifique via Gatekeeper
+sudo spctl --add --label "Approuvée" <app_path>
+
+% macOS – Système & Infos
+
+# Afficher la version macOS
+sw_vers
+
+# Vider le cache DNS
+sudo dscacheutil -flushcache && sudo killall -HUP mDNSResponder
+
+# Afficher les ports en écoute
+lsof -i -P -n | grep LISTEN
+
+# Forcer le vidage de la corbeille
+sudo rm -rf ~/.Trash/*
