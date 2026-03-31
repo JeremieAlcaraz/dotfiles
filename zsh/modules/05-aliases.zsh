@@ -29,6 +29,7 @@ alias show-hidden="defaults write com.apple.finder AppleShowAllFiles YES && kill
 alias hide-hidden="defaults write com.apple.finder AppleShowAllFiles NO && killall Finder"
 alias theme="macos-appearance"
 alias ttheme="macos-appearance toggle"
+alias unq="~/dotfiles/scripts/unquarantine.sh"  # Supprimer la quarantaine d'une app
 
 # === RÉSEAU ===
 alias ssh="TERM=xterm-256color ssh"
