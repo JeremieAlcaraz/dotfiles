@@ -39,19 +39,10 @@ _reltime() {
 }
 
 # ── Collect apps sorted by date added ────────
+# 1 mdls batch call + Python date parsing = ~0.2s pour 300+ apps
 # Arrays: LABELS (displayed) | PATHS (resolved)
 declare -a LABELS=()
 declare -a PATHS=()
-
-_collect() {
-  local app epoch raw
-  for app in /Applications/*.app; do
-    raw=$(mdls -name kMDItemDateAdded -raw "$app" 2>/dev/null)
-    [[ "$raw" == "(null)" || -z "$raw" ]] && continue
-    epoch=$(date -j -f "%Y-%m-%d %H:%M:%S %z" "$raw" +%s 2>/dev/null) || continue
-    printf '%s|%s\n' "$epoch" "$app"
-  done | sort -rn
-}
 
 i=0
 while IFS='|' read -r epoch app_path; do
@@ -64,7 +55,36 @@ while IFS='|' read -r epoch app_path; do
   fi
   PATHS+=("$app_path")
   (( i++ )) || true
-done < <(_collect)
+done < <(
+  python3 - <<'PYEOF'
+import subprocess, os
+from datetime import datetime
+
+apps = sorted(
+    [f'/Applications/{a}' for a in os.listdir('/Applications') if a.endswith('.app')]
+)
+result = subprocess.run(
+    ['mdls', '-name', 'kMDItemDateAdded', '-raw'] + apps,
+    capture_output=True
+)
+dates = result.stdout.split(b'\x00')
+
+pairs = []
+for app, raw in zip(apps, dates):
+    s = raw.decode(errors='ignore').strip()
+    if not s or s == '(null)':
+        continue
+    try:
+        dt = datetime.strptime(s, '%Y-%m-%d %H:%M:%S %z')
+        pairs.append((int(dt.timestamp()), app))
+    except ValueError:
+        pass
+
+pairs.sort(reverse=True)
+for epoch, app in pairs:
+    print(f'{epoch}|{app}')
+PYEOF
+)
 
 if [[ ${#LABELS[@]} -eq 0 ]]; then
   "$GUM" style --foreground "$C_RED" "  ✗  Aucune app trouvée dans /Applications"
