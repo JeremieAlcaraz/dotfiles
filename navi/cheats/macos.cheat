@@ -3,8 +3,8 @@
 # Débloquer une app en quarantaine (picker interactif — 5 apps les plus récentes)
 unq
 
-# Supprimer manuellement la quarantaine d'une app spécifique
-sudo xattr -r -d com.apple.quarantine <app_path>
+# Supprimer l'attribut quarantaine d'un fichier/dossier
+xattr -d com.apple.quarantine "<path>"
 
 # Vérifier si une app est en quarantaine
 xattr -l <app_path> | grep quarantine
@@ -42,3 +42,5 @@ lsof -i -P -n | grep LISTEN
 
 # Forcer le vidage de la corbeille
 sudo rm -rf ~/.Trash/*
+
+$ path: echo "Tapez le chemin du fichier ou dossier" --- --header "Chemin du fichier/dossier" --fzf-overrides '--print-query'
