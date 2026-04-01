@@ -36,3 +36,32 @@ keymap.set("n", "<leader>cp", function()
   vim.fn.setreg("+", path)
   print("Copied: " .. path)
 end, { desc = "Copy absolute file path" })
+
+-- Insert markdown link [text](link)
+keymap.set("n", "<leader>ml", function()
+  local function normalize_input(value)
+    if value == nil then return "" end
+    value = value:gsub("%z", ""):gsub("[\r\n]", "")
+    value = value:gsub("^%s+", ""):gsub("%s+$", "")
+    return value
+  end
+
+  local clipboard = normalize_input(vim.fn.getreg("+"))
+  vim.ui.input({
+    prompt = "Lien (URL): ",
+    default = clipboard ~= "" and clipboard or nil,
+  }, function(link)
+    if not link then return end
+    link = normalize_input(link)
+    if link == "" then return end
+    vim.ui.input({
+      prompt = "Texte affiché: ",
+    }, function(text)
+      if not text then return end
+      text = normalize_input(text)
+      if text == "" then return end
+      local formatted_link = string.format("[%s](%s)", text, link)
+      vim.api.nvim_put({ formatted_link }, "c", true, true)
+    end)
+  end)
+end, { desc = "Insert markdown link" })
