@@ -8,3 +8,5 @@ pi/agent/auth.json
 pi/agent/sessions/
 pi/context-mode/sessions/
 .continues-handoff.md
+
+omp/agent/blobs/
