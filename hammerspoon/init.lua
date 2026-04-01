@@ -1878,10 +1878,21 @@ ghosttyHudState.hideWatcher = hs.timer.doEvery(0.08, function()
 end)
 
 -- ==========================================================================
--- QUICK CAPTURE  (Cmd+Shift+C)  — chargé via Spoon
+-- QUICK CAPTURE  (Cmd+Shift+E)  — chargé depuis le repo capture
 -- ==========================================================================
-Install:andUse("QuickCapture", {
-  repo    = "local",
-  hotkeys = { open = { { "cmd", "shift" }, "E" } },
-  start   = true,
-})
+local captureSpoonPath = os.getenv("HOME") .. "/c/capture/macos/hammerspoon/Capture.spoon"
+spoon = spoon or {}
+local function loadCaptureSpoon(path)
+  local ok, mod = pcall(dofile, path .. "/init.lua")
+  if not ok then
+    hs.notify.new({ title = "Capture", informativeText = "Erreur de chargement: " .. tostring(mod) }):send()
+    return nil
+  end
+  spoon.Capture = mod
+  return mod
+end
+local capture = loadCaptureSpoon(captureSpoonPath)
+if capture then
+  capture:bindHotkeys({ open = { { "cmd", "shift" }, "E" } })
+  capture:start()
+end
