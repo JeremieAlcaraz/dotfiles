@@ -60,16 +60,18 @@ def main [
 
         let src_files = if $fast {
           (
-            do -i { ^find $scan_root -type f | ^head -n $max_files }
+            do -i { ^fd --hidden --type file . $scan_root | ^head -n $max_files }
             | default ""
             | lines
+            | each { |p| if ($p | str starts-with "/") { $p } else { $scan_root | path join $p } }
             | where { |p| not ($p | str ends-with "/.DS_Store") }
           )
         } else {
           (
-            do -i { ^find $scan_root -type f }
+            do -i { ^fd --hidden --type file . $scan_root }
             | default ""
             | lines
+            | each { |p| if ($p | str starts-with "/") { $p } else { $scan_root | path join $p } }
             | where { |p| not ($p | str ends-with "/.DS_Store") }
           )
         }
