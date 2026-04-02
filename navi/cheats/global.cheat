@@ -1,0 +1,7 @@
+% Global – Navigation / Scraping
+
+# Ouvrir une nouvelle instance de Google Chrome avec un profil dédié au scraping
+open -na "Google Chrome" --args --user-data-dir="$HOME/.cache/scraping"
+
+# Ouvrir une nouvelle instance de Chromium (ungoogled chromium) avec un profil dédié au scraping
+open -na "Chromium" --args --user-data-dir="$HOME/.cache/scraping"

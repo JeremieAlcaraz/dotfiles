@@ -128,6 +128,19 @@ if #columns > 0 then
     end
     current_unit = tostring(safe_current_column() or "")
 end
+
+-- AeroSpace can be unavailable for a short window during login.
+-- If we render with an empty unit list, no space items are created and
+-- the bar can stay visually broken until a manual reload.
+-- Fallback to static units so the bar remains usable, then runtime events
+-- (aerospace_workspace_change / aerospace_focus_change) will keep it in sync.
+if render_mode == "workspaces" and #units == 0 then
+    units = { "1", "2", "3", "4", "5", "6" }
+    if current_unit == nil or current_unit == "" then
+        current_unit = "1"
+    end
+end
+
 if #units > max_workspaces then
     for i = max_workspaces + 1, #units do
         units[i] = nil
