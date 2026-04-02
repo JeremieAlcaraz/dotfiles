@@ -1,0 +1,10 @@
+- defaults:
+    link:
+      create: true
+      relink: true
+
+- clean: ['~/.config']
+
+- link:
+    ~/.config/ripgrep: ripgrep
+    ~/.config/starship.toml: starship/starship.toml
