@@ -1,3 +1,9 @@
+# Dotbot mappings strategy:
+# - Prefer targeted paths (files/subfolders) over full app directory symlinks.
+# - Reason: many ~/.config/<app> directories are real runtime folders and may contain
+#   local state/cache/backups. Replacing whole dirs can cause side effects.
+# - Use full directory links only after explicit preflight validation.
+
 - defaults:
     link:
       create: true
@@ -8,3 +14,5 @@
 - link:
     ~/.config/ripgrep: ripgrep
     ~/.config/starship.toml: starship/starship.toml
+    ~/.config/bat/themes: bat/themes
+    ~/.config/fd/ignore: fd/ignore
