@@ -1,0 +1,27 @@
+% AeroSpace – Inspection & Debug
+
+# Lister toutes les fenêtres (id | workspace | app | titre)
+aerospace list-windows --all --format '%{window-id}|%{workspace}|%{app-name}|%{window-title}'
+
+# Même vue, alignée en colonnes (plus lisible)
+aerospace list-windows --all --format '%{window-id}|%{workspace}|%{app-name}|%{window-title}' | column -t -s '|'
+
+# Voir uniquement la fenêtre actuellement focus
+aerospace list-windows --focused --format '%{window-id}|%{workspace}|%{app-name}|%{window-title}'
+
+# Lister les apps actuellement connues par AeroSpace
+aerospace list-apps
+
+# Lister tous les workspaces existants
+aerospace list-workspaces --all
+
+# Lister le workspace actuellement focus
+aerospace list-workspaces --focused
+
+% AeroSpace – Organisation rapide
+
+# Lancer ton script d'organisation des workspaces
+/bin/bash ~/.config/aerospace/organize-workspaces.sh
+
+# Recharger la config AeroSpace
+aerospace reload-config

@@ -4,8 +4,8 @@ set -euo pipefail
 
 target_workspace_for_app() {
   case "${1:-}" in
-    "Arc") echo "1" ;;
-    "Notion") echo "2" ;;
+    "Chromium") echo "1" ;;
+    "Google Chrome") echo "2" ;;
     "Notion Calendar") echo "3" ;;
     "WezTerm") echo "4" ;;
     *) echo "" ;;
@@ -14,8 +14,8 @@ target_workspace_for_app() {
 
 expected_app_for_workspace() {
   case "${1:-}" in
-    "1") echo "Arc" ;;
-    "2") echo "Notion" ;;
+    "1") echo "Chromium" ;;
+    "2") echo "Google Chrome" ;;
     "3") echo "Notion Calendar" ;;
     "4") echo "WezTerm" ;;
     *) echo "" ;;

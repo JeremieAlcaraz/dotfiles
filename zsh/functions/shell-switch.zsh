@@ -7,12 +7,6 @@ n() {
     exec nu
 }
 
-# Also define nu() for convenience
-nu() {
-    unset ZSH_VERSION FISH_VERSION NU_VERSION STARSHIP_SHELL
-    exec command nu "$@"
-}
-
 
 # Switch to Fish
 f() {

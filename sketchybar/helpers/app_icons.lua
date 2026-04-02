@@ -136,7 +136,7 @@ return {
     ["Live"] = ":ableton:",
     ["Arc"] = ":arc:",
     ["Chromium"] = ":google_chrome:",
-    ["Google Chrome"] = ":google_chrome:",
+    ["Google Chrome"] = "󰚩", -- Nerd Font: nf-md-robot
     ["Google Chrome Canary"] = ":google_chrome:",
     ["Jellyfin Media Player"] = ":jellyfin:",
     ["Zulip"] = ":zulip:",
