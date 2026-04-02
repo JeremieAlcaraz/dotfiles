@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+BASEDIR="$(cd "$(dirname "$0")" && pwd)"
+DOTBOT_DIR="${BASEDIR}/.vendor/dotbot"
+DOTBOT_BIN="${DOTBOT_DIR}/bin/dotbot"
+CONFIG_FILE="${BASEDIR}/install.conf.yaml"
+
+if [ ! -x "${DOTBOT_BIN}" ]; then
+  echo "[dotbot] Installing local Dotbot into .vendor/dotbot"
+  rm -rf "${DOTBOT_DIR}"
+  git clone --depth=1 https://github.com/anishathalye/dotbot "${DOTBOT_DIR}"
+fi
+
+if [ ! -f "${CONFIG_FILE}" ]; then
+  echo "[dotbot] Missing config: ${CONFIG_FILE}" >&2
+  exit 1
+fi
+
+exec "${DOTBOT_BIN}" -d "${BASEDIR}" -c "${CONFIG_FILE}" "$@"
