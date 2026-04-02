@@ -1880,7 +1880,7 @@ end)
 -- ==========================================================================
 -- QUICK CAPTURE  (Cmd+Shift+E)  — chargé depuis le repo capture
 -- ==========================================================================
-local captureRepo = os.getenv("HOME") .. "/c/capture/macos/hammerspoon"
+local captureRepo = os.getenv("HOME") .. "/c/capture-app/macos/hammerspoon"
 package.path = package.path .. ";" .. captureRepo .. "/?.spoon/init.lua"
 hs.loadSpoon("Capture")
 spoon.Capture:bindHotkeys({ open = { { "cmd", "shift" }, "E" } })
