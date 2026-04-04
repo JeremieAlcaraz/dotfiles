@@ -28,6 +28,7 @@
     ~/.config/yazi/plugins/raycast-state.yazi/main.lua: yazi/plugins/raycast-state.yazi/main.lua
     ~/.config/sesh/sesh.toml: sesh/sesh.toml
     ~/.config/television: television
+    ~/.config/hammerspoon: hammerspoon
 
     # zsh (phase T06-B): migrate ~/.config/zsh/** via Dotbot.
     # Keep ~/.zshenv and ~/.zprofile (HOME root) under HM for now.
