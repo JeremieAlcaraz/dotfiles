@@ -21,3 +21,8 @@
     ~/.config/tmux/tmux.conf: tmux/tmux.conf
     ~/.config/tmux/tmux.reset.conf: tmux/tmux.reset.conf
     ~/.config/tmux/scripts/cal.sh: tmux/scripts/cal.sh
+    ~/.config/yazi/yazi.toml: yazi/yazi.toml
+    ~/.config/yazi/keymap.toml: yazi/keymap.toml
+    ~/.config/yazi/theme.toml: yazi/theme.toml
+    ~/.config/yazi/init.lua: yazi/init.lua
+    ~/.config/yazi/plugins/raycast-state.yazi/main.lua: yazi/plugins/raycast-state.yazi/main.lua
