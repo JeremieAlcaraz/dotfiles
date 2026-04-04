@@ -16,3 +16,4 @@
     ~/.config/starship.toml: starship/starship.toml
     ~/.config/bat/themes: bat/themes
     ~/.config/fd/ignore: fd/ignore
+    ~/.config/nvim: nvim
