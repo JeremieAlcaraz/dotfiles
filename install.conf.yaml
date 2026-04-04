@@ -28,3 +28,27 @@
     ~/.config/yazi/plugins/raycast-state.yazi/main.lua: yazi/plugins/raycast-state.yazi/main.lua
     ~/.config/sesh/sesh.toml: sesh/sesh.toml
     ~/.config/television: television
+
+    # zsh (phase T06-B): migrate ~/.config/zsh/** via Dotbot.
+    # Keep ~/.zshenv and ~/.zprofile (HOME root) under HM for now.
+    ~/.config/zsh/.zshenv: zsh/.zshenv.marigold
+    ~/.config/zsh/.zprofile: zsh/.zprofile.marigold
+    ~/.config/zsh/.zshrc: zsh/.zshrc.marigold
+    ~/.config/zsh/modules/01-options.zsh: zsh/modules/01-options.zsh
+    ~/.config/zsh/modules/02-prompt.zsh: zsh/modules/02-prompt.zsh
+    ~/.config/zsh/modules/03-history.zsh: zsh/modules/03-history.zsh
+    ~/.config/zsh/modules/04-completion.zsh: zsh/modules/04-completion.zsh
+    ~/.config/zsh/modules/05-aliases.zsh: zsh/modules/05-aliases.zsh
+    ~/.config/zsh/modules/06-tools.zsh: zsh/modules/06-tools.zsh
+    ~/.config/zsh/modules/07-fzf.zsh: zsh/modules/07-fzf.zsh
+    ~/.config/zsh/modules/99-syntax-highlighting.zsh: zsh/modules/99-syntax-highlighting.zsh
+    ~/.config/zsh/functions/dotfiles-switcher.zsh: zsh/functions/dotfiles-switcher.zsh
+    ~/.config/zsh/functions/file-management.zsh: zsh/functions/file-management.zsh
+    ~/.config/zsh/functions/fzf-helpers.zsh: zsh/functions/fzf-helpers.zsh
+    ~/.config/zsh/functions/media-download.zsh: zsh/functions/media-download.zsh
+    ~/.config/zsh/functions/navi-widget.zsh: zsh/functions/navi-widget.zsh
+    ~/.config/zsh/functions/sesh-sessions.zsh: zsh/functions/sesh-sessions.zsh
+    ~/.config/zsh/functions/shell-switch.zsh: zsh/functions/shell-switch.zsh
+    ~/.config/zsh/functions/show-tree.zsh: zsh/functions/show-tree.zsh
+    ~/.config/zsh/functions/ssh.zsh: zsh/functions/ssh.zsh
+    ~/.config/zsh/scripts: zsh/scripts
