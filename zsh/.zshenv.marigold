@@ -24,6 +24,13 @@ if [[ ":$PATH:" != *":$NPM_CONFIG_PREFIX/bin:"* ]]; then
   export PATH="$NPM_CONFIG_PREFIX/bin:$PATH"
 fi
 
+# === Cargo binaries (cargo install) ===
+# Règle Cargo : binaire installé dans $CARGO_HOME/bin, défaut ~/.cargo/bin.
+export CARGO_HOME="${CARGO_HOME:-$HOME/.cargo}"
+if [[ ":$PATH:" != *":$CARGO_HOME/bin:"* ]]; then
+  export PATH="$CARGO_HOME/bin:$PATH"
+fi
+
 # === Go binaries (go install) ===
 # Règle Go : binaire installé dans $GOBIN si défini, sinon $GOPATH/bin, sinon ~/go/bin.
 export GOPATH="${GOPATH:-$HOME/go}"
