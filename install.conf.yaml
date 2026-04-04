@@ -27,3 +27,4 @@
     ~/.config/yazi/init.lua: yazi/init.lua
     ~/.config/yazi/plugins/raycast-state.yazi/main.lua: yazi/plugins/raycast-state.yazi/main.lua
     ~/.config/sesh/sesh.toml: sesh/sesh.toml
+    ~/.config/television: television
