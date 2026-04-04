@@ -26,6 +26,13 @@ export BG2=0xff414550
 # Mettre EN PREMIER pour éviter que Nix ne prenne le dessus
 export PATH="/opt/homebrew/bin:/opt/homebrew/sbin:$PATH"
 
+# Cargo binaries (cargo install)
+# Règle Cargo : binaire installé dans $CARGO_HOME/bin, défaut ~/.cargo/bin.
+export CARGO_HOME="${CARGO_HOME:-$HOME/.cargo}"
+if [[ ":$PATH:" != *":$CARGO_HOME/bin:"* ]]; then
+  export PATH="$CARGO_HOME/bin:$PATH"
+fi
+
 # Go binaries (go install)
 # Règle Go : binaire installé dans $GOBIN si défini, sinon $GOPATH/bin, sinon ~/go/bin.
 export GOPATH="${GOPATH:-$HOME/go}"

@@ -55,8 +55,6 @@ function y() {
     rm -f -- "$tmp"
 }
 
-# === AI ASSISTANT ===
-alias moltbot="clawdbot" # Alias pour le nouveau nom du projet
 
 # === TOOLS ===
 alias zb="zerobrew" # Zerobrew - Homebrew package manager
