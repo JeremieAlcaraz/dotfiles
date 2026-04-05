@@ -241,6 +241,13 @@ run = 'layout floating'
 if.app-name-regex-substring = '^Ghostty$'
 run = 'layout floating'
 
+# 1Password Quick Access should stay as a floating overlay (not tiled)
+# and remain on the currently focused workspace.
+[[on-window-detected]]
+if.app-name-regex-substring = '^1Password$'
+if.window-title-regex-substring = '^Quick Access'
+run = ['layout floating', 'move-node-to-workspace --focused']
+
 # [[on-window-detected]]
 # if.app-id = 'company.thebrowser.Browser'
 # run = 'move-node-to-workspace 1'

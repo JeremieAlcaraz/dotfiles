@@ -11,3 +11,6 @@ pi/context-mode/sessions/
 
 omp/agent/blobs/
 .vendor/
+
+btt/backups/
+pi/agent/extensions/git/
