@@ -425,6 +425,7 @@ local function update_windows_focus()
                 highlight = selected,
             },
             background = {
+                color = selected and settings.items.highlight_color(order) or settings.items.colors.background,
                 border_color = selected and settings.items.highlight_color(order) or settings.items.default_color(order),
                 border_width = selected and 2 or 1,
             },
@@ -451,6 +452,14 @@ space_window_observer:subscribe("space_windows_change", function(env)
             end)
         end)
     end
+end)
+
+space_window_observer:subscribe("paperwm_focus_change", function(env)
+    if render_mode == "windows" then
+        update_windows_focus()
+        return
+    end
+    -- no-op for other modes
 end)
 
 space_window_observer:subscribe("aerospace_focus_change", function(env)
