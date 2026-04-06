@@ -65,3 +65,8 @@ keymap.set("n", "<leader>ml", function()
     end)
   end)
 end, { desc = "Insert markdown link" })
+
+-- Toggle NOTES mode for current buffer (s/b/l operators)
+keymap.set("n", "<leader>nm", function()
+  require("config.notes_mode").toggle()
+end, { desc = "Toggle Notes Mode" })
