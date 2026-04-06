@@ -459,14 +459,6 @@ space_window_observer:subscribe("paperwm_focus_change", function(env)
     -- no-op for other modes
 end)
 
-space_window_observer:subscribe("paperwm_windows_changed", function(env)
-    if render_mode == "windows" then
-        -- Window added/removed: full reload to rebuild the item list
-        sbar.exec("/opt/homebrew/bin/sketchybar --reload")
-        return
-    end
-end)
-
 space_window_observer:subscribe("aerospace_focus_change", function(env)
     if render_mode == "windows" then
         update_windows_focus()
