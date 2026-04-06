@@ -255,3 +255,81 @@ end
 function focus_workspace(workspace)
     focus_column(workspace)
 end
+
+-- ── Flat-window mode for sketchybar items ──────────────────────────
+-- Each "unit" = one window (not one column).
+-- Focus handles cross-screen teleport via Hammerspoon.
+
+function get_ordered_windows()
+    local json = run_json_query(".ordered_windows // []")
+    if not json or json == "" then
+        return {}
+    end
+    -- json is a jq array like [{"id":123,"app-name":"WezTerm","column":1,"screen":"...","focused":true},...]
+    local decoded = sbar.exec -- can't use sbar.exec synchronously, parse manually
+    if not have_jq() then
+        return {}
+    end
+    local path = snapshot_path()
+    if path == nil then return {} end
+    local cmd = shell_quote(JQ_BIN) .. " -r '.ordered_windows[] |\\(.id),\\(.app-name),\\(.column),\\(.screen),\\(.focused)' " .. shell_quote(path)
+    local f = io.popen(cmd)
+    if not f then return {} end
+    local raw = f:read("*a") or ""
+    f:close()
+    local lines = {}
+    for line in raw:gmatch("([^\n]+)") do
+        local v = trim(line)
+        if v ~= "" then table.insert(lines, v) end
+    end
+    local result = {}
+    local i = 1
+    while i + 4 <= #lines do
+        local wid = tonumber(lines[i])
+        local app = lines[i+1]
+        local col = tonumber(lines[i+2])
+        local scr = lines[i+3]
+        local foc = lines[i+4] == "true"
+        if wid then
+            table.insert(result, {
+                id = wid,
+                ["app-name"] = app,
+                column = col,
+                screen = scr,
+                focused = foc,
+            })
+        end
+        i = i + 5
+    end
+    return result
+end
+
+function get_focused_window_id()
+    local v = run_json_query(".focused_window_id")
+    if not v or v == "" or v == "null" then return nil end
+    return tonumber(trim(v))
+end
+
+function focus_window_by_id(window_id)
+    local wid = tostring(window_id or "")
+    if wid == "" then return end
+    -- Ask Hammerspoon to focus this window by ID.
+    -- hs.window.get(id) returns the window; :screen() gives its screen;
+    -- if different from focused screen, move mouse there first.
+    local script = [[
+        local wid = tonumber("]] .. wid .. [[")
+        if not wid then return end
+        local w = hs.window.get(wid)
+        if not w then return end
+        local focused = hs.window.focusedWindow()
+        local targetScreen = w:screen()
+        local focusedScreen = focused and focused:screen() or nil
+        if targetScreen and focusedScreen and targetScreen:id() ~= focusedScreen:id() then
+            local pt = hs.geometry.point(targetScreen:frame().x + targetScreen:frame().w/2, targetScreen:frame().y + targetScreen:frame().h/2)
+            hs.mouse.absolutePosition(pt)
+        end
+        w:focus()
+    ]]
+    sbar.exec("hs -c " .. shell_quote(script))
+end
+

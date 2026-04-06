@@ -119,14 +119,46 @@ local max_workspaces = 6
 local render_mode = "workspaces"
 local units = safe_workspaces()
 local current_unit = safe_current_workspace()
-local columns = safe_columns()
-if #columns > 0 then
-    render_mode = "columns"
-    units = {}
-    for _, c in ipairs(columns) do
-        table.insert(units, tostring(c))
+local unit_metadata = {} -- stores per-unit metadata (window_id, screen, etc.)
+
+-- ── Flat-window mode: each item = one window ──
+local fn_ordered = provider_fn("get_ordered_windows")
+local fn_focused_id = provider_fn("get_focused_window_id")
+if fn_ordered and fn_focused_id then
+    local wins = fn_ordered()
+    if type(wins) == "table" and #wins > 0 then
+        render_mode = "windows"
+        units = {}
+        unit_metadata = {}
+        current_unit = nil
+        local focused_id = fn_focused_id()
+        for _, w in ipairs(wins) do
+            local key = tostring(w.id)
+            table.insert(units, key)
+            unit_metadata[key] = {
+                id = w.id,
+                ["app-name"] = w["app-name"],
+                column = w.column,
+                screen = w.screen or "",
+                focused = w.focused,
+            }
+            if w.focused or w.id == focused_id then
+                current_unit = key
+            end
+        end
     end
-    current_unit = tostring(safe_current_column() or "")
+end
+
+if render_mode == "workspaces" then
+    local columns = safe_columns()
+    if #columns > 0 then
+        render_mode = "columns"
+        units = {}
+        for _, c in ipairs(columns) do
+            table.insert(units, tostring(c))
+        end
+        current_unit = tostring(safe_current_column() or "")
+    end
 end
 
 -- AeroSpace can be unavailable for a short window during login.
@@ -176,7 +208,7 @@ for i, unit in ipairs(display_units) do
     local label_padding_right = settings.items.padding.right
     local item_padding_left = 1
     local item_padding_right = 1
-    if render_mode == "columns" then
+    if render_mode == "columns" or render_mode == "windows" then
         icon_string = ""
         icon_padding_left = 0
         icon_padding_right = 0
@@ -228,18 +260,31 @@ for i, unit in ipairs(display_units) do
     spaces[i] = space
 
     -- Define the icons for open apps on each space initially
-    local list_windows = provider_list_workspace_windows
-    if render_mode == "columns" then
-        list_windows = provider_list_column_windows
-    end
-    list_windows(unit, function(apps)
-        local icon_line = build_icon_line(apps)
+    if render_mode == "windows" then
+        -- Each unit is a single window; show its app icon directly
+        local meta = unit_metadata[unit]
+        local app_name = meta and meta["app-name"] or ""
+        local lookup = app_icons[app_name]
+        local icon_line = ((lookup == nil) and app_icons["default"] or lookup)
         sbar.animate("tanh", 10, function()
             space:set({
                 label = icon_line
             })
         end)
-    end)
+    else
+        local list_windows = provider_list_workspace_windows
+        if render_mode == "columns" then
+            list_windows = provider_list_column_windows
+        end
+        list_windows(unit, function(apps)
+            local icon_line = build_icon_line(apps)
+            sbar.animate("tanh", 10, function()
+                space:set({
+                    label = icon_line
+                })
+            end)
+        end)
+    end
 
     -- Padding space between each item
     sbar.add("item", "item." .. i .. "padding", {
@@ -293,7 +338,9 @@ for i, unit in ipairs(display_units) do
                 }
             })
         else
-            if render_mode == "columns" then
+            if render_mode == "windows" then
+                provider_fn("focus_window_by_id")(unit_name)
+            elseif render_mode == "columns" then
                 provider_focus_column(unit_name)
             else
                 provider_focus_workspace(unit_name)
@@ -342,6 +389,12 @@ local spaces_indicator = sbar.add("item", {
 
 -- Event handles
 space_window_observer:subscribe("space_windows_change", function(env)
+    if render_mode == "windows" then
+        -- In window mode, the whole bar needs a reload to re-render with new window list.
+        -- The snapshot updates every 1s, so sketchybar --reload is the simplest way.
+        sbar.exec("/opt/homebrew/bin/sketchybar --reload")
+        return
+    end
     for i, unit in ipairs(display_units) do
         local list_windows = provider_list_workspace_windows
         if render_mode == "columns" then
@@ -359,6 +412,10 @@ space_window_observer:subscribe("space_windows_change", function(env)
 end)
 
 space_window_observer:subscribe("aerospace_focus_change", function(env)
+    if render_mode == "windows" then
+        sbar.exec("/opt/homebrew/bin/sketchybar --reload")
+        return
+    end
     for i, unit in ipairs(display_units) do
         local list_windows = provider_list_workspace_windows
         if render_mode == "columns" then
