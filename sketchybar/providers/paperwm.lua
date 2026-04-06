@@ -306,9 +306,15 @@ function get_ordered_windows()
 end
 
 function get_focused_window_id()
-    local v = run_json_query(".focused_window_id")
-    if not v or v == "" or v == "null" then return nil end
-    return tonumber(trim(v))
+    -- Use Hammerspoon directly to get the real focused window ID
+    -- (the snapshot's focused field can lag or be wrong for PaperWM)
+    local cmd = "hs -c 'local w=hs.window.focusedWindow(); print(w and tostring(w:id()) or \"\")' 2>/dev/null"
+    local f = io.popen(cmd)
+    if not f then return nil end
+    local out = trim(f:read("*a") or "")
+    f:close()
+    if out == "" or out == "nil" then return nil end
+    return tonumber(out)
 end
 
 function focus_window_by_id(window_id)
