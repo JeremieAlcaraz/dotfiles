@@ -401,11 +401,17 @@ end
 
 startPaperwmSnapshotExporter()
 
--- Window focus watcher: triggers sketchybar highlight update on focus change
+-- Window watchers: trigger sketchybar updates for PaperWM
 if WM_PROFILE == "paperwm" then
 	local wf = hs.window.filter.defaultCurrentSpace
 	wf:subscribe(hs.window.filter.windowFocused, function(win)
 		hs.execute("/opt/homebrew/bin/sketchybar --trigger paperwm_focus_change")
+	end)
+	wf:subscribe(hs.window.filter.windowCreated, function(win)
+		hs.execute("/opt/homebrew/bin/sketchybar --trigger paperwm_windows_changed")
+	end)
+	wf:subscribe(hs.window.filter.windowDestroyed, function(win)
+		hs.execute("/opt/homebrew/bin/sketchybar --trigger paperwm_windows_changed")
 	end)
 end
 
