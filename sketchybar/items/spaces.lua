@@ -115,7 +115,7 @@ local function build_icon_line(apps)
 	return icon_line
 end
 
-local max_workspaces = 6
+local max_workspaces = 9
 local render_mode = "workspaces"
 local units = safe_workspaces()
 local current_unit = safe_current_workspace()
@@ -183,8 +183,16 @@ for i, unit in ipairs(units) do
     unit_index[unit] = i
 end
 local display_units = {}
-for i = #units, 1, -1 do
-    display_units[#display_units + 1] = units[i]
+if render_mode == "windows" then
+    -- PaperWM: garder l'ordre gauche-droite (col 1, 2, 3...)
+    for i, unit in ipairs(units) do
+        display_units[#display_units + 1] = unit
+    end
+else
+    -- AeroSpace: inverser pour le rendu barre (right-to-left)
+    for i = #units, 1, -1 do
+        display_units[#display_units + 1] = units[i]
+    end
 end
 local unit_by_item = {}
 local function split(str, sep)
@@ -208,7 +216,16 @@ for i, unit in ipairs(display_units) do
     local label_padding_right = settings.items.padding.right
     local item_padding_left = 1
     local item_padding_right = 1
-    if render_mode == "columns" or render_mode == "windows" then
+    if render_mode == "windows" then
+        icon_string = ""
+        icon_padding_left = 0
+        icon_padding_right = 0
+        icon_drawing = "off"
+        label_padding_left = 6
+        label_padding_right = 6
+        item_padding_left = 0
+        item_padding_right = 0
+    elseif render_mode == "columns" then
         icon_string = ""
         icon_padding_left = 0
         icon_padding_right = 0
@@ -218,7 +235,7 @@ for i, unit in ipairs(display_units) do
         item_padding_left = 1
         item_padding_right = 1
     end
-    local space = sbar.add("item", "item." .. i, {
+    local space_opts = {
         position = "q",
         icon = {
             font = {
@@ -238,7 +255,7 @@ for i, unit in ipairs(display_units) do
             color = settings.items.default_color(order),
             highlight_color = settings.items.highlight_color(order),
             font = settings.icons,
-            y_offset = -1,
+            y_offset = render_mode == "windows" and 0 or -1,
             highlight = selected
         },
         padding_right = item_padding_right,
@@ -247,6 +264,7 @@ for i, unit in ipairs(display_units) do
             color = settings.items.colors.background,
             border_width = 1,
             height = settings.items.height,
+            corner_radius = settings.items.corner_radius,
             border_color = selected and settings.items.highlight_color(order) or settings.items.default_color(order)
         },
         popup = {
@@ -255,7 +273,11 @@ for i, unit in ipairs(display_units) do
                 border_color = colors.black
             }
         }
-    })
+    }
+    if render_mode == "windows" then
+        space_opts.width = 30
+    end
+    local space = sbar.add("item", "item." .. i, space_opts)
 
     spaces[i] = space
 
