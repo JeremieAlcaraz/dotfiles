@@ -272,7 +272,7 @@ function get_ordered_windows()
     end
     local path = snapshot_path()
     if path == nil then return {} end
-    local cmd = shell_quote(JQ_BIN) .. " -r '.ordered_windows[] |\\(.id),\\(.app-name),\\(.column),\\(.screen),\\(.focused)' " .. shell_quote(path)
+    local cmd = shell_quote(JQ_BIN) .. " -r '.ordered_windows[] | [(.id),(.\"app-name\"),(.column),(.screen),(.focused)] | @tsv' " .. shell_quote(path)
     local f = io.popen(cmd)
     if not f then return {} end
     local raw = f:read("*a") or ""
@@ -283,23 +283,24 @@ function get_ordered_windows()
         if v ~= "" then table.insert(lines, v) end
     end
     local result = {}
-    local i = 1
-    while i + 4 <= #lines do
-        local wid = tonumber(lines[i])
-        local app = lines[i+1]
-        local col = tonumber(lines[i+2])
-        local scr = lines[i+3]
-        local foc = lines[i+4] == "true"
-        if wid then
-            table.insert(result, {
-                id = wid,
-                ["app-name"] = app,
-                column = col,
-                screen = scr,
-                focused = foc,
-            })
+    for _, line in ipairs(lines) do
+        -- TSV: id\tapp-name\tcolumn\tscreen\tfocused
+        local fields = {}
+        for field in line:gmatch("([^\t]+)") do
+            table.insert(fields, field)
         end
-        i = i + 5
+        if #fields >= 5 then
+            local wid = tonumber(fields[1])
+            if wid then
+                table.insert(result, {
+                    id = wid,
+                    ["app-name"] = fields[2],
+                    column = tonumber(fields[3]),
+                    screen = fields[4],
+                    focused = fields[5] == "true",
+                })
+            end
+        end
     end
     return result
 end
