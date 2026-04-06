@@ -421,8 +421,12 @@ local function update_windows_focus()
         local selected = (unit == focused_key)
         local order = unit_index[unit] or i
         spaces[i]:set({
+            label = {
+                highlight = selected,
+            },
             background = {
                 border_color = selected and settings.items.highlight_color(order) or settings.items.default_color(order),
+                border_width = selected and 2 or 1,
             },
         })
     end
