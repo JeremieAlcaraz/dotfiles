@@ -372,6 +372,7 @@ end
 
 local paperwmSnapshotTimer = nil
 local lastFocusedWindowId = nil
+local lastWindowCount = 0
 local function startPaperwmSnapshotExporter()
 	if WM_PROFILE ~= "paperwm" then
 		return
@@ -387,11 +388,17 @@ local function startPaperwmSnapshotExporter()
 		local snapshot = collectPaperwmSnapshot()
 		local payload = hs.json.encode(snapshot) or "{}"
 		writeFileAtomic(snapshotPath, payload)
-		-- Notify sketchybar when focused window changes
+
 		local newFocusedId = snapshot.focused_window_id
 		if newFocusedId ~= lastFocusedWindowId then
 			lastFocusedWindowId = newFocusedId
 			hs.execute("/opt/homebrew/bin/sketchybar --trigger paperwm_focus_change")
+		end
+
+		local newCount = #(snapshot.ordered_windows or {})
+		if newCount ~= lastWindowCount then
+			lastWindowCount = newCount
+			hs.execute("/opt/homebrew/bin/sketchybar --trigger paperwm_windows_changed")
 		end
 	end
 
@@ -406,12 +413,6 @@ if WM_PROFILE == "paperwm" then
 	local wf = hs.window.filter.defaultCurrentSpace
 	wf:subscribe(hs.window.filter.windowFocused, function(win)
 		hs.execute("/opt/homebrew/bin/sketchybar --trigger paperwm_focus_change")
-	end)
-	wf:subscribe(hs.window.filter.windowCreated, function(win)
-		hs.execute("/opt/homebrew/bin/sketchybar --trigger paperwm_windows_changed")
-	end)
-	wf:subscribe(hs.window.filter.windowDestroyed, function(win)
-		hs.execute("/opt/homebrew/bin/sketchybar --trigger paperwm_windows_changed")
 	end)
 end
 
