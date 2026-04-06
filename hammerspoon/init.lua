@@ -414,6 +414,16 @@ if WM_PROFILE == "paperwm" then
 	wf:subscribe(hs.window.filter.windowFocused, function(win)
 		hs.execute("/opt/homebrew/bin/sketchybar --trigger paperwm_focus_change")
 	end)
+	wf:subscribe(hs.window.filter.windowCreated, function(win)
+		hs.timer.doAfter(0.5, function()
+			hs.execute("/opt/homebrew/bin/sketchybar --trigger paperwm_windows_changed")
+		end)
+	end)
+	wf:subscribe(hs.window.filter.windowDestroyed, function(win)
+		hs.timer.doAfter(0.5, function()
+			hs.execute("/opt/homebrew/bin/sketchybar --trigger paperwm_windows_changed")
+		end)
+	end)
 end
 
 -- Quitter Aerospace (désactive le tiling manager)
