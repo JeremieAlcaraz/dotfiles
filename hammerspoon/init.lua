@@ -1,4 +1,29 @@
 -- Hammerspoon config (XDG-aware)
+
+-- Patch window_filter.lua bug: global.active:deactivated() crashes when
+-- global.active is not a proper App object (broken in Hammerspoon 1.1.1+).
+-- Applied at startup so it survives Hammerspoon auto-updates.
+local function patchWindowFilter()
+	local path = hs.processInfo.resourcePath .. "/extensions/hs/window_filter.lua"
+	local f = io.open(path, "r")
+	if not f then return end
+	local content = f:read("*a")
+	f:close()
+	local buggy   = 'if global.active then global.active:deactivated() end'
+	local patched = 'if global.active and type(global.active.deactivated)=="function" then global.active:deactivated() end'
+	if content:find(buggy, 1, true) then
+		content = content:gsub(buggy:gsub('[%(%)%.%%%+%-%*%?%[%^%$]','%%%1'), patched, 1)
+		local out = io.open(path, "w")
+		if out then
+			out:write(content)
+			out:close()
+			hs.notify.new({ title = "Hammerspoon", informativeText = "window_filter patch appliqué — reload requis" }):send()
+			hs.reload()
+		end
+	end
+end
+patchWindowFilter()
+
 hs.loadSpoon("SpoonInstall")
 require("hs.ipc")
 local Install = spoon.SpoonInstall
