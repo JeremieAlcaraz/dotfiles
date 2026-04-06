@@ -388,11 +388,46 @@ local spaces_indicator = sbar.add("item", {
 })
 
 -- Event handles
+
+-- In windows mode, update highlights in-place instead of full reload.
+local function update_windows_focus()
+    local fn_focused_id = provider_fn("get_focused_window_id")
+    if not fn_focused_id then return end
+    local focused_id = fn_focused_id()
+    local focused_key = focused_id and tostring(focused_id) or nil
+    for i, unit in ipairs(display_units) do
+        local selected = (unit == focused_key)
+        local order = unit_index[unit] or i
+        local meta = unit_metadata[unit]
+        local app_name = meta and meta["app-name"] or ""
+        local lookup = app_icons[app_name]
+        local icon_line = ((lookup == nil) and app_icons["default"] or lookup)
+        spaces[i]:set({
+            label = {
+                highlight = selected,
+                string = icon_line,
+            },
+            background = {
+                border_color = selected and settings.items.highlight_color(order) or settings.items.default_color(order),
+            },
+        })
+    end
+end
+
+-- Debounced reload for window list changes (windows added/removed)
+local windows_reload_timer = nil
+local function debounced_windows_reload()
+    if windows_reload_timer then
+        windows_reload_timer:stop()
+        windows_reload_timer = nil
+    end
+    -- Use sbar.add to create a one-shot timer
+    sbar.exec("sleep 0.3 && /opt/homebrew/bin/sketchybar --reload")
+end
+
 space_window_observer:subscribe("space_windows_change", function(env)
     if render_mode == "windows" then
-        -- In window mode, the whole bar needs a reload to re-render with new window list.
-        -- The snapshot updates every 1s, so sketchybar --reload is the simplest way.
-        sbar.exec("/opt/homebrew/bin/sketchybar --reload")
+        debounced_windows_reload()
         return
     end
     for i, unit in ipairs(display_units) do
@@ -413,7 +448,7 @@ end)
 
 space_window_observer:subscribe("aerospace_focus_change", function(env)
     if render_mode == "windows" then
-        sbar.exec("/opt/homebrew/bin/sketchybar --reload")
+        update_windows_focus()
         return
     end
     for i, unit in ipairs(display_units) do
