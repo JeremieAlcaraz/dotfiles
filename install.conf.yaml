@@ -30,6 +30,13 @@
     ~/.config/television: television
     ~/.config/hammerspoon: hammerspoon
 
+    # aerospace + sketchybar
+    ~/.config/aerospace/aerospace.toml: aerospace/aerospace.toml
+    ~/.config/aerospace/raycast-ai-overlay.sh: aerospace/raycast-ai-overlay.sh
+    ~/.config/aerospace/organize-workspaces.sh: aerospace/organize-workspaces.sh
+    ~/.config/aerospace/split-picker.sh: aerospace/split-picker.sh
+    ~/.config/sketchybar: sketchybar
+
     # zsh (phase T06-B): migrate ~/.config/zsh/** via Dotbot.
     # Keep ~/.zshenv and ~/.zprofile (HOME root) under HM for now.
     ~/.config/zsh/.zshenv: zsh/.zshenv.marigold
