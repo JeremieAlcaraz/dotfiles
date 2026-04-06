@@ -184,9 +184,10 @@ for i, unit in ipairs(units) do
 end
 local display_units = {}
 if render_mode == "windows" then
-    -- PaperWM: garder l'ordre gauche-droite (col 1, 2, 3...)
-    for i, unit in ipairs(units) do
-        display_units[#display_units + 1] = unit
+    -- PaperWM: sketchybar position q renders right-to-left, so reverse
+    -- so that col 1 appears on the left.
+    for i = #units, 1, -1 do
+        display_units[#display_units + 1] = units[i]
     end
 else
     -- AeroSpace: inverser pour le rendu barre (right-to-left)
@@ -421,13 +422,9 @@ local function update_windows_focus()
         local selected = (unit == focused_key)
         local order = unit_index[unit] or i
         spaces[i]:set({
-            label = {
-                highlight = selected,
-            },
             background = {
-                color = selected and settings.items.highlight_color(order) or settings.items.colors.background,
                 border_color = selected and settings.items.highlight_color(order) or settings.items.default_color(order),
-                border_width = selected and 2 or 1,
+                border_width = selected and 3 or 1,
             },
         })
     end
