@@ -192,10 +192,13 @@ local function readPaperwmColumns()
 		columns_count = 0,
 		ordered_columns = {},
 		windows_by_column = {},
+		window_ids_by_column = {},
 		column_layout_by_id = {},
 		focused_window_index_by_column = {},
 		dominant_index_by_column = {},
 		dominant_ratio_by_column = {},
+		screen_by_column = {},
+		ordered_windows = {},
 	}
 	if not (spoon and spoon.PaperWM and spoon.PaperWM.state and spoon.PaperWM.state.get) then
 		return out
@@ -232,6 +235,9 @@ local function readPaperwmColumns()
 		local dominantArea = 0
 		local totalArea = 0
 
+		local winIds = {}
+		local colScreen = nil
+
 		if type(columnRows) == "table" then
 				for rowIndex, row in ipairs(columnRows) do
 					local win = nil
@@ -249,6 +255,19 @@ local function readPaperwmColumns()
 					local appName = app and app:name() or win:title() or "unknown"
 					table.insert(apps, appName)
 
+					local winId = win:id()
+					if winId then
+						table.insert(winIds, winId)
+					end
+
+					local winScreen = win:screen()
+					if winScreen and colScreen == nil then
+						local okName, name = pcall(function() return winScreen:name() end)
+						if okName and name then
+							colScreen = name
+						end
+					end
+
 					local frame = win:frame()
 					if frame ~= nil then
 						table.insert(frames, frame)
@@ -265,11 +284,23 @@ local function readPaperwmColumns()
 					elseif focusedIndex == nil and tonumber(rowIndex) == tonumber(indexTable[win:id()] and indexTable[win:id()].row) then
 						focusedIndex = #apps
 					end
+
+					table.insert(out.ordered_windows, {
+						id = winId,
+						["app-name"] = appName,
+						column = colIndex,
+						screen = colScreen or "",
+						focused = (focusedId ~= nil and winId == focusedId),
+					})
 				end
 			end
 		end
 
 		out.windows_by_column[colKey] = apps
+		out.window_ids_by_column[colKey] = winIds
+		if colScreen then
+			out.screen_by_column[colKey] = colScreen
+		end
 		out.column_layout_by_id[colKey] = inferLayoutFromFrames(frames)
 		out.focused_window_index_by_column[colKey] = focusedIndex or 1
 		out.dominant_index_by_column[colKey] = dominantIndex or 1
@@ -321,10 +352,19 @@ local function collectPaperwmSnapshot()
 		columns_count = columns.columns_count,
 		ordered_columns = columns.ordered_columns,
 		windows_by_column = columns.windows_by_column,
+		window_ids_by_column = columns.window_ids_by_column,
 		column_layout_by_id = columns.column_layout_by_id,
 		focused_window_index_by_column = columns.focused_window_index_by_column,
 		dominant_index_by_column = columns.dominant_index_by_column,
 		dominant_ratio_by_column = columns.dominant_ratio_by_column,
+		screen_by_column = columns.screen_by_column,
+		ordered_windows = columns.ordered_windows,
+		focused_window_id = (function()
+			for _, w in ipairs(columns.ordered_windows) do
+				if w.focused then return w.id end
+			end
+			return nil
+		end)(),
 		focused_display = getFocusedDisplayName(),
 		timestamp = os.time(),
 	}
