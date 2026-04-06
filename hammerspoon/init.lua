@@ -371,6 +371,7 @@ local function collectPaperwmSnapshot()
 end
 
 local paperwmSnapshotTimer = nil
+local lastFocusedWindowId = nil
 local function startPaperwmSnapshotExporter()
 	if WM_PROFILE ~= "paperwm" then
 		return
@@ -383,8 +384,15 @@ local function startPaperwmSnapshotExporter()
 	local snapshotPath = stateDir .. "/paperwm-snapshot.json"
 
 	local function exportNow()
-		local payload = hs.json.encode(collectPaperwmSnapshot()) or "{}"
+		local snapshot = collectPaperwmSnapshot()
+		local payload = hs.json.encode(snapshot) or "{}"
 		writeFileAtomic(snapshotPath, payload)
+		-- Notify sketchybar when focused window changes
+		local newFocusedId = snapshot.focused_window_id
+		if newFocusedId ~= lastFocusedWindowId then
+			lastFocusedWindowId = newFocusedId
+			hs.execute("/opt/homebrew/bin/sketchybar --trigger paperwm_focus_change")
+		end
 	end
 
 	exportNow()
