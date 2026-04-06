@@ -241,12 +241,13 @@ run = 'layout floating'
 if.app-name-regex-substring = '^Ghostty$'
 run = 'layout floating'
 
-# 1Password Quick Access should stay as a floating overlay (not tiled)
-# and remain on the currently focused workspace.
+# 1Password Quick Access should stay as a floating overlay (not tiled).
+# NOTE: `move-node-to-workspace --focused` is invalid in AeroSpace 0.20.x
+# (unknown flag `--focused`). Keep it floating only.
 [[on-window-detected]]
 if.app-name-regex-substring = '^1Password$'
 if.window-title-regex-substring = '^Quick Access'
-run = ['layout floating', 'move-node-to-workspace --focused']
+run = 'layout floating'
 
 # [[on-window-detected]]
 # if.app-id = 'company.thebrowser.Browser'
