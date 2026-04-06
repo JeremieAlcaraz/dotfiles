@@ -401,6 +401,14 @@ end
 
 startPaperwmSnapshotExporter()
 
+-- Window focus watcher: triggers sketchybar highlight update on focus change
+if WM_PROFILE == "paperwm" then
+	local wf = hs.window.filter.defaultCurrentSpace
+	wf:subscribe(hs.window.filter.windowFocused, function(win)
+		hs.execute("/opt/homebrew/bin/sketchybar --trigger paperwm_focus_change")
+	end)
+end
+
 -- Quitter Aerospace (désactive le tiling manager)
 hs.hotkey.bind({ "cmd", "alt" }, "Q", function()
 	hs.execute("killall AeroSpace")
