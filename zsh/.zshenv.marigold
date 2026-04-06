@@ -17,6 +17,13 @@ fi
 export XDG_CONFIG_HOME="$HOME/.config"
 export XDG_DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}"
 
+# === TERM fallback ===
+# Si la terminfo du TERM courant n'existe pas sur la machine (cas fréquent en SSH),
+# rétrograde vers xterm-256color pour garder les TUIs fonctionnels.
+if [[ -n "$TERM" && "$TERM" != "dumb" ]] && ! infocmp -x "$TERM" >/dev/null 2>&1; then
+  export TERM="xterm-256color"
+fi
+
 # === npm globals (hors Nix store) ===
 # Fallback robuste: utile si hm-session-vars n'est pas re-sourcé après un exec zsh.
 export NPM_CONFIG_PREFIX="${NPM_CONFIG_PREFIX:-$XDG_DATA_HOME/npm}"

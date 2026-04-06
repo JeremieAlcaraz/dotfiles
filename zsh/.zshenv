@@ -26,6 +26,12 @@ export BG2=0xff414550
 # Mettre EN PREMIER pour éviter que Nix ne prenne le dessus
 export PATH="/opt/homebrew/bin:/opt/homebrew/sbin:$PATH"
 
+# TERM fallback: si l'entrée terminfo n'existe pas sur la machine courante,
+# on rétrograde vers xterm-256color pour éviter les TUIs cassés (souvent en SSH).
+if [[ -n "$TERM" && "$TERM" != "dumb" ]] && ! infocmp -x "$TERM" >/dev/null 2>&1; then
+  export TERM="xterm-256color"
+fi
+
 # Cargo binaries (cargo install)
 # Règle Cargo : binaire installé dans $CARGO_HOME/bin, défaut ~/.cargo/bin.
 export CARGO_HOME="${CARGO_HOME:-$HOME/.cargo}"
