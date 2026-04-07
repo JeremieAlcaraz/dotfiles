@@ -70,13 +70,22 @@ local function apply(index)
   themes[index].load()
   vim.g.colors_name = themes[index].name
   vim.g.lazyvim_colorscheme = themes[index].name
-  -- Refresh bufferline highlights for catppuccin
-  if themes[index].name:find("catppuccin") then
-    local ok, bl = pcall(require, "bufferline")
-    if ok then
-      bl.setup({ highlights = require("catppuccin.special.bufferline").get_theme() })
+  -- Refresh bufferline highlights
+  local ok, bl = pcall(require, "bufferline")
+  if ok then
+    if themes[index].name:find("catppuccin") then
+      -- Catppuccin a une intégration dédiée bufferline
+      local ok2, ctp_bl = pcall(require, "catppuccin.special.bufferline")
+      if ok2 then
+        bl.setup({ highlights = ctp_bl.get_theme() })
+      end
+    else
+      -- Pour les autres thèmes, reset bufferline sans highlights custom
+      bl.setup({})
     end
   end
+  -- Force un re-render complet de la tabline
+  vim.cmd("redrawtabline")
 end
 
 local current_index = get_current_index()
