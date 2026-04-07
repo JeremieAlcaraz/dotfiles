@@ -65,8 +65,8 @@ return {
         tables = {
           enable = true,
           strict = true,
-          block_decorator = false,
-          use_virt_lines = false,
+          block_decorator = true,
+          use_virt_lines = true,
         },
         list_items = {
           enable = true,
