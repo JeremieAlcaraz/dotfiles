@@ -58,4 +58,28 @@ return {
       colorscheme = "catppuccin",
     },
   },
+  -- Theme toggle keymap (<leader>ut)
+  {
+    "folke/which-key.nvim",
+    optional = true,
+    opts = {
+      spec = {
+        {
+          "<leader>ut",
+          function()
+            require("utils.theme").toggle()
+          end,
+          desc = "Toggle Theme",
+          icon = { icon = "🎨", color = "yellow" },
+        },
+      },
+    },
+  },
+  -- Register :ThemeToggle command
+  {
+    "LazyVim/LazyVim",
+    opts = function()
+      require("utils.theme").register_command()
+    end,
+  },
 }

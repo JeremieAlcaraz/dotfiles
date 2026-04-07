@@ -9,6 +9,18 @@ vim.g.lazyvim_colorscheme = "catppuccin"
 vim.g.catppuccin_flavour = vim.g.catppuccin_flavour or "frappe"
 
 -- =========================
+-- THEME PERSISTÉ
+-- =========================
+
+-- Restore le thème sauvegardé après que lazy.nvim a chargé les plugins
+vim.api.nvim_create_autocmd("User", {
+  pattern = "VeryLazy",
+  callback = function()
+    require("utils.theme").restore()
+  end,
+})
+
+-- =========================
 -- AUTOCOMPLÉTION (désactivé)
 -- =========================
 
