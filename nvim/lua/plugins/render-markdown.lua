@@ -1,30 +1,44 @@
 return {
   {
     "MeanderingProgrammer/render-markdown.nvim",
-    -- On s'assure qu'il se charge pour ces fichiers
-    ft = { "markdown", "markdown.mdx", "mdx" },
+    ft = { "markdown", "markdown.mdx", "mdx", "Avante", "quarto" },
+    dependencies = {
+      "nvim-treesitter/nvim-treesitter",
+      "nvim-tree/nvim-web-devicons",
+    },
     opts = {
-      file_types = { "markdown", "markdown.mdx", "mdx" },
+      preset = "obsidian",
+      render_modes = true,
       heading = {
-        enabled = true,
-        -- On tente les jolies icônes. Si tu vois des carrés, on remettra "1", "2"
-        icons = { "󰲡 ", "󰲣 ", "󰲥 ", "󰲧 ", "󰲩 ", "󰲫 " },
-        sign = false, -- Retire l'icône dans la marge grise pour épurer
-        position = "overlay", -- Remplace directement le #
+        icons = { "▶ ", "▶▶ ", "▶▶▶ ", "▶▶▶▶ ", "▶▶▶▶▶ ", "▶▶▶▶▶▶ " },
+        position = "inline",
+        width = "block",
+        setext = false,
+        min_width = 100,
+        border = true,
+        border_virtual = true,
+      },
+      completions = { blink = { enabled = true } },
+      indent = { enabled = false },
+      code = {
+        width = "block",
+        position = "left",
+        right_pad = 5,
+        border = "thick",
+        min_width = 80,
       },
       bullet = {
-        enabled = true,
-        icons = { "●", "○", "◆", "◇" },
+        icons = { "◉", "●", "○", "◈", "◆", "◇" },
       },
-      code = {
-        sign = false,
-        width = "block",
-        right_pad = 2,
+      dash = { width = 100 },
+      pipe_table = {
+        preset = "round",
+        alignment_indicator = "┅",
       },
-      -- Désactiver les règles horizontales (lignes ---)
-      dash = {
-        enabled = false,
+      checkbox = {
+        checked = { scope_highlight = "@markup.strikethrough" },
       },
+      file_types = { "markdown", "markdown.mdx", "mdx", "Avante", "quarto" },
     },
   },
 }

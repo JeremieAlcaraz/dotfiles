@@ -1,4 +1,4 @@
--- Theme cycle: catppuccin-frappe → rose-pine → rose-pine-dawn
+-- Theme cycle: catppuccin-frappe → nyanvim (catppuccin-mocha) → rose-pine-dawn
 -- Usage: require("utils.theme").toggle()
 --        require("utils.theme").restore()
 
@@ -9,19 +9,16 @@ local state_file = vim.fn.stdpath("state") .. "/theme"
 local themes = {
   {
     name = "catppuccin-frappe",
-    label = "🌙 Catppuccin Mocha",
+    label = "🫐 Catppuccin Frappe",
     load = function()
-      require("lazy").load({ plugins = { "catppuccin" } })
-      vim.cmd.colorscheme("catppuccin")
+      vim.cmd.colorscheme("catppuccin-frappe")
     end,
   },
   {
-    name = "rose-pine",
-    label = "🌲 Rosé Pine",
+    name = "catppuccin-mocha",
+    label = "🌙 NyanVim (Catppuccin Mocha)",
     load = function()
-      require("lazy").load({ plugins = { "rose-pine" } })
-      require("rose-pine").setup({ variant = "main" })
-      vim.cmd.colorscheme("rose-pine")
+      vim.cmd.colorscheme("catppuccin-mocha")
     end,
   },
   {
@@ -35,7 +32,7 @@ local themes = {
   },
 }
 
---- Get current theme index from state file or default to 1
+--- Get current theme index from state file or default to 2 (nyanvim)
 local function get_current_index()
   local f = io.open(state_file, "r")
   if f then
@@ -49,7 +46,7 @@ local function get_current_index()
       end
     end
   end
-  return 1
+  return 2 -- NyanVim Mocha par défaut
 end
 
 --- Save current theme name to state file
@@ -77,7 +74,7 @@ end
 
 local current_index = get_current_index()
 
---- Restore persisted theme (call on VeryLazy)
+--- Restore persisted theme (called on VeryLazy from config/options.lua)
 function M.restore()
   apply(current_index)
 end
@@ -94,7 +91,7 @@ end
 function M.register_command()
   vim.api.nvim_create_user_command("ThemeToggle", function()
     M.toggle()
-  end, { desc = "Cycle themes (catppuccin-frappe → rose-pine → rose-pine-dawn)" })
+  end, { desc = "Cycle themes: catppuccin-frappe → nyanvim → rose-pine-dawn" })
 end
 
 return M
