@@ -55,10 +55,16 @@ return {
         checked   = { text = "✔", hl = "MarkviewCheckboxChecked" },
         unchecked = { text = "✘", hl = "MarkviewCheckboxUnchecked" },
       },
-      links = {
+      markdown_inline = {
         enable = true,
-        hyperlinks = { icon = " ", hl = "MarkviewHyperlink" },
-        images     = { icon = "󰥶 ", hl = "MarkviewImage" },
+        hyperlinks = {
+          enable = true,
+          default = { icon = " ", hl = "MarkviewHyperlink" },
+        },
+        images = {
+          enable = true,
+          default = { icon = "󰥶 ", hl = "MarkviewImage" },
+        },
       },
       horizontal_rules = { enable = true },
     },
