@@ -4,7 +4,7 @@ null_ls.setup({
   sources = {
     null_ls.builtins.formatting.prettier.with({
       command = "prettier",
-      filetypes = { "javascript", "typescript", "astro", "svelte", "css", "json", "markdown" },
+      filetypes = { "javascript", "typescript", "astro", "svelte", "css", "json" },
     }),
   },
   on_attach = function(client, bufnr)
