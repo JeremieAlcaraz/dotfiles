@@ -1,5 +1,6 @@
 -- Définit le nom du colorscheme actif (utilisé par certains plugins pour détecter le thème)
 vim.g.colors_name = "catppuccin"
+vim.o.showtabline = 2  -- Toujours afficher la tabline (tabby)
 
 -- Indique à LazyVim quel thème utiliser par défaut
 vim.g.lazyvim_colorscheme = "catppuccin"
