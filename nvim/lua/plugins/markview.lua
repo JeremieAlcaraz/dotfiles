@@ -36,6 +36,7 @@ return {
       -- Tables : defaults markview (round borders, virt_lines)
       tables = {
         enable = true,
+        strict = true,
         block_decorator = true,
         use_virt_lines = true,
       },
