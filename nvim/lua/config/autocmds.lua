@@ -10,6 +10,14 @@
 -- Désactiver le spell checker de LazyVim pour markdown et text
 vim.api.nvim_del_augroup_by_name("lazyvim_wrap_spell")
 
+-- conceallevel=2 uniquement pour markdown (masque les URLs dans [texte](url))
+vim.api.nvim_create_autocmd("FileType", {
+  pattern = { "markdown", "mdx" },
+  callback = function()
+    vim.opt_local.conceallevel = 2
+  end,
+})
+
 local folds_view_group = vim.api.nvim_create_augroup("jerem_fold_views", { clear = true })
 
 local function supports_view(bufnr)
