@@ -33,6 +33,17 @@ return {
       end
 
       set_heading_hls()
+
+      -- Gradient rose (#f38ba8) → bleu (#89b4fa) pour les horizontal rules
+      local gradient = {
+        "#f38ba8", "#e896b0", "#d8a2b8",
+        "#c9adc0", "#b9b8c8", "#a9c3d0",
+        "#9acedd", "#8ab9e8", "#89b4fa",
+      }
+      for i, color in ipairs(gradient) do
+        vim.api.nvim_set_hl(0, "MarkviewGradient" .. i, { fg = color })
+      end
+
       vim.api.nvim_create_autocmd("ColorScheme", { callback = set_heading_hls })
       require("markview").setup(opts)
     end,
