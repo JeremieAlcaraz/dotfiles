@@ -10,11 +10,12 @@
 -- Désactiver le spell checker de LazyVim pour markdown et text
 vim.api.nvim_del_augroup_by_name("lazyvim_wrap_spell")
 
--- conceallevel=2 uniquement pour markdown (masque les URLs dans [texte](url))
+-- Options spécifiques aux fichiers markdown
 vim.api.nvim_create_autocmd("FileType", {
   pattern = { "markdown", "mdx" },
   callback = function()
-    vim.opt_local.conceallevel = 2
+    vim.opt_local.conceallevel = 2  -- masque les URLs dans [texte](url)
+    vim.opt_local.wrap = false       -- nowrap : évite que les tableaux se cassent
   end,
 })
 
