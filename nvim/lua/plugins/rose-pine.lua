@@ -1,0 +1,33 @@
+return {
+  {
+    "rose-pine/neovim",
+    name = "rose-pine",
+    lazy = true,
+    opts = {
+      variant = "main",
+      dark_variant = "main",
+      dim_inactive_windows = false,
+      extend_background_behind_borders = false,
+      highlight_groups = {
+        ["@type"] = { bold = true },
+        ["@variable"] = { italic = false },
+        ["@keyword"] = { italic = true },
+        ["@keyword.conditional"] = { italic = true },
+        ["@keyword.repeat"] = { italic = true },
+        ["@function"] = { italic = true },
+        ["@function.method.call"] = { italic = true },
+        Pmenu = { bg = "base" },
+        Float = { bg = "base" },
+        NormalFloat = { bg = "base" },
+        FloatBorder = { fg = "highlight_high", bg = "base" },
+        EndOfBuffer = { fg = "base", bg = "base" },
+        NotifyERRORBorder = { bg = "base" },
+        NotifyWARNBorder = { bg = "base" },
+        NotifyINFOBorder = { bg = "base" },
+        NotifyDEBUGBorder = { bg = "base" },
+        NotifyTRACEBorder = { bg = "base" },
+        TreeSitterContext = { bg = "highlight_low" },
+      },
+    },
+  },
+}

@@ -1,0 +1,100 @@
+-- Theme cycle: catppuccin-frappe → rose-pine → rose-pine-dawn
+-- Usage: require("utils.theme").toggle()
+--        require("utils.theme").restore()
+
+local M = {}
+
+local state_file = vim.fn.stdpath("state") .. "/theme"
+
+local themes = {
+  {
+    name = "catppuccin-frappe",
+    label = "🌙 Catppuccin Frappe",
+    load = function()
+      require("lazy").load({ plugins = { "catppuccin" } })
+      vim.cmd.colorscheme("catppuccin")
+    end,
+  },
+  {
+    name = "rose-pine",
+    label = "🌲 Rosé Pine",
+    load = function()
+      require("lazy").load({ plugins = { "rose-pine" } })
+      require("rose-pine").setup({ variant = "main" })
+      vim.cmd.colorscheme("rose-pine")
+    end,
+  },
+  {
+    name = "rose-pine-dawn",
+    label = "🌅 Rosé Pine Dawn",
+    load = function()
+      require("lazy").load({ plugins = { "rose-pine" } })
+      require("rose-pine").setup({ variant = "dawn" })
+      vim.cmd.colorscheme("rose-pine")
+    end,
+  },
+}
+
+--- Get current theme index from state file or default to 1
+local function get_current_index()
+  local f = io.open(state_file, "r")
+  if f then
+    local saved = f:read("*l")
+    f:close()
+    if saved then
+      for i, t in ipairs(themes) do
+        if t.name == saved then
+          return i
+        end
+      end
+    end
+  end
+  return 1
+end
+
+--- Save current theme name to state file
+local function save(index)
+  local f = io.open(state_file, "w")
+  if f then
+    f:write(themes[index].name)
+    f:close()
+  end
+end
+
+--- Apply theme by index
+local function apply(index)
+  themes[index].load()
+  vim.g.colors_name = themes[index].name
+  vim.g.lazyvim_colorscheme = themes[index].name
+  -- Refresh bufferline highlights for catppuccin
+  if themes[index].name:find("catppuccin") then
+    local ok, bl = pcall(require, "bufferline")
+    if ok then
+      bl.setup({ highlights = require("catppuccin.special.bufferline").get_theme() })
+    end
+  end
+end
+
+local current_index = get_current_index()
+
+--- Restore persisted theme (call on VeryLazy)
+function M.restore()
+  apply(current_index)
+end
+
+--- Cycle to next theme
+function M.toggle()
+  current_index = (current_index % #themes) + 1
+  apply(current_index)
+  save(current_index)
+  vim.notify("🎨 Theme: " .. themes[current_index].label, vim.log.levels.INFO)
+end
+
+--- Register :ThemeToggle user command
+function M.register_command()
+  vim.api.nvim_create_user_command("ThemeToggle", function()
+    M.toggle()
+  end, { desc = "Cycle themes (catppuccin-frappe → rose-pine → rose-pine-dawn)" })
+end
+
+return M
