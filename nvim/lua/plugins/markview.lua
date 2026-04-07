@@ -18,26 +18,25 @@ return {
       local function set_heading_hls()
         -- Catppuccin Mocha — opacité simulée en mélangeant fg avec base (#1e1e2e)
         local c = {
-          mauve   = "#cba6f7", blue  = "#89b4fa",
-          teal    = "#94e2d5", peach = "#fab387",
-          green   = "#a6e3a1", sky   = "#89dceb",
-          -- backgrounds : mélange couleur+base pour simuler opacity
-          bg1 = "#2a2040",  -- mauve@20% sur base
-          bg2 = "#1e2840",  -- blue@20% sur base
-          bg3 = "#1e2a2a",  -- teal@20% sur base
-          bg4 = "#2a2218",  -- peach@15% sur base
-          bg5 = "#1e2a1e",  -- green@15% sur base
-          bg6 = "#1e2428",  -- sky@15% sur base
+          mauve = "#cba6f7", blue  = "#89b4fa",
+          teal  = "#94e2d5", peach = "#fab387",
+          green = "#a6e3a1", sky   = "#89dceb",
+          -- backgrounds bien contrastés, saturés, hiérarchie claire
+          bg1 = "#3b2257",  -- mauve profond (H1, le plus visible)
+          bg2 = "#2e2010",  -- brun/peach sombre (H2)
+          bg3 = "#0f2a28",  -- teal sombre (H3)
+          bg4 = "#2a1f14",  -- peach très sombre (H4)
+          bg5 = "#152515",  -- green sombre (H5)
+          bg6 = "#141e2a",  -- sky sombre (H6)
         }
-        -- Override les groupes markview natifs
         vim.api.nvim_set_hl(0, "MarkviewHeading1",     { fg = c.mauve, bg = c.bg1, bold = true })
-        vim.api.nvim_set_hl(0, "MarkviewHeading2",     { fg = c.blue,  bg = c.bg2, bold = true })
+        vim.api.nvim_set_hl(0, "MarkviewHeading2",     { fg = c.peach, bg = c.bg2, bold = true })
         vim.api.nvim_set_hl(0, "MarkviewHeading3",     { fg = c.teal,  bg = c.bg3, bold = true })
         vim.api.nvim_set_hl(0, "MarkviewHeading4",     { fg = c.peach, bg = c.bg4 })
         vim.api.nvim_set_hl(0, "MarkviewHeading5",     { fg = c.green, bg = c.bg5 })
         vim.api.nvim_set_hl(0, "MarkviewHeading6",     { fg = c.sky,   bg = c.bg6 })
-        vim.api.nvim_set_hl(0, "MarkviewHeading1Sign", { fg = c.mauve, bold = true })
-        vim.api.nvim_set_hl(0, "MarkviewHeading2Sign", { fg = c.blue,  bold = true })
+        vim.api.nvim_set_hl(0, "MarkviewHeading1Sign", { fg = c.mauve, bg = c.bg1, bold = true })
+        vim.api.nvim_set_hl(0, "MarkviewHeading2Sign", { fg = c.peach, bg = c.bg2, bold = true })
       end
 
       set_heading_hls()
@@ -57,12 +56,12 @@ return {
       headings = {
         enable = true,
         shift_width = 0,
-        heading_1 = { style = "label", icon = "▶  ",  hl = "MarkviewHeading1", sign_hl = "MarkviewHeading1Sign" },
-        heading_2 = { style = "label", icon = "▶▶ ",  hl = "MarkviewHeading2", sign_hl = "MarkviewHeading2Sign" },
-        heading_3 = { style = "label", icon = "▶▶▶ ", hl = "MarkviewHeading3" },
-        heading_4 = { style = "label", icon = "▶▶▶▶ ",hl = "MarkviewHeading4" },
-        heading_5 = { style = "label", icon = "▶▶▶▶▶ ",hl = "MarkviewHeading5" },
-        heading_6 = { style = "label", icon = "▶▶▶▶▶▶ ",hl = "MarkviewHeading6" },
+        heading_1 = { style = "simple", sign = "▶  ",  sign_hl = "MarkviewHeading1Sign", hl = "MarkviewHeading1" },
+        heading_2 = { style = "simple", sign = "▶▶ ",  sign_hl = "MarkviewHeading2Sign", hl = "MarkviewHeading2" },
+        heading_3 = { style = "simple", sign = "▶▶▶ ", hl = "MarkviewHeading3" },
+        heading_4 = { style = "simple", sign = "▶▶▶▶ ",hl = "MarkviewHeading4" },
+        heading_5 = { style = "simple", sign = "▶▶▶▶▶ ",hl = "MarkviewHeading5" },
+        heading_6 = { style = "simple", sign = "▶▶▶▶▶▶ ",hl = "MarkviewHeading6" },
       },
       code_blocks = {
         enable = true,
