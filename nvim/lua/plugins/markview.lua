@@ -56,12 +56,13 @@ return {
       headings = {
         enable = true,
         shift_width = 0,
-        heading_1 = { style = "label", icon = "▶  ",  hl = "MarkviewHeading1", sign = "▶ ", sign_hl = "MarkviewHeading1Sign" },
-        heading_2 = { style = "label", icon = "▶▶ ",  hl = "MarkviewHeading2", sign = "▶▶", sign_hl = "MarkviewHeading2Sign" },
-        heading_3 = { style = "label", icon = "▶▶▶ ", hl = "MarkviewHeading3" },
-        heading_4 = { style = "label", icon = "▶▶▶▶ ",hl = "MarkviewHeading4" },
-        heading_5 = { style = "label", icon = "▶▶▶▶▶ ",hl = "MarkviewHeading5" },
-        heading_6 = { style = "label", icon = "▶▶▶▶▶▶ ",hl = "MarkviewHeading6" },
+        -- style "icon" = fond plein ligne (line_hl_group) + icône inline
+        heading_1 = { style = "icon", icon = "󰁟  ", icon_hl = "MarkviewHeading1Sign", hl = "MarkviewHeading1", sign = "󰰁 ", sign_hl = "MarkviewHeading1Sign" },
+        heading_2 = { style = "icon", icon = "󰁠  ", icon_hl = "MarkviewHeading2Sign", hl = "MarkviewHeading2", sign = "󰰁 ", sign_hl = "MarkviewHeading2Sign" },
+        heading_3 = { style = "icon", icon = "󰁡  ", icon_hl = "MarkviewHeading3",     hl = "MarkviewHeading3" },
+        heading_4 = { style = "icon", icon = "󰁢  ", icon_hl = "MarkviewHeading4",     hl = "MarkviewHeading4" },
+        heading_5 = { style = "icon", icon = "󰁣  ", icon_hl = "MarkviewHeading5",     hl = "MarkviewHeading5" },
+        heading_6 = { style = "icon", icon = "󰁤  ", icon_hl = "MarkviewHeading6",     hl = "MarkviewHeading6" },
       },
       code_blocks = {
         enable = true,
