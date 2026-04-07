@@ -5,7 +5,7 @@ return {
   {
     "rose-pine/neovim",
     name = "rose-pine",
-    lazy = true,
+    lazy = false, -- Charger immédiatement pour éviter "Plugin not found"
     opts = {
       variant = "dawn",
       dark_variant = "main",
