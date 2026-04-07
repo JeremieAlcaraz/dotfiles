@@ -1,6 +1,8 @@
 return {
   {
     "MeanderingProgrammer/render-markdown.nvim",
+    enabled = false, -- #24 test markview.nvim comme alternative
+    cond = false,
     ft = { "markdown", "markdown.mdx", "mdx", "Avante", "quarto" },
     dependencies = {
       "nvim-treesitter/nvim-treesitter",
