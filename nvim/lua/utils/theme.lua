@@ -11,14 +11,16 @@ local themes = {
     name = "catppuccin-frappe",
     label = "🫐 Catppuccin Frappe",
     load = function()
-      vim.cmd.colorscheme("catppuccin-frappe")
+      require("catppuccin").setup({ flavour = "frappe" })
+      vim.cmd.colorscheme("catppuccin")
     end,
   },
   {
     name = "catppuccin-mocha",
     label = "🌙 NyanVim (Catppuccin Mocha)",
     load = function()
-      vim.cmd.colorscheme("catppuccin-mocha")
+      require("catppuccin").setup({ flavour = "mocha" })
+      vim.cmd.colorscheme("catppuccin")
     end,
   },
   {
