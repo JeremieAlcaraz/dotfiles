@@ -56,12 +56,12 @@ return {
       headings = {
         enable = true,
         shift_width = 0,
-        heading_1 = { style = "simple", sign = "▶  ",  sign_hl = "MarkviewHeading1Sign", hl = "MarkviewHeading1" },
-        heading_2 = { style = "simple", sign = "▶▶ ",  sign_hl = "MarkviewHeading2Sign", hl = "MarkviewHeading2" },
-        heading_3 = { style = "simple", sign = "▶▶▶ ", hl = "MarkviewHeading3" },
-        heading_4 = { style = "simple", sign = "▶▶▶▶ ",hl = "MarkviewHeading4" },
-        heading_5 = { style = "simple", sign = "▶▶▶▶▶ ",hl = "MarkviewHeading5" },
-        heading_6 = { style = "simple", sign = "▶▶▶▶▶▶ ",hl = "MarkviewHeading6" },
+        heading_1 = { style = "label", icon = "▶  ",  hl = "MarkviewHeading1", sign = "▶ ", sign_hl = "MarkviewHeading1Sign" },
+        heading_2 = { style = "label", icon = "▶▶ ",  hl = "MarkviewHeading2", sign = "▶▶", sign_hl = "MarkviewHeading2Sign" },
+        heading_3 = { style = "label", icon = "▶▶▶ ", hl = "MarkviewHeading3" },
+        heading_4 = { style = "label", icon = "▶▶▶▶ ",hl = "MarkviewHeading4" },
+        heading_5 = { style = "label", icon = "▶▶▶▶▶ ",hl = "MarkviewHeading5" },
+        heading_6 = { style = "label", icon = "▶▶▶▶▶▶ ",hl = "MarkviewHeading6" },
       },
       code_blocks = {
         enable = true,
