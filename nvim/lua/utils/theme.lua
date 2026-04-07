@@ -9,7 +9,7 @@ local state_file = vim.fn.stdpath("state") .. "/theme"
 local themes = {
   {
     name = "catppuccin-frappe",
-    label = "🌙 Catppuccin Frappe",
+    label = "🌙 Catppuccin Mocha",
     load = function()
       require("lazy").load({ plugins = { "catppuccin" } })
       vim.cmd.colorscheme("catppuccin")
