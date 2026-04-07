@@ -28,7 +28,12 @@ local themes = {
     label = "🌅 Rosé Pine Dawn",
     load = function()
       require("lazy").load({ plugins = { "rose-pine" } })
-      require("rose-pine").setup({ variant = "dawn" })
+      local ok, rosepine = pcall(require, "rose-pine")
+      if not ok then
+        vim.notify("rose-pine not installed yet — run :Lazy sync", vim.log.levels.WARN)
+        return
+      end
+      rosepine.setup({ variant = "dawn" })
       vim.cmd.colorscheme("rose-pine")
     end,
   },
