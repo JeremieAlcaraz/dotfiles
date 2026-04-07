@@ -15,31 +15,36 @@ return {
       { "<leader>mt", "<cmd>Markview toggle<cr>",     desc = "Markview toggle",        ft = "markdown" },
     },
     config = function(_, opts)
-      -- Catppuccin Mocha palette
-      local c = {
-        mauve   = "#cba6f7", blue    = "#89b4fa",
-        teal    = "#94e2d5", peach   = "#fab387",
-        green   = "#a6e3a1", sky     = "#89dceb",
-        surface0= "#313244", surface1= "#45475a",
-        surface2= "#585b70", base    = "#1e1e2e",
-        text    = "#cdd6f4",
-      }
+      local function set_heading_hls()
+        -- Catppuccin Mocha — opacité simulée en mélangeant fg avec base (#1e1e2e)
+        local c = {
+          mauve   = "#cba6f7", blue  = "#89b4fa",
+          teal    = "#94e2d5", peach = "#fab387",
+          green   = "#a6e3a1", sky   = "#89dceb",
+          -- backgrounds : mélange couleur+base pour simuler opacity
+          bg1 = "#2a2040",  -- mauve@20% sur base
+          bg2 = "#1e2840",  -- blue@20% sur base
+          bg3 = "#1e2a2a",  -- teal@20% sur base
+          bg4 = "#2a2218",  -- peach@15% sur base
+          bg5 = "#1e2a1e",  -- green@15% sur base
+          bg6 = "#1e2428",  -- sky@15% sur base
+        }
+        -- Override les groupes markview natifs
+        vim.api.nvim_set_hl(0, "MarkviewHeading1",     { fg = c.mauve, bg = c.bg1, bold = true })
+        vim.api.nvim_set_hl(0, "MarkviewHeading2",     { fg = c.blue,  bg = c.bg2, bold = true })
+        vim.api.nvim_set_hl(0, "MarkviewHeading3",     { fg = c.teal,  bg = c.bg3, bold = true })
+        vim.api.nvim_set_hl(0, "MarkviewHeading4",     { fg = c.peach, bg = c.bg4 })
+        vim.api.nvim_set_hl(0, "MarkviewHeading5",     { fg = c.green, bg = c.bg5 })
+        vim.api.nvim_set_hl(0, "MarkviewHeading6",     { fg = c.sky,   bg = c.bg6 })
+        vim.api.nvim_set_hl(0, "MarkviewHeading1Sign", { fg = c.mauve, bold = true })
+        vim.api.nvim_set_hl(0, "MarkviewHeading2Sign", { fg = c.blue,  bold = true })
+      end
 
-      -- Highlights headings : fg bold + background dégradé
-      vim.api.nvim_set_hl(0, "MarkviewH1", { fg = c.mauve,  bg = c.surface0, bold = true })
-      vim.api.nvim_set_hl(0, "MarkviewH2", { fg = c.blue,   bg = c.surface0, bold = true })
-      vim.api.nvim_set_hl(0, "MarkviewH3", { fg = c.teal,   bg = c.surface1, bold = true })
-      vim.api.nvim_set_hl(0, "MarkviewH4", { fg = c.peach,  bg = c.surface1 })
-      vim.api.nvim_set_hl(0, "MarkviewH5", { fg = c.green,  bg = c.surface2 })
-      vim.api.nvim_set_hl(0, "MarkviewH6", { fg = c.sky,    bg = c.surface2 })
-
-      -- Icônes headings
-      vim.api.nvim_set_hl(0, "MarkviewH1Icon", { fg = c.mauve,  bold = true })
-      vim.api.nvim_set_hl(0, "MarkviewH2Icon", { fg = c.blue,   bold = true })
-      vim.api.nvim_set_hl(0, "MarkviewH3Icon", { fg = c.teal,   bold = true })
-      vim.api.nvim_set_hl(0, "MarkviewH4Icon", { fg = c.peach })
-      vim.api.nvim_set_hl(0, "MarkviewH5Icon", { fg = c.green })
-      vim.api.nvim_set_hl(0, "MarkviewH6Icon", { fg = c.sky })
+      set_heading_hls()
+      -- Persist après changement de colorscheme
+      vim.api.nvim_create_autocmd("ColorScheme", {
+        callback = set_heading_hls,
+      })
 
       require("markview").setup(opts)
     end,
@@ -52,12 +57,12 @@ return {
       headings = {
         enable = true,
         shift_width = 0,
-        heading_1 = { style = "label", icon = "󰼏  ", icon_hl = "MarkviewH1Icon", hl = "MarkviewH1" },
-        heading_2 = { style = "label", icon = "󰎨  ", icon_hl = "MarkviewH2Icon", hl = "MarkviewH2" },
-        heading_3 = { style = "label", icon = "󰼑  ", icon_hl = "MarkviewH3Icon", hl = "MarkviewH3" },
-        heading_4 = { style = "label", icon = "󰎲  ", icon_hl = "MarkviewH4Icon", hl = "MarkviewH4" },
-        heading_5 = { style = "label", icon = "󰼓  ", icon_hl = "MarkviewH5Icon", hl = "MarkviewH5" },
-        heading_6 = { style = "label", icon = "󰎴  ", icon_hl = "MarkviewH6Icon", hl = "MarkviewH6" },
+        heading_1 = { style = "label", icon = "▶  ",  hl = "MarkviewHeading1", sign_hl = "MarkviewHeading1Sign" },
+        heading_2 = { style = "label", icon = "▶▶ ",  hl = "MarkviewHeading2", sign_hl = "MarkviewHeading2Sign" },
+        heading_3 = { style = "label", icon = "▶▶▶ ", hl = "MarkviewHeading3" },
+        heading_4 = { style = "label", icon = "▶▶▶▶ ",hl = "MarkviewHeading4" },
+        heading_5 = { style = "label", icon = "▶▶▶▶▶ ",hl = "MarkviewHeading5" },
+        heading_6 = { style = "label", icon = "▶▶▶▶▶▶ ",hl = "MarkviewHeading6" },
       },
       code_blocks = {
         enable = true,
