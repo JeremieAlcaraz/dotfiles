@@ -55,13 +55,24 @@ return {
       inline_codes = { enable = true },
       tables = {
         enable = true,
-        text = {
-          top_left     = "╭", top_mid     = "┬", top_right     = "╮",
-          row_left     = "├", row_mid     = "┼", row_right     = "┤",
-          mid_left     = "│", mid_right   = "│",
-          bottom_left  = "╰", bottom_mid  = "┴", bottom_right  = "╯",
-          top          = "─", bottom      = "─", mid           = "─",
-          header_left  = "│", header_mid  = "│", header_right  = "│",
+        strict = true,          -- ignore les espaces en début/fin de cellule
+        block_decorator = true, -- dessine les bordures haut et bas
+        use_virt_lines = true,  -- bordures via virtual lines (évite le bug de largeur)
+        parts = {
+          top    = { "╭", "─", "┬", "╮" },
+          header = { "├", "─", "┼", "┤" },
+          row    = { "│", " ", "│", "│" },
+          bottom = { "╰", "─", "┴", "╯" },
+          align_left   = "╼",
+          align_right  = "╾",
+          align_center = { "╼", "╾" },
+          align_default = "─",
+        },
+        hl = {
+          top    = { "MarkviewTableBorder", "MarkviewTableBorder", "MarkviewTableBorder", "MarkviewTableBorder" },
+          header = { "MarkviewTableBorder", "MarkviewTableBorder", "MarkviewTableBorder", "MarkviewTableBorder" },
+          row    = { "MarkviewTableBorder", "MarkviewTableBorder", "MarkviewTableBorder", "MarkviewTableBorder" },
+          bottom = { "MarkviewTableBorder", "MarkviewTableBorder", "MarkviewTableBorder", "MarkviewTableBorder" },
         },
       },
       list_items = {
