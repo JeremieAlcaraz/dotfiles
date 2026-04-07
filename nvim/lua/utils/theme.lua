@@ -70,21 +70,7 @@ local function apply(index)
   themes[index].load()
   vim.g.colors_name = themes[index].name
   vim.g.lazyvim_colorscheme = themes[index].name
-  -- Refresh bufferline highlights
-  local ok, bl = pcall(require, "bufferline")
-  if ok then
-    if themes[index].name:find("catppuccin") then
-      -- Catppuccin a une intégration dédiée bufferline
-      local ok2, ctp_bl = pcall(require, "catppuccin.special.bufferline")
-      if ok2 then
-        bl.setup({ highlights = ctp_bl.get_theme() })
-      end
-    else
-      -- Pour les autres thèmes, reset bufferline sans highlights custom
-      bl.setup({})
-    end
-  end
-  -- Force un re-render complet de la tabline
+  -- Force tabby + incline à se re-rendre avec les nouvelles couleurs
   vim.cmd("redrawtabline")
 end
 

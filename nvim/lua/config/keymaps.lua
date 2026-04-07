@@ -19,6 +19,12 @@ keymap.set("n", "dw", "vb_d")
 keymap.set("n", "ss", ":split<Return>", opts)
 keymap.set("n", "sv", ":vsplit<Return>", opts)
 
+-- Tab navigation (workflow tabby)
+keymap.set("n", "]t", ":tabnext<CR>",     { noremap = true, silent = true, desc = "Next tab" })
+keymap.set("n", "[t", ":tabprevious<CR>", { noremap = true, silent = true, desc = "Prev tab" })
+keymap.set("n", "<leader>tn", ":tabnew<CR>",   { noremap = true, silent = true, desc = "New tab" })
+keymap.set("n", "<leader>tc", ":tabclose<CR>", { noremap = true, silent = true, desc = "Close tab" })
+
 -- Move window
 keymap.set("n", "sh", "<C-w>h")
 keymap.set("n", "sk", "<C-w>k")
