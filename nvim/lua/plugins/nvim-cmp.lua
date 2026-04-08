@@ -93,7 +93,7 @@ return {
 
   {
     "hrsh7th/nvim-cmp",
-    enabled = true, -- Force l'activation
+    enabled = false,
     opts = false, -- Désactive complètement la config LazyVim
     event = { "InsertEnter", "CmdlineEnter" },
     dependencies = {
