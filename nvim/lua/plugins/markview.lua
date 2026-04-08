@@ -15,7 +15,11 @@ return {
       { "<leader>mt", "<cmd>Markview toggle<cr>",     desc = "Markview toggle",        ft = "markdown" },
     },
     config = function(_, opts)
-      local function set_heading_hls()
+      local function set_markview_hls()
+        pcall(function()
+          require("markview.highlights").setup()
+        end)
+
         local c = {
           mauve = "#cba6f7", peach = "#fab387",
           teal  = "#94e2d5", green = "#a6e3a1", sky = "#89dceb",
@@ -32,7 +36,10 @@ return {
         vim.api.nvim_set_hl(0, "MarkviewHeading2Sign", { fg = c.peach, bold = true })
       end
 
-      set_heading_hls()
+      require("markview").setup(opts)
+
+      -- Appliquer nos hls après markview.setup (sinon markview les écrase au démarrage)
+      set_markview_hls()
 
       -- Gradient rose (#f38ba8) → bleu (#89b4fa) pour les horizontal rules
       local gradient = {
@@ -44,8 +51,14 @@ return {
         vim.api.nvim_set_hl(0, "MarkviewGradient" .. i, { fg = color })
       end
 
-      vim.api.nvim_create_autocmd("ColorScheme", { callback = set_heading_hls })
-      require("markview").setup(opts)
+      local group = vim.api.nvim_create_augroup("MarkviewHeadingHls", { clear = true })
+      vim.api.nvim_create_autocmd({ "ColorScheme", "FileType" }, {
+        group = group,
+        pattern = { "*", "markdown" },
+        callback = function()
+          vim.schedule(set_markview_hls)
+        end,
+      })
     end,
     opts = {
       preview = {
