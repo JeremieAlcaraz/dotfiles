@@ -8,6 +8,7 @@ return {
     "neovim/nvim-lspconfig",
     event = { "BufReadPre", "BufNewFile" }, -- Chargement lazy au besoin
     dependencies = {
+      "saghen/blink.cmp",
       -- Gestionnaire d'installation automatique des LSP
       {
         "mason-org/mason.nvim",
@@ -59,6 +60,10 @@ return {
       },
     },
     config = function()
+      vim.lsp.config("*", {
+        capabilities = require("blink.cmp").get_lsp_capabilities(),
+      })
+
       -- Import des configurations spécifiques
       require("plugins.lsp.servers") -- Configuration des serveurs LSP
       require("plugins.lsp.keymaps") -- Raccourcis clavier LSP
