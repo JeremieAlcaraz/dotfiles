@@ -9,6 +9,8 @@ pi/agent/sessions/
 pi/context-mode/sessions/
 .continues-handoff.md
 
+.dotfiles.env.local
+
 omp/agent/blobs/
 .vendor/
 
