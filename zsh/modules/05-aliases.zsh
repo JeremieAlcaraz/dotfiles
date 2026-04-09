@@ -8,11 +8,12 @@ alias c="clear"
 
 # Listing (eza si disponible, sinon ls par défaut)
 if command -v eza &> /dev/null; then
-    alias ls="eza --icons=always"
-    alias ll="eza -la --icons --group-directories-first --ignore-glob='.DS_Store'"
-    alias lt="eza --tree --level=2 --long --icons --git"
-    alias ltd="eza --tree --level=2 --long --icons --git -a --git-ignore --ignore-glob='.DS_Store'"
-    alias tree="eza --tree --icons --git"
+    alias ls="eza --icons=always --ignore-glob='.DS_Store|Android|Movies|Music|Pictures'"
+    alias ll="eza -la --icons --group-directories-first --ignore-glob='.DS_Store|Android|Movies|Music|Pictures'"
+    alias lt="eza --tree --level=2 --long --icons --git --ignore-glob='.DS_Store|Android|Movies|Music|Pictures'"
+    alias ltd="eza --tree --level=2 --long --icons --git -a --git-ignore --ignore-glob='.DS_Store|Android|Movies|Music|Pictures'"
+    alias tree="eza --tree --icons --git --ignore-glob='.DS_Store|Android|Movies|Music|Pictures'"
+    alias lla="eza -la --icons --group-directories-first"
 else
     alias ll="ls -la"
 fi
