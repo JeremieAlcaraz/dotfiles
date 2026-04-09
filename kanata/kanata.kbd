@@ -1,35 +1,105 @@
-;; Caps to escape/control configuration for Kanata
+;; ============================================================================
+;; PREVIOUS CONFIG (kept for reference, fully commented as requested)
+;; ============================================================================
+;; ;; Caps to escape/control configuration for Kanata
+;;
+;; (defsrc
+;;   f1   f2   f3   f4   f5   f6   f7   f8   f9   f10   f11   f12
+;;   caps a s d f j k l ;
+;; )
+;;
+;; (defvar
+;;   tap-time 100
+;;   hold-time 150
+;; )
+;;
+;; ;; Definine two aliases, one for esc/control to other for function key
+;; (defalias
+;;   escctrl (tap-hold 100 100 esc lctl)
+;;   f (tap-hold $tap-time $hold-time a lmet)
+;;   d (tap-hold $tap-time $hold-time s lalt)
+;;   s (tap-hold $tap-time $hold-time f lctl)
+;;   a (tap-hold $tap-time $hold-time d lsft)
+;;
+;;   j (tap-hold $tap-time $hold-time ; rmet)
+;;   k (tap-hold $tap-time $hold-time l ralt)
+;;   l (tap-hold $tap-time $hold-time j rctl)
+;;   ; (tap-hold $tap-time $hold-time k rsft)
+;; )
+;;
+;; (deflayer base
+;;   brdn  brup  _    _    _    _   prev  pp  next  mute  vold  volu
+;;   @escctrl @a @s @d @f @j @k @l @;
+;; )
+;;
+;; (deflayer fn
+;;   f1   f2   f3   f4   f5   f6   f7   f8   f9   f10   f11   f12
+;;   @escctrl _ _ _ _ _ _ _ _
+;; )
+
+;; ============================================================================
+;; MIGRATED FROM KARABINER (active subset)
+;; Active now: rules 2,3,4,5,6,7
+;; Kept commented for later: rule 1 only
+;; ============================================================================
+
+(defcfg
+  process-unmapped-keys no
+)
 
 (defsrc
-  f1   f2   f3   f4   f5   f6   f7   f8   f9   f10   f11   f12
-  caps a s d f j k l ;
+  caps tab h j k l grv lsgt
 )
 
-(defvar
-  tap-time 100
-  hold-time 150
-)
-
-;; Definine two aliases, one for esc/control to other for function key
 (defalias
-  escctrl (tap-hold 100 100 esc lctl)
-  f (tap-hold $tap-time $hold-time a lmet)
-  d (tap-hold $tap-time $hold-time s lalt)
-  s (tap-hold $tap-time $hold-time f lctl)
-  a (tap-hold $tap-time $hold-time d lsft)
+  ;; Rule 5: Tab to Cmd+Ctrl+Option when held, Tab when tapped
+  tab-hyper (tap-hold 160 200 tab C-A-lmet)
 
-  j (tap-hold $tap-time $hold-time ; rmet)
-  k (tap-hold $tap-time $hold-time l ralt)
-  l (tap-hold $tap-time $hold-time j rctl)
-  ; (tap-hold $tap-time $hold-time k rsft)
+  ;; Rule 7: Caps lock -> Hyper (Cmd+Ctrl+Option+Shift)
+  ;; Note: this is a direct hyper chord output.
+  caps-hyper C-A-S-lmet
+
+  ;; Rules 2/3/4 routed through chords
+  ch-h (chord hr h)
+  ch-j (chord hr j)
+  ch-k (chord hr k)
+  ch-l (chord hr l)
+
+  ;; Rule 6: swap non_us_backslash <-> grave_accent_and_tilde
+  ;; Kanata mapping from EventViewer capture: lsgt <-> grv
+  swap-grv  lsgt
+  swap-lsgt grv
+)
+
+(defchords hr 200
+  (h)   h
+  (j)   j
+  (k)   k
+  (l)   l
+
+  ;; Rule 2: jk rapide -> Escape
+  (j k) esc
+
+  ;; Rule 3: jl rapide -> Ctrl+Shift+J
+  (j l) C-S-j
+
+  ;; Rule 4: jh rapide -> Ctrl+Shift+K
+  (j h) C-S-k
 )
 
 (deflayer base
-  brdn  brup  _    _    _    _   prev  pp  next  mute  vold  volu
-  @escctrl @a @s @d @f @j @k @l @;
+  @caps-hyper @tab-hyper @ch-h @ch-j @ch-k @ch-l @swap-grv @swap-lsgt
 )
 
-(deflayer fn
-  f1   f2   f3   f4   f5   f6   f7   f8   f9   f10   f11   f12
-  @escctrl _ _ _ _ _ _ _ _
-)
+;; --------------------------------------------------------------------------
+;; Deferred rules (requested: keep present but commented for now)
+;; --------------------------------------------------------------------------
+
+;; Rule 1 (deferred): Disable Option+Shift+O globally
+;; Karabiner equivalent:
+;;   from: o + mandatory(option+shift) -> vk_none
+;; TODO Kanata draft (to validate key semantics before enabling):
+;;   - map S-A-o to XX / noop behavior in an explicit alias or chord layer
+
+
+
