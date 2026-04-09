@@ -16,3 +16,4 @@ omp/agent/blobs/
 
 btt/backups/
 pi/agent/extensions/git/
+_tools/keyboard-switch/state/keyboard-mode.json
