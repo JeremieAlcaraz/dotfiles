@@ -436,7 +436,7 @@
             ]
           },
           {
-            "description": "jk rapide (<200 ms) → Escape",
+            "description": "jk rapide (<250 ms) → Escape",
             "manipulators": [
               {
                 "from": {

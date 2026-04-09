@@ -83,3 +83,13 @@ export PATH=~/.opencode/bin:$PATH
 
 [[ ":$PATH:" != *":$HOME/.config/kaku/zsh/bin:"* ]] && export PATH="$HOME/.config/kaku/zsh/bin:$PATH" # Kaku PATH Integration
 [[ -f "$HOME/.config/kaku/zsh/kaku.zsh" ]] && source "$HOME/.config/kaku/zsh/kaku.zsh" # Kaku Shell Integration
+
+# === KEYBINDINGS OVERRIDES (load last) ===
+# Force Ctrl+G for navi widget (can be overridden by plugins loaded after)
+if typeset -f _navi_widget >/dev/null 2>&1; then
+  bindkey -M emacs '^g' _navi_widget
+  bindkey -M viins '^g' _navi_widget
+fi
+
+# Force lazygit shortcut (some plugins set g=git)
+alias g="lazygit"

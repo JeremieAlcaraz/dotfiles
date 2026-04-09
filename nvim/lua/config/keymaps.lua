@@ -12,6 +12,12 @@
 local keymap = vim.keymap
 local opts = { noremap = true, silent = true }
 
+-- Escape insert mode sans déplacer le curseur
+-- jk = fallback quand Karabiner rate la détection simultanée
+-- <Esc> remappé pour éviter le recul du curseur (comportement natif de Neovim)
+keymap.set("i", "jk", "<C-\\><C-n>", { noremap = true, silent = true, desc = "Escape insert mode" })
+keymap.set("i", "<Esc>", "<C-\\><C-n>", { noremap = true, silent = true, desc = "Escape insert mode" })
+
 -- Delete a word backwards
 keymap.set("n", "dw", "vb_d")
 

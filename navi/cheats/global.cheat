@@ -5,3 +5,8 @@ open -na "Google Chrome" --args --user-data-dir="$HOME/.cache/scraping"
 
 # Ouvrir une nouvelle instance de Chromium (ungoogled chromium) avec un profil dédié au scraping
 open -na "Chromium" --args --user-data-dir="$HOME/.cache/scraping"
+
+% Global – General
+
+# Vider la corbeille (en background) libère l'intéractivité
+sudo poof ~/.Trash/* --dangerous
