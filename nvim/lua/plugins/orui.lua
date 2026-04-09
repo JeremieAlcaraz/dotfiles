@@ -1,6 +1,6 @@
 return {
   {
-    dir = "~/Development/_programmation/tries/2026-03-10-org-roam-org-roam-ui",
+    dir = "~/code/2026-03-10-org-roam-org-roam-ui",
     name = "orui",
     config = function()
       vim.g.orui_config = {
