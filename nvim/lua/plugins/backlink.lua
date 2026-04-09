@@ -1,6 +1,6 @@
 return {
   {
-    dir = "~/Development/_programmation/tries/2026-03-11-backlink-nvim",
+    dir = "~/code/2026-03-11-backlink-nvim",
     keys = {
       { "<leader>nb", "<cmd>BacklinkInsert<cr>", desc = "Insert Backlink" },
       { "<leader>nl", "<cmd>BacklinkList<cr>", desc = "List Backlinks" },
@@ -8,7 +8,7 @@ return {
     },
     config = function()
       require("backlink").setup({
-        vault_path = "~/Development/_programmation/tries/2026-03-11-backlink-nvim/mini-vault",
+        vault_path = "~/code/2026-03-11-backlink-nvim/mini-vault",
       })
     end,
   },
