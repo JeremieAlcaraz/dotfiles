@@ -31,6 +31,12 @@ unsetopt HIST_EXPIRE_DUPS_FIRST  # N'expire pas les doublons en premier
 # Désactive le message "command not found"
 command_not_found_handler() { return 127; }
 
+# === SSH / KAKU ===
+# Kaku force parfois `ssh -o IdentitiesOnly=yes` quand l'agent 1Password est actif.
+# Ça casse certains hosts (ex: poppy) qui nécessitent l'agent + sélection dynamique de clé.
+# On désactive ce patch Kaku globalement pour garder le comportement OpenSSH standard.
+export KAKU_SSH_SKIP_1PASSWORD_FIX=1
+
 # === CACHE CANDIDATS NVIM/FZF ===
 # TTL en secondes pour le cache mémoire des candidats.
 : "${ZSH_V_FZF_CACHE_TTL:=3}"
