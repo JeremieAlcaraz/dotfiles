@@ -93,3 +93,4 @@ fi
 
 # Force lazygit shortcut (some plugins set g=git)
 alias g="lazygit"
+export JWT_SECRET="${JWT_SECRET}"
