@@ -283,3 +283,10 @@ exts = [
 	{ name = "wasm", text = "󰡙", fg = "#626880" },
 	{ name = "wat", text = "󰡙", fg = "#626880" },
 ]
+
+# ===== Kaku Yazi Flavor (managed) =====
+[flavor]
+dark = "kaku-dark"
+light = "kaku-dark"
+# ===== End Kaku Yazi Flavor (managed) =====
+
