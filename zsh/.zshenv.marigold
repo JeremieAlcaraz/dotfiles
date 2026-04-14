@@ -94,3 +94,7 @@ if [[ -f "$HOME/.config/minimax-api-key" ]]; then
   export ZAI_API_KEY="$_minimax_api_key"
   unset _minimax_api_key
 fi
+
+
+# === OMP environment variables ===
+[[ -f "$HOME/.omp/.env" ]] && source "$HOME/.omp/.env"
