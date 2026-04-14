@@ -30,6 +30,8 @@
     ~/.config/television: television
     ~/.config/hammerspoon: hammerspoon
 
+    # espanso (XDG-like on macOS via symlinked app-support path)
+
     # aerospace + sketchybar
     ~/.config/aerospace/aerospace.toml: aerospace/aerospace.toml
     ~/.config/aerospace/raycast-ai-overlay.sh: aerospace/raycast-ai-overlay.sh
