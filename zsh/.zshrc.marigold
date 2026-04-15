@@ -94,3 +94,6 @@ fi
 # Force lazygit shortcut (some plugins set g=git)
 alias g="lazygit"
 export JWT_SECRET="${JWT_SECRET}"
+
+# Added by codebase-memory-mcp install
+export PATH="~/.local/bin:$PATH"

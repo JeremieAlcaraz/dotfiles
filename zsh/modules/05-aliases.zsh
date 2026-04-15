@@ -8,12 +8,13 @@ alias c="clear"
 
 # Listing (eza si disponible, sinon ls par défaut)
 if command -v eza &> /dev/null; then
-    alias ls="eza --icons=always --ignore-glob='.DS_Store|Android|Movies|Music|Pictures'"
-    alias ll="eza -la --icons --group-directories-first --ignore-glob='.DS_Store|Android|Movies|Music|Pictures'"
-    alias lt="eza --tree --level=2 --long --icons --git --ignore-glob='.DS_Store|Android|Movies|Music|Pictures'"
-    alias ltd="eza --tree --level=2 --long --icons --git -a --git-ignore --ignore-glob='.DS_Store|Android|Movies|Music|Pictures'"
-    alias tree="eza --tree --icons --git --ignore-glob='.DS_Store|Android|Movies|Music|Pictures'"
+    alias ls="eza --icons=always --ignore-glob='.DS_Store|Android|Movies|Music|Pictures|node_modules|__pycache__|.pyc|venv|.venv|.git|.svn|.hg'"
+    alias ll="eza -la --icons --group-directories-first --ignore-glob='.DS_Store|Android|Movies|Music|Pictures|node_modules|__pycache__|.pyc|venv|.venv|.git|.svn|.hg'"
+    alias lt="eza --tree --level=2 --long --icons --git --ignore-glob='.DS_Store|Android|Movies|Music|Pictures|node_modules|__pycache__|.pyc|venv|.venv|.git|.svn|.hg'"
+    alias ltd="eza --tree --level=2 --long --icons --git -a --git-ignore --ignore-glob='.DS_Store|Android|Movies|Music|Pictures|node_modules|__pycache__|.pyc|venv|.venv|.git|.svn|.hg'"
+    alias tree="eza --tree --icons --git --ignore-glob='.DS_Store|Android|Movies|Music|Pictures|node_modules|__pycache__|.pyc|venv|.venv|.git|.svn|.hg'"
     alias lla="eza -la --icons --group-directories-first"
+    alias la="eza -la --icons --group-directories-first --ignore-glob='.DS_Store|Android|Movies|Music|Pictures|node_modules|__pycache__|.pyc|venv|.venv|.git|.svn|.hg'"
 else
     alias ll="ls -la"
 fi
