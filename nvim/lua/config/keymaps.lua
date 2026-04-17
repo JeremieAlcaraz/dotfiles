@@ -82,3 +82,84 @@ end, { desc = "Insert markdown link" })
 keymap.set("n", "<leader>nm", function()
   require("config.notes_mode").toggle()
 end, { desc = "Toggle Notes Mode" })
+
+-- PKM commands (#61)
+local pkm_root = "~/code/pkm"
+local pkm_new_script = pkm_root .. "/_tools/scripts/new-from-template.py"
+local pkm_promote_script = pkm_root .. "/_tools/scripts/promote-to-knowledge.py"
+
+local function run_system(cmd)
+  return vim.system(cmd, { text = true }):wait()
+end
+
+local function pkm_new_from_template()
+  vim.ui.select({ "resource", "knowledge", "person" }, { prompt = "PKM template type" }, function(note_type)
+    if not note_type then
+      return
+    end
+    vim.ui.input({ prompt = "Title: " }, function(title)
+      if not title or vim.trim(title) == "" then
+        vim.notify("PKM: title is required", vim.log.levels.WARN)
+        return
+      end
+
+      local result = run_system({ "python3", pkm_new_script, "--type", note_type, "--title", vim.trim(title) })
+      if result.code ~= 0 then
+        local err = (result.stderr and result.stderr ~= "") and result.stderr or result.stdout or "new-from-template failed"
+        vim.notify(err, vim.log.levels.ERROR)
+        return
+      end
+
+      local lines = vim.split(result.stdout or "", "\n", { trimempty = true })
+      local path = lines[#lines]
+      if not path or path == "" then
+        vim.notify("PKM: create script did not return a path", vim.log.levels.ERROR)
+        return
+      end
+
+      vim.cmd("edit " .. vim.fn.fnameescape(path))
+      vim.notify("PKM: created " .. vim.fn.fnamemodify(path, ":t"), vim.log.levels.INFO)
+    end)
+  end)
+end
+
+local function pkm_promote_current()
+  local current = vim.fn.expand("%:p")
+  if current == "" then
+    vim.notify("PKM: no current file", vim.log.levels.WARN)
+    return
+  end
+
+  local resources_root = pkm_root .. "/resources/"
+  if not vim.startswith(current, resources_root) then
+    vim.notify("PKM: promote is only allowed from resources/", vim.log.levels.WARN)
+    return
+  end
+
+  local result = run_system({ "python3", pkm_promote_script, current })
+  if result.code ~= 0 then
+    local err = (result.stderr and result.stderr ~= "") and result.stderr or result.stdout or "promote-to-knowledge failed"
+    vim.notify(err, vim.log.levels.ERROR)
+    return
+  end
+
+  local lines = vim.split(result.stdout or "", "\n", { trimempty = true })
+  local new_path = lines[#lines]
+  if not new_path or new_path == "" then
+    vim.notify("PKM: promote script did not return destination", vim.log.levels.ERROR)
+    return
+  end
+
+  local old_buf = vim.api.nvim_get_current_buf()
+  vim.cmd("edit " .. vim.fn.fnameescape(new_path))
+  if vim.api.nvim_buf_is_valid(old_buf) then
+    vim.api.nvim_buf_delete(old_buf, { force = true })
+  end
+  vim.notify("PKM: promoted → " .. vim.fn.fnamemodify(new_path, ":t"), vim.log.levels.INFO)
+end
+
+vim.api.nvim_create_user_command("PkmNewFromTemplate", pkm_new_from_template, {})
+vim.api.nvim_create_user_command("PkmPromote", pkm_promote_current, {})
+
+keymap.set("n", "<leader>nt", "<cmd>PkmNewFromTemplate<CR>", { desc = "PKM new from template" })
+keymap.set("n", "<leader>np", "<cmd>PkmPromote<CR>", { desc = "PKM promote resource -> knowledge" })
