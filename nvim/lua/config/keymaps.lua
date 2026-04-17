@@ -133,7 +133,7 @@ local function pkm_promote_checklist_passed()
 
   local score = 0
   for _, label in ipairs(checks) do
-    local choice = vim.fn.confirm(label .. " ?", "&Oui\n&Non", 2)
+    local choice = vim.fn.confirm(label .. " ?", "&Y\n&N", 2)
     if choice == 1 then
       score = score + 1
     end
