@@ -163,3 +163,55 @@ vim.api.nvim_create_user_command("PkmPromote", pkm_promote_current, {})
 
 keymap.set("n", "<leader>nt", "<cmd>PkmNewFromTemplate<CR>", { desc = "PKM new from template" })
 keymap.set("n", "<leader>np", "<cmd>PkmPromote<CR>", { desc = "PKM promote resource -> knowledge" })
+
+-- Delete current note with confirmation, then go to dashboard
+local function pkm_delete_current_file()
+  local current = vim.fn.expand("%:p")
+  if current == "" then
+    vim.notify("PKM: no current file", vim.log.levels.WARN)
+    return
+  end
+
+  if vim.bo.modified then
+    vim.notify("PKM: buffer has unsaved changes", vim.log.levels.WARN)
+    return
+  end
+
+  local filename = vim.fn.fnamemodify(current, ":t")
+  local choice = vim.fn.confirm(string.format("Delete %s?", filename), "&Yes\n&No", 2)
+  if choice ~= 1 then
+    return
+  end
+
+  local ok, err = os.remove(current)
+  if not ok then
+    vim.notify("PKM: delete failed: " .. tostring(err), vim.log.levels.ERROR)
+    return
+  end
+
+  local old_buf = vim.api.nvim_get_current_buf()
+  if vim.api.nvim_buf_is_valid(old_buf) then
+    vim.api.nvim_buf_delete(old_buf, { force = true })
+  end
+
+  local opened_dashboard = false
+  if _G.Snacks and _G.Snacks.dashboard then
+    local dashboard = _G.Snacks.dashboard
+    if type(dashboard) == "table" and type(dashboard.open) == "function" then
+      opened_dashboard = pcall(dashboard.open)
+    elseif type(dashboard) == "function" then
+      opened_dashboard = pcall(dashboard)
+    end
+  end
+
+  if not opened_dashboard then
+    pcall(vim.cmd, "Dashboard")
+    if vim.fn.bufname("%") ~= "" then
+      vim.cmd("enew")
+    end
+  end
+
+  vim.notify("PKM: deleted " .. filename, vim.log.levels.INFO)
+end
+
+keymap.set("n", "<leader>nd", pkm_delete_current_file, { desc = "PKM delete current note" })
