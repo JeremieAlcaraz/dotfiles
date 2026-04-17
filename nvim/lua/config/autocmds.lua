@@ -105,7 +105,7 @@ vim.api.nvim_create_autocmd("BufWritePost", {
     end
 
     local result = vim.system({
-      "uv", "run", "--script", pkm_sync_script, file,
+      "python3", pkm_sync_script, file,
     }, { text = true }):wait()
 
     if result.code ~= 0 then
