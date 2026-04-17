@@ -123,6 +123,30 @@ local function pkm_new_from_template()
   end)
 end
 
+local function pkm_promote_checklist_passed()
+  local checks = {
+    "Explicable avec mes mots",
+    "Cas d'usage concret identifié",
+    "Exemple perso ajouté",
+    "Limite/piège documenté",
+  }
+
+  local score = 0
+  for _, label in ipairs(checks) do
+    local choice = vim.fn.confirm(label .. " ?", "&Oui\n&Non", 2)
+    if choice == 1 then
+      score = score + 1
+    end
+  end
+
+  if score < 2 then
+    vim.notify(string.format("PKM: promotion bloquée (%d/4, minimum 2)", score), vim.log.levels.WARN)
+    return false
+  end
+
+  return true
+end
+
 local function pkm_promote_current()
   local current = vim.fn.expand("%:p")
   if current == "" then
@@ -133,6 +157,10 @@ local function pkm_promote_current()
   local resources_root = pkm_root .. "/resources/"
   if not vim.startswith(current, resources_root) then
     vim.notify("PKM: promote is only allowed from resources/", vim.log.levels.WARN)
+    return
+  end
+
+  if not pkm_promote_checklist_passed() then
     return
   end
 
