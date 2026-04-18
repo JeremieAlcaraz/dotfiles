@@ -60,6 +60,10 @@ function y() {
 
 # === TOOLS ===
 alias zb="zerobrew" # Zerobrew - Homebrew package manager
+# ripid -> rip (process killer TUI from cesarferreira/tap), sans écraser rip2 (safe-rm)
+if [[ -x "/opt/homebrew/opt/rip/bin/rip" ]]; then
+    alias ripid="/opt/homebrew/opt/rip/bin/rip"
+fi
 alias aero-fix='pkill -f "/Applications/AeroSpace.app/Contents/MacOS/AeroSpace" 2>/dev/null; sleep 1; open -a AeroSpace; sleep 1; for ws in $(aerospace list-workspaces --all); do aerospace flatten-workspace-tree --workspace "$ws"; aerospace balance-sizes --workspace "$ws"; done; aerospace reload-config'
 alias aero-split='aero-split-pick right'
 alias aero-organize='/bin/bash ~/.config/aerospace/organize-workspaces.sh'
