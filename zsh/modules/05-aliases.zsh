@@ -44,6 +44,10 @@ alias j="jobs"
 # alias path="echo $PATH | tr ':' '\n'"
 alias reload="exec zsh"
 alias v="nvim"
+# Ouvre Neovim en forçant la racine projet sur le dossier courant (utile en monorepo)
+alias vc='nvim -c "lua vim.g.root_spec = {\"cwd\"}; require(\"lazyvim.util\").root.cache = {}" -c "cd ."'
+# Comme vc, puis ouvre directement Snacks Explorer en mode cwd (<leader>E)
+alias ve='nvim -c "lua vim.g.root_spec = {\"cwd\"}; require(\"lazyvim.util\").root.cache = {}" -c "cd ." -c "lua Snacks.explorer()"'
 alias m="ncspot"
 # Yazi function - change directory after quit
 function y() {
