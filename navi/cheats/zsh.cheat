@@ -1,4 +1,10 @@
 % Zsh - cmd utiles
 
+# Ouvre Neovim avec racine forcée au dossier courant
+vc
+
+# Ouvre Neovim puis Snacks Explorer ancré sur le dossier courant
+ve
+
 # activate the debug mode (to see performance)
 ZSH_DEBUGRC=1 zsh -i
