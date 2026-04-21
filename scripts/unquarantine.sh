@@ -6,7 +6,10 @@
 
 set -euo pipefail
 
-GUM=$(command -v gum 2>/dev/null) || { echo "gum not found — brew install gum"; exit 1; }
+GUM=$(command -v gum 2>/dev/null) || {
+  echo "gum not found — brew install gum"
+  exit 1
+}
 
 # ── Palette ───────────────────────────────────
 C_PINK=212
@@ -29,12 +32,17 @@ echo
 
 # ── Relative time ─────────────────────────────
 _reltime() {
-  local diff=$(( $(date +%s) - $1 ))
-  if   (( diff < 60 ));     then printf "à l'instant"
-  elif (( diff < 3600 ));   then printf "il y a %dmin"  $(( diff / 60 ))
-  elif (( diff < 86400 ));  then printf "il y a %dh"    $(( diff / 3600 ))
-  elif (( diff < 604800 )); then printf "il y a %dj"    $(( diff / 86400 ))
-  else                           printf "il y a %dsem"  $(( diff / 604800 ))
+  local diff=$(($(date +%s) - $1))
+  if ((diff < 60)); then
+    printf "à l'instant"
+  elif ((diff < 3600)); then
+    printf "il y a %dmin" $((diff / 60))
+  elif ((diff < 86400)); then
+    printf "il y a %dh" $((diff / 3600))
+  elif ((diff < 604800)); then
+    printf "il y a %dj" $((diff / 86400))
+  else
+    printf "il y a %dsem" $((diff / 604800))
   fi
 }
 
@@ -47,14 +55,14 @@ declare -a PATHS=()
 i=0
 while IFS='|' read -r epoch app_path; do
   app_name=$(basename "$app_path")
-  if (( i < 5 )); then
+  if ((i < 5)); then
     rel=$(_reltime "$epoch")
     LABELS+=("$(printf '★  %-36s %s' "$app_name" "($rel)")")
   else
     LABELS+=("$(printf '   %s' "$app_name")")
   fi
   PATHS+=("$app_path")
-  (( i++ )) || true
+  ((i++)) || true
 done < <(
   python3 - <<'PYEOF'
 import subprocess, os
@@ -98,8 +106,8 @@ fi
   "★ = récentes    ↑↓ naviguer    tape pour filtrer toutes les apps"
 
 SELECTED=$(
-  printf '%s\n' "${LABELS[@]}" \
-  | "$GUM" filter \
+  printf '%s\n' "${LABELS[@]}" |
+    "$GUM" filter \
       --placeholder "Rechercher parmi ${#LABELS[@]} apps..." \
       --prompt "  ❯ " \
       --indicator "→" \
@@ -158,11 +166,10 @@ echo
 
 # ── Execute ───────────────────────────────────
 if "$GUM" spin \
-    --spinner dot \
-    --spinner.foreground "$C_PINK" \
-    --title "  Suppression du flag quarantaine..." \
-    -- sudo xattr -r -d com.apple.quarantine "$APP_PATH"
-then
+  --spinner dot \
+  --spinner.foreground "$C_PINK" \
+  --title "  Suppression du flag quarantaine..." \
+  -- sudo xattr -r -d com.apple.quarantine "$APP_PATH"; then
   echo
   "$GUM" style \
     --foreground "$C_GREEN" \
