@@ -98,3 +98,4 @@ fi
 
 # === OMP environment variables ===
 [[ -f "$HOME/.omp/.env" ]] && source "$HOME/.omp/.env"
+. "$HOME/.cargo/env"

@@ -68,6 +68,23 @@ alias zb="zerobrew" # Zerobrew - Homebrew package manager
 if [[ -x "/opt/homebrew/opt/rip/bin/rip" ]]; then
     alias ripid="/opt/homebrew/opt/rip/bin/rip"
 fi
+
+# Ironclaw patché (override privé Tailscale)
+# Utilise le binaire compilé localement dans ~/code/ironclaw-upstream.
+ironclaw-patched() {
+    local patched_bin="$HOME/code/ironclaw-upstream/target/release/ironclaw"
+    if [[ ! -x "$patched_bin" ]]; then
+        echo "ironclaw-patched: binaire introuvable: $patched_bin" >&2
+        echo "Build: cd ~/code/ironclaw-upstream && cargo build --release" >&2
+        return 1
+    fi
+
+    IRONCLAW_WASM_ALLOW_PRIVATE_IPS=true \
+    IRONCLAW_WASM_PRIVATE_HOST_ALLOWLIST="host.tailnet.example" \
+    "$patched_bin" "$@"
+}
+alias icp='ironclaw-patched'
+
 alias aero-fix='pkill -f "/Applications/AeroSpace.app/Contents/MacOS/AeroSpace" 2>/dev/null; sleep 1; open -a AeroSpace; sleep 1; for ws in $(aerospace list-workspaces --all); do aerospace flatten-workspace-tree --workspace "$ws"; aerospace balance-sizes --workspace "$ws"; done; aerospace reload-config'
 alias aero-split='aero-split-pick right'
 alias aero-organize='/bin/bash ~/.config/aerospace/organize-workspaces.sh'
