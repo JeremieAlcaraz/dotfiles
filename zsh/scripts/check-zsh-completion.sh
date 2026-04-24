@@ -4,7 +4,7 @@ set -euo pipefail
 MODE="both"
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-REPO_ROOT="$(cd "${SCRIPT_DIR}/../../../.." && pwd)"
+REPO_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 
 SANDBOX_DIR=""
 SANDBOX_HOME=""
@@ -32,7 +32,7 @@ setup_sandbox() {
 
   mkdir -p "${SANDBOX_ZDOTDIR}"
   mkdir -p "${SANDBOX_HOME}"
-  cp "${REPO_ROOT}/modules/dotfiles/zsh/.zshrc.marigold" "${SANDBOX_ZDOTDIR}/.zshrc"
+  cp "${REPO_ROOT}/zsh/.zshrc" "${SANDBOX_ZDOTDIR}/.zshrc"
 
   cat > "${SANDBOX_ZDOTDIR}/.zshenv" <<EOF
 # sandbox-only zshenv for smoke checks against repo config
@@ -43,11 +43,11 @@ export VISUAL="nvim"
 export CARAPACE_BRIDGES='zsh,fish,bash,inshellisense'
 EOF
 
-  ln -s "${REPO_ROOT}/modules/dotfiles/zsh/modules" "${SANDBOX_ZDOTDIR}/modules"
-  ln -s "${REPO_ROOT}/modules/dotfiles/zsh/functions" "${SANDBOX_ZDOTDIR}/functions"
-  ln -s "${REPO_ROOT}/modules/dotfiles/zsh/plugins" "${SANDBOX_ZDOTDIR}/plugins"
-  ln -s "${REPO_ROOT}/modules/dotfiles/zsh/scripts" "${SANDBOX_ZDOTDIR}/scripts"
-  ln -s "${REPO_ROOT}/modules/dotfiles/television" "${SANDBOX_XDG}/television"
+  ln -s "${REPO_ROOT}/zsh/modules" "${SANDBOX_ZDOTDIR}/modules"
+  ln -s "${REPO_ROOT}/zsh/functions" "${SANDBOX_ZDOTDIR}/functions"
+  ln -s "${REPO_ROOT}/zsh/plugins" "${SANDBOX_ZDOTDIR}/plugins"
+  ln -s "${REPO_ROOT}/zsh/scripts" "${SANDBOX_ZDOTDIR}/scripts"
+  ln -s "${REPO_ROOT}/television" "${SANDBOX_XDG}/television"
 }
 
 cleanup() {
