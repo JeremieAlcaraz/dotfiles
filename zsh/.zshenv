@@ -1,6 +1,5 @@
 # ~/.zshenv (canonical)
 # ACTIVE FILE: ~/.zshenv -> ~/dotfiles/zsh/.zshenv
-# Note: .zshenv.marigold is kept as a compatibility shim and sources this file.
 
 # Variables d'environnement chargées pour TOUTES les sessions (interactives ou non)
 

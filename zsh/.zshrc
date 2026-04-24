@@ -1,6 +1,5 @@
 # ~/.zshrc (canonical)
 # ACTIVE FILE: ~/.zshrc -> ~/dotfiles/zsh/.zshrc
-# Note: .zshrc.marigold is kept as a compatibility shim and sources this file.
 
 # Configuration ZSH spécifique pour le Mac, tous les outils sont gérés via Home Manager
 

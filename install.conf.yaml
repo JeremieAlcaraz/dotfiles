@@ -42,9 +42,9 @@
 
     # zsh (phase T06-B): migrate ~/.config/zsh/** via Dotbot.
     # Keep ~/.zshenv and ~/.zprofile (HOME root) under HM for now.
-    ~/.config/zsh/.zshenv: zsh/.zshenv.marigold
+    ~/.config/zsh/.zshenv: zsh/.zshenv
     ~/.config/zsh/.zprofile: zsh/.zprofile.marigold
-    ~/.config/zsh/.zshrc: zsh/.zshrc.marigold
+    ~/.config/zsh/.zshrc: zsh/.zshrc
     ~/.config/zsh/modules/01-options.zsh: zsh/modules/01-options.zsh
     ~/.config/zsh/modules/02-prompt.zsh: zsh/modules/02-prompt.zsh
     ~/.config/zsh/modules/03-history.zsh: zsh/modules/03-history.zsh

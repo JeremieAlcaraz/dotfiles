@@ -1,4 +1,0 @@
-# Compatibility shim
-# Legacy target kept for existing symlinks/scripts.
-# Canonical file is zsh/.zshenv.
-source "${0:A:h}/.zshenv"
