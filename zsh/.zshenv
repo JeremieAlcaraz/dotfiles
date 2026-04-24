@@ -49,3 +49,8 @@ fi
 
 # Age Key
 export SOPS_AGE_KEY_FILE="$XDG_CONFIG_HOME/sops/age/keys.txt"
+
+# Workspace launcher
+export WORKSPACE_LAUNCHER_ROOT="$HOME/c:$HOME/.config:$HOME"
+export WORKSPACE_LAUNCHER_RECENCY=git
+export WORKSPACE_LAUNCHER_GIT_DIRTY=1
