@@ -7,6 +7,7 @@ return {
       mode = { "n", "v" },
       { "<leader>a", group = "ai", icon = { icon = "󱚡", color = "yellow" } },
       { "<leader>t", group = "telescope", icon = { icon = "󰭎", color = "purple" } },
+      { "<leader>tW", group = "web", icon = { icon = "󰖟", color = "blue" } },
     },
   },
 }
