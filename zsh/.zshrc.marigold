@@ -97,3 +97,11 @@ export JWT_SECRET="${JWT_SECRET}"
 
 # Added by codebase-memory-mcp install
 export PATH="~/.local/bin:$PATH"
+
+# workspace-launcher: make `wl` change cwd instead of just printing path
+if command -v workspace-launcher >/dev/null 2>&1; then
+  source <(workspace-launcher --zsh)
+  wl() {
+    workspace-launcher-cd "$@"
+  }
+fi
