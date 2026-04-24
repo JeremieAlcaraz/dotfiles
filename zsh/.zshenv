@@ -1,13 +1,60 @@
-# ~/.zshenv - Version corrigée
-# ~/.zshenv - Version corrigée avec priorité forcée
-export XDG_CONFIG_HOME="$HOME/.config"
+# ~/.zshenv (canonical)
+# ACTIVE FILE: ~/.zshenv -> ~/dotfiles/zsh/.zshenv
+# Note: .zshenv.marigold is kept as a compatibility shim and sources this file.
 
-# Éditeurs
+# Variables d'environnement chargées pour TOUTES les sessions (interactives ou non)
+
+# === HOME MANAGER SESSION VARIABLES ===
+# Source Home Manager session variables (includes CLAUDE_CONFIG_DIR, CODEX_HOME, etc.)
+if [[ -f "$HOME/.local/state/nix/profiles/home-manager/home-path/etc/profile.d/hm-session-vars.sh" ]]; then
+  source "$HOME/.local/state/nix/profiles/home-manager/home-path/etc/profile.d/hm-session-vars.sh"
+fi
+
+# === PATH PRIORITY ===
+# Keep mutable user-managed toolchains ahead of Nix profile bins.
+[[ -d "/opt/homebrew/bin" ]] && export PATH="/opt/homebrew/bin:$PATH"
+[[ -d "/opt/homebrew/sbin" ]] && export PATH="/opt/homebrew/sbin:$PATH"
+[[ -d "/usr/local/bin" ]] && export PATH="/usr/local/bin:$PATH"
+
+# === XDG Base Directory ===
+export XDG_CONFIG_HOME="$HOME/.config"
+export XDG_DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}"
+
+# === TERM fallback ===
+# Si la terminfo du TERM courant n'existe pas sur la machine (cas fréquent en SSH),
+# rétrograde vers xterm-256color pour garder les TUIs fonctionnels.
+if [[ -n "$TERM" && "$TERM" != "dumb" ]] && ! infocmp -x "$TERM" >/dev/null 2>&1; then
+  export TERM="xterm-256color"
+fi
+
+# === npm globals (hors Nix store) ===
+# Fallback robuste: utile si hm-session-vars n'est pas re-sourcé après un exec zsh.
+export NPM_CONFIG_PREFIX="${NPM_CONFIG_PREFIX:-$XDG_DATA_HOME/npm}"
+if [[ ":$PATH:" != *":$NPM_CONFIG_PREFIX/bin:"* ]]; then
+  export PATH="$NPM_CONFIG_PREFIX/bin:$PATH"
+fi
+
+# === Cargo binaries (cargo install) ===
+# Règle Cargo : binaire installé dans $CARGO_HOME/bin, défaut ~/.cargo/bin.
+export CARGO_HOME="${CARGO_HOME:-$HOME/.cargo}"
+if [[ ":$PATH:" != *":$CARGO_HOME/bin:"* ]]; then
+  export PATH="$CARGO_HOME/bin:$PATH"
+fi
+
+# === Go binaries (go install) ===
+# Règle Go : binaire installé dans $GOBIN si défini, sinon $GOPATH/bin, sinon ~/go/bin.
+export GOPATH="${GOPATH:-$HOME/go}"
+export GOBIN="${GOBIN:-$GOPATH/bin}"
+if [[ ":$PATH:" != *":$GOBIN:"* ]]; then
+  export PATH="$GOBIN:$PATH"
+fi
+
+# === Éditeurs ===
 export EDITOR="nvim"
 export VISUAL="nvim"
 export MANPAGER="nvim +Man\!"
 
-# Palette de couleurs
+# === Palette de couleurs (pour SketchyBar, etc.) ===
 export BLACK=0xff181819
 export WHITE=0xffe2e2e3
 export RED=0xfffc5d7c
@@ -22,35 +69,40 @@ export BG0=0xff2c2e34
 export BG1=0xff363944
 export BG2=0xff414550
 
-# Homebrew - nécessaire partout (scripts, shells non-interactifs, etc.)
-# Mettre EN PREMIER pour éviter que Nix ne prenne le dessus
-export PATH="/opt/homebrew/bin:/opt/homebrew/sbin:$PATH"
-
-# TERM fallback: si l'entrée terminfo n'existe pas sur la machine courante,
-# on rétrograde vers xterm-256color pour éviter les TUIs cassés (souvent en SSH).
-if [[ -n "$TERM" && "$TERM" != "dumb" ]] && ! infocmp -x "$TERM" >/dev/null 2>&1; then
-  export TERM="xterm-256color"
+# === SOPS - Age Key ===
+if [[ -z "$SOPS_AGE_KEY_FILE" ]]; then
+  if [[ -f "$XDG_CONFIG_HOME/sops/age/nixos-shared-key.txt" ]]; then
+    export SOPS_AGE_KEY_FILE="$XDG_CONFIG_HOME/sops/age/nixos-shared-key.txt"
+  elif [[ -f "$XDG_CONFIG_HOME/sops/age/keys.txt" ]]; then
+    export SOPS_AGE_KEY_FILE="$XDG_CONFIG_HOME/sops/age/keys.txt"
+  fi
 fi
 
-# Cargo binaries (cargo install)
-# Règle Cargo : binaire installé dans $CARGO_HOME/bin, défaut ~/.cargo/bin.
-export CARGO_HOME="${CARGO_HOME:-$HOME/.cargo}"
-if [[ ":$PATH:" != *":$CARGO_HOME/bin:"* ]]; then
-  export PATH="$CARGO_HOME/bin:$PATH"
+# === Carapace - Shell completion bridges ===
+export CARAPACE_BRIDGES='zsh,fish,bash,inshellisense'
+
+# === DOTFILES ENV (repo-root overrides) ===
+export DOTFILES_ROOT="${DOTFILES_ROOT:-$HOME/dotfiles}"
+if [[ -f "$DOTFILES_ROOT/.dotfiles.env" ]]; then
+  source "$DOTFILES_ROOT/.dotfiles.env"
+fi
+if [[ -f "$DOTFILES_ROOT/.dotfiles.env.local" ]]; then
+  source "$DOTFILES_ROOT/.dotfiles.env.local"
 fi
 
-# Go binaries (go install)
-# Règle Go : binaire installé dans $GOBIN si défini, sinon $GOPATH/bin, sinon ~/go/bin.
-export GOPATH="${GOPATH:-$HOME/go}"
-export GOBIN="${GOBIN:-$GOPATH/bin}"
-if [[ ":$PATH:" != *":$GOBIN:"* ]]; then
-  export PATH="$GOBIN:$PATH"
+# === MiniMax API Key ===
+if [[ -f "$HOME/.config/minimax-api-key" ]]; then
+  _minimax_api_key="$(cat "$HOME/.config/minimax-api-key")"
+  export MINIMAX_API_KEY="$_minimax_api_key"
+  export ZAI_API_KEY="$_minimax_api_key"
+  unset _minimax_api_key
 fi
 
-# Age Key
-export SOPS_AGE_KEY_FILE="$XDG_CONFIG_HOME/sops/age/keys.txt"
-
-# Workspace launcher
+# === Workspace launcher ===
 export WORKSPACE_LAUNCHER_ROOT="$HOME/c:$HOME/.config:$HOME"
 export WORKSPACE_LAUNCHER_RECENCY=git
 export WORKSPACE_LAUNCHER_GIT_DIRTY=1
+
+# === OMP environment variables ===
+[[ -f "$HOME/.omp/.env" ]] && source "$HOME/.omp/.env"
+. "$HOME/.cargo/env"
