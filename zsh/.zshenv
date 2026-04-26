@@ -104,4 +104,4 @@ export WORKSPACE_LAUNCHER_GIT_DIRTY=1
 
 # === OMP environment variables ===
 [[ -f "$HOME/.omp/.env" ]] && source "$HOME/.omp/.env"
-. "$HOME/.cargo/env"
+[[ -f "$HOME/.cargo/env" ]] && source "$HOME/.cargo/env"

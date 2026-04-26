@@ -120,6 +120,9 @@ alt-f = 'fullscreen'
 # See: https://nikitabobko.github.io/AeroSpace/commands#layout
 alt-slash = 'layout tiles horizontal vertical'
 alt-comma = 'layout accordion horizontal vertical'
+# Reliable AZERTY/non-US fallbacks
+alt-v = 'layout tiles horizontal'
+alt-b = 'layout tiles vertical'
 
 # See: https://nikitabobko.github.io/AeroSpace/commands#focus
 # alt-left = 'focus left'
