@@ -188,6 +188,13 @@ end
 function obj:start()
   hs.urlevent.bind("finder_wezterm_nvim_open", function(_, params)
     local raw = params and params.path or ""
+    local b64 = params and params.path_b64 or ""
+
+    if raw == "" and b64 ~= "" then
+      local decoded = hs.base64.decode(b64)
+      raw = decoded or ""
+    end
+
     if raw == "" then
       hs.alert.show("finder_wezterm_nvim_open: missing path")
       return
