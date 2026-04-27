@@ -192,6 +192,14 @@ function obj:start()
 
     if raw == "" and b64 ~= "" then
       local decoded = hs.base64.decode(b64)
+      if not decoded then
+        local normalized = tostring(b64):gsub("-", "+"):gsub("_", "/")
+        local rem = #normalized % 4
+        if rem > 0 then
+          normalized = normalized .. string.rep("=", 4 - rem)
+        end
+        decoded = hs.base64.decode(normalized)
+      end
       raw = decoded or ""
     end
 
