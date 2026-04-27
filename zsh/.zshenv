@@ -102,6 +102,9 @@ export WORKSPACE_LAUNCHER_ROOT="$HOME/c:$HOME/.config:$HOME"
 export WORKSPACE_LAUNCHER_RECENCY=git
 export WORKSPACE_LAUNCHER_GIT_DIRTY=1
 
+# === Pi coding agent ===
+export PI_CODING_AGENT_DIR="~/code/agents/harness/pi"
+
 # === OMP environment variables ===
 [[ -f "$HOME/.omp/.env" ]] && source "$HOME/.omp/.env"
 [[ -f "$HOME/.cargo/env" ]] && source "$HOME/.cargo/env"
