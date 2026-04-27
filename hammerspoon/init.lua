@@ -44,6 +44,13 @@ Install:andUse("FinderPath", {
 	start = true,
 })
 
+-- 4) FinderWeztermNvim (⌃⇧O → ouvre la sélection Finder dans nvim/wezterm)
+Install:andUse("FinderWeztermNvim", {
+	repo = "local",
+	hotkeys = { openSelection = { { "ctrl", "shift" }, "O" } },
+	start = true,
+})
+
 -- TextConverter  (⌃⇧L)
 Install:andUse("TextConverter", {
 	repo = "local", -- <— important !
