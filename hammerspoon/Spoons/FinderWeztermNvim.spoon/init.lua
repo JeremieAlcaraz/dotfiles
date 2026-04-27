@@ -138,9 +138,8 @@ local function openViaWeztermDirect(weztermBin, nvimBin, cwd, paths)
   return ok, out
 end
 
-function obj:openFinderSelection()
-  local paths = finderSelectionPaths()
-  if #paths == 0 then
+function obj:openPaths(paths)
+  if not paths or #paths == 0 then
     hs.alert.show("Finder: sélection vide")
     return
   end
@@ -181,6 +180,22 @@ function obj:openFinderSelection()
   focusWezterm()
 end
 
+function obj:openFinderSelection()
+  local paths = finderSelectionPaths()
+  self:openPaths(paths)
+end
+
+function obj:start()
+  hs.urlevent.bind("finder_wezterm_nvim_open", function(_, params)
+    local raw = params and params.path or ""
+    if raw == "" then
+      hs.alert.show("finder_wezterm_nvim_open: missing path")
+      return
+    end
+    self:openPaths({ raw })
+  end)
+end
+
 function obj:bindHotkeys(mapping)
   local spec = {
     openSelection = hs.fnutils.partial(self.openFinderSelection, self),
@@ -188,7 +203,6 @@ function obj:bindHotkeys(mapping)
   hs.spoons.bindHotkeysToSpec(spec, mapping)
 end
 
-function obj:start() end
 function obj:stop() end
 
 return obj
