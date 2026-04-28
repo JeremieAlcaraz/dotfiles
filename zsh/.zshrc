@@ -93,9 +93,23 @@ fi
 # Force lazygit shortcut (some plugins set g=git)
 alias g="lazygit"
 
-# Pi / OMP: isolated config directories per command
-alias pi='PI_CODING_AGENT_DIR=~/code/agents/harness/pi pi'
-alias omp='PI_CODING_AGENT_DIR=~/code/agents/harness/omp omp'
+# Pi / OMP / pi-rust: shared hub + isolated runtime
+pi() {
+  PI_CODING_AGENT_DIR=~/code/agents/harness/pi \
+  command pi "$@"
+}
+
+omp() {
+  PI_CODING_AGENT_DIR=~/code/agents/harness/omp \
+  command omp "$@"
+}
+
+pir() {
+  PI_CODING_AGENT_DIR=~/code/agents/harness/pi-rust \
+  PI_CONFIG_PATH=~/code/agents/harness/pi-rust/settings.json \
+  PI_SESSIONS_DIR=~/code/agents/harness/pi-rust/sessions \
+  command pi-rust "$@"
+}
 
 export JWT_SECRET="${JWT_SECRET}"
 
