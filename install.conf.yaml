@@ -34,6 +34,8 @@
 
     # aerospace + sketchybar
     ~/.config/aerospace/aerospace.toml: aerospace/aerospace.toml
+
+    # rift
     ~/.config/aerospace/raycast-ai-overlay.sh: aerospace/raycast-ai-overlay.sh
     ~/.config/aerospace/organize-workspaces.sh: aerospace/organize-workspaces.sh
     ~/.config/aerospace/split-picker.sh: aerospace/split-picker.sh
