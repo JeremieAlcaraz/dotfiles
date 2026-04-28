@@ -112,6 +112,11 @@ pir() {
   command pi-rust "$@"
 }
 
+hermes() {
+  HERMES_HOME=~/code/agents/harness/hermes \
+  command hermes "$@"
+}
+
 export JWT_SECRET="${JWT_SECRET}"
 
 # Added by codebase-memory-mcp install
