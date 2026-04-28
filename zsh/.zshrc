@@ -92,6 +92,11 @@ fi
 
 # Force lazygit shortcut (some plugins set g=git)
 alias g="lazygit"
+
+# Pi / OMP: isolated config directories per command
+alias pi='PI_CODING_AGENT_DIR=~/code/agents/harness/pi pi'
+alias omp='PI_CODING_AGENT_DIR=~/code/agents/harness/omp omp'
+
 export JWT_SECRET="${JWT_SECRET}"
 
 # Added by codebase-memory-mcp install
