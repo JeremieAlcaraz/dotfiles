@@ -17,7 +17,7 @@ local function patchWindowFilter()
 		if out then
 			out:write(content)
 			out:close()
-			hs.notify.new({ title = "Hammerspoon", informativeText = "window_filter patch appliqué — reload requis" }):send()
+			hs.notify.new({ title = "Hammerspoon", informativeText = "window_filter patch appliqué - reload requis" }):send()
 			hs.reload()
 		end
 	end
@@ -39,7 +39,7 @@ Install:andUse("ReloadConfiguration", { start = true })
 
 -- 3) FinderPath (⌃⇧F → copie le chemin du Finder)
 Install:andUse("FinderPath", {
-	repo = "local", -- <— important !
+	repo = "local", -- <- important !
 	hotkeys = { copyPath = { { "ctrl", "shift" }, "F" } },
 	start = true,
 })
@@ -53,7 +53,7 @@ Install:andUse("FinderWeztermNvim", {
 
 -- TextConverter  (⌃⇧L)
 Install:andUse("TextConverter", {
-	repo = "local", -- <— important !
+	repo = "local", -- <- important !
 	hotkeys = { convert = { { "ctrl", "shift", "alt", "cmd" }, "K" } },
 	start = true,
 })
@@ -1107,7 +1107,7 @@ local function focusOrLaunch(profilePath)
 
   if pid then
     local app = hs.application.get(pid)
-    if app then app:activate(true) end   -- focus l’instance existante
+    if app then app:activate(true) end   -- focus l'instance existante
   else
     hs.task.new(ZEN_BIN, nil, {"--no-remote","--profile", profilePath}):start()  -- lance
   end
@@ -1597,7 +1597,7 @@ local GHOSTTY_ANIM_OUT = 0
 local GHOSTTY_HIDE_LEAVE_DELAY = 0.24
 local GHOSTTY_MIN_VISIBLE_TIME = 0.55
 local GHOSTTY_EDGE_THRESHOLD = 2
-local GHOSTTY_EDGE_CENTER_RATIO = 0.25 -- zone centrale : 25% autour du centre (37.5%–62.5%)
+local GHOSTTY_EDGE_CENTER_RATIO = 0.25 -- zone centrale : 25% autour du centre (37.5%-62.5%)
 local GHOSTTY_EDGE_COOLDOWN = 0.80
 local GHOSTTY_HITBOX_PADDING = 18
 local GHOSTTY_HIDE_CONFIRM_TICKS = 4
@@ -1966,10 +1966,10 @@ ghosttyHudState.hideWatcher = hs.timer.doEvery(0.08, function()
 end)
 
 -- ==========================================================================
--- QUICK CAPTURE  (Cmd+Shift+E)  — chargé depuis le repo capture
+-- QUICK CAPTURE  (Cmd+Shift+E)  — désactivé
 -- ==========================================================================
-local captureRepo = os.getenv("HOME") .. "/c/capture-app/macos/hammerspoon"
-package.path = package.path .. ";" .. captureRepo .. "/?.spoon/init.lua"
-hs.loadSpoon("Capture")
-spoon.Capture:bindHotkeys({ open = { { "cmd", "shift" }, "E" } })
-spoon.Capture:start()
+-- local captureRepo = os.getenv("HOME") .. "/c/capture-app/macos/hammerspoon"
+-- package.path = package.path .. ";" .. captureRepo .. "/?.spoon/init.lua"
+-- hs.loadSpoon("Capture")
+-- spoon.Capture:bindHotkeys({ open = { { "cmd", "shift" }, "E" } })
+-- spoon.Capture:start()
