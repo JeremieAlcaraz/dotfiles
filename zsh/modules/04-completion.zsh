@@ -65,8 +65,8 @@ bindkey -M menuselect '^[[D' backward-char
 # -----------------------------------------------------------------
 if command -v carapace &>/dev/null; then
   source <(carapace _carapace zsh)
-  # Empêche carapace d'intercepter zoxide (z/__zoxide_z) — on veut la complétion de dossiers
-  compdef _cd z __zoxide_z
+  # Empêche carapace d'intercepter zoxide helper
+  compdef _cd __zoxide_z
 fi
 
 # Raccourci : forcer la complétion Carapace (Alt-m)
@@ -234,3 +234,8 @@ if (( $+widgets[carapace-force-completion] )); then
     bindkey -M "$keymap" '^[m' carapace-force-completion
   done
 fi
+
+# Tab smart (wrapper maison)
+for keymap in emacs viins; do
+  bindkey -M "$keymap" '^I' smart-tab-for-nvim-fzf
+done

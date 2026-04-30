@@ -78,8 +78,10 @@ fi
 
 # === ZOXIDE - Navigation intelligente ===
 if command -v zoxide &> /dev/null; then
-    eval "$(zoxide init zsh --no-cmd)"
-    alias z='__zoxide_z'
+    # Init officielle zoxide (commandes + complétions natives)
+    eval "$(zoxide init zsh)"
+
+    # Raccourcis optionnels
     alias za='__zoxide_za'
     alias zq='__zoxide_zq'
 
@@ -97,6 +99,27 @@ if command -v zoxide &> /dev/null; then
             --ansi \
             --delimiter='\t' \
             --with-nth=1 \
+            --preview='p=$(echo {2} | sed "s|~|'"$HOME"'|"); eza --color=always --icons --oneline --group-directories-first "$p" 2>/dev/null' \
+            --preview-window=right:67%:nowrap \
+            --tiebreak=index \
+        | cut -f2)
+      [[ -n "$result" ]] && cd "${result/\~/$HOME}"
+    }
+
+    # zf : filtre zoxide + choix interactif
+    zf() {
+      local result
+      result=$(zoxide query --list --score -- "$@" 2>/dev/null \
+        | awk 'BEGIN{OFS="\t"} {score=$1; path=$2; n=split(path,a,"/"); proj=a[n]; print "\033[38;5;219m" proj "\033[0m" OFS path OFS score}' \
+        | sed "s|$HOME|~|g" \
+        | fzf \
+            --height=50% \
+            --layout=reverse \
+            --border=rounded \
+            --prompt='zf> ' \
+            --ansi \
+            --delimiter='\t' \
+            --with-nth=1,2 \
             --preview='p=$(echo {2} | sed "s|~|'"$HOME"'|"); eza --color=always --icons --oneline --group-directories-first "$p" 2>/dev/null' \
             --preview-window=right:67%:nowrap \
             --tiebreak=index \
