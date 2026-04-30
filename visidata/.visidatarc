@@ -1,0 +1,45 @@
+# VisiData theme — Catppuccin Frappé (aligned with WezTerm)
+# Generated to match ~/.config/wezterm (Catppuccin Frappe)
+
+options.force_256_colors = True
+
+# Base
+options.color_default = '189 on 237'           # text on base
+options.color_default_hdr = 'bold underline 182 on 236'  # accent headers clearly distinct from top menu
+options.color_bottom_hdr = 'underline 146 on 235'
+options.color_column_sep = '60 on 237'         # surface2 separators
+
+# Cursor/selection
+options.color_current_row = 'reverse'
+options.color_current_col = 'bold 189 on 236'  # text on mantle
+options.color_current_cell = 'bold 235 on 182' # crust on mauve
+options.color_current_hdr = 'bold 235 on 182'
+options.color_selected_row = '182 on 237'      # mauve accent
+
+# Semantic accents
+options.color_key_col = '111'                  # blue
+options.color_hidden_col = '103'               # overlay1
+options.color_note_pending = 'bold 150'        # green
+options.color_note_type = '186'                # yellow
+options.color_note_row = '216'                 # peach
+options.color_add_pending = '150'              # green
+options.color_change_pending = '186'           # yellow
+options.color_delete_pending = '174'           # red
+
+# Status/menu
+options.color_status = 'bold 235 on 111'       # crust on blue
+options.color_error = '174'                    # red
+options.color_warning = '216'                  # peach
+options.color_top_status = 'underline 146 on 235'
+options.color_active_status = 'bold 235 on 182'
+options.color_inactive_status = '103 on 235'
+options.color_working = 'bold 189 on 237'
+options.color_longname_status = '235 on 111'
+
+options.color_menu = '235 on 111'
+options.color_menu_active = '235 on 186'
+options.color_menu_spec = '235 on 150'
+options.color_menu_help = '189 on 111'
+
+# Plots/charts palette (Catppuccin accents)
+options.plot_colors = '111 182 150 186 174 115 147 216'
