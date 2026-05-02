@@ -100,10 +100,39 @@ pi() {
 }
 
 # pic = patched Pi from local source checkout
-# - normal usage: `pic ...` -> runs pi-test.sh from pi-mono
-# - update flow:   `pic update` -> runs `pi update` then reapplies local patch branch
+# - prefers PIC_REPO_ROOT if set
+# - otherwise auto-detects common locations
+# - `pic update` runs `pi update` then reapplies local patch branch
+_pic_repo_root() {
+  if [[ -n "${PIC_REPO_ROOT:-}" ]]; then
+    echo "$PIC_REPO_ROOT"
+    return 0
+  fi
+
+  local candidates=(
+    "$HOME/code/pi-mono"
+    "$HOME/Downloads/pi-mono"
+    "$HOME/code/pi-mono"
+  )
+
+  local candidate
+  for candidate in "${candidates[@]}"; do
+    if [[ -x "$candidate/pi-test.sh" ]]; then
+      echo "$candidate"
+      return 0
+    fi
+  done
+
+  return 1
+}
+
 pic() {
-  local repo_root="~/Downloads/pi-mono"
+  local repo_root
+  repo_root="$(_pic_repo_root)" || {
+    echo "pic: could not resolve pi-mono repo root." >&2
+    echo "Set PIC_REPO_ROOT=/absolute/path/to/pi-mono" >&2
+    return 1
+  }
 
   if [[ "${1:-}" == "update" ]]; then
     shift
