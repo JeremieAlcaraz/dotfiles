@@ -10,6 +10,7 @@ return {
     dependencies = {
       "rafamadriz/friendly-snippets",
       "nvim-mini/mini.snippets",
+      "Kaiser-Yang/blink-cmp-avante",
     },
     config = function()
       require("blink.cmp").setup({
@@ -97,10 +98,17 @@ return {
         },
         sources = {
           default = {
+            "avante",
             "lsp",
             "path",
             "snippets",
             "buffer",
+          },
+          providers = {
+            avante = {
+              module = "blink-cmp-avante",
+              name = "Avante",
+            },
           },
         },
       })
