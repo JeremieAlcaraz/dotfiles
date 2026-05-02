@@ -4,7 +4,7 @@ return {
     cmd = "Copilot",
     event = "InsertEnter",
     opts = {
-      suggestion = { enabled = false },
+      suggestion = { enabled = true, auto_trigger = true },
       panel = { enabled = false },
     },
   },
@@ -25,9 +25,27 @@ return {
       { "<leader>acr", "<cmd>AvanteRefresh<cr>", desc = "Avante Refresh" },
     },
     opts = {
-      provider = "copilot-claude-haiku",
+      provider = "codex",
+      auto_suggestions_provider = "copilot",
       instructions_file = "CLAUDE.md",
       mode = "agentic",
+      acp_providers = {
+        ["pi"] = {
+          command = "npm",
+          args = { "exec", "--yes", "pi-acp", "--" },
+          env = {
+            NODE_NO_WARNINGS = "1",
+          },
+        },
+        ["codex"] = {
+          command = "npm",
+          args = { "exec", "--yes", "@zed-industries/codex-acp", "--" },
+          env = {
+            NODE_NO_WARNINGS = "1",
+            OPENAI_API_KEY = os.getenv("OPENAI_API_KEY"),
+          },
+        },
+      },
       providers = {
         copilot = { model = "gpt-4o" },
         ["copilot-claude-haiku"] = {
@@ -35,8 +53,9 @@ return {
           model = "claude-haiku-4.5",
         },
       },
-      behavior = {
-        auto_suggestions = false,
+      behaviour = {
+        auto_suggestions = true,
+        auto_suggestions_respect_ignore = false,
         enable_claude_text_editor_tool_mode = true,
         enable_cursor_planning_mode = true,
       },
@@ -51,6 +70,14 @@ return {
     },
     config = function(_, opts)
       require("avante").setup(opts)
+
+      -- When main provider is ACP (pi/codex), avante skips provider setup.
+      -- Force setup for the auto-suggestions provider so ghost suggestions can authenticate/work.
+      pcall(function()
+        local Providers = require("avante.providers")
+        local p = Providers[opts.auto_suggestions_provider]
+        if p then Providers.env.setup({ provider = p }) end
+      end)
 
       vim.api.nvim_set_hl(0, "AvanteSidebarWinSeparator", { fg = "#7aa2f7", bg = "NONE", bold = true })
       vim.api.nvim_set_hl(0, "AvanteSidebarWinHorizontalSeparator", { fg = "#7aa2f7", bg = "NONE", bold = true })
