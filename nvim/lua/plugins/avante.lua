@@ -41,7 +41,20 @@ return {
         enable_cursor_planning_mode = true,
       },
       hints = { enabled = true },
-      windows = { wrap = true },
+      windows = {
+        wrap = true,
+        sidebar_header = {
+          enabled = true,
+          rounded = true,
+        },
+      },
     },
+    config = function(_, opts)
+      require("avante").setup(opts)
+
+      vim.api.nvim_set_hl(0, "AvanteSidebarWinSeparator", { fg = "#7aa2f7", bg = "NONE", bold = true })
+      vim.api.nvim_set_hl(0, "AvanteSidebarWinHorizontalSeparator", { fg = "#7aa2f7", bg = "NONE", bold = true })
+      vim.opt.fillchars:append("vert:│")
+    end,
   },
 }
