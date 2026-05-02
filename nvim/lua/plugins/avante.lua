@@ -31,8 +31,8 @@ return {
       mode = "agentic",
       acp_providers = {
         ["pi"] = {
-          command = "npm",
-          args = { "exec", "--yes", "pi-acp", "--" },
+          command = "~/dotfiles/scripts/pi-acp-wrapper.sh",
+          args = {},
           env = {
             NODE_NO_WARNINGS = "1",
           },
