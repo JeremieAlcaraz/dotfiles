@@ -1,3 +1,8 @@
+-- Force le répertoire de config Pi utilisé par les process lancés depuis Neovim (ex: pi.nvim).
+-- Pourquoi: en shell interactif, `pi` est une fonction zsh qui injecte PI_CODING_AGENT_DIR,
+-- mais Neovim lance le binaire directement (sans la fonction shell), donc on le fixe ici.
+vim.env.PI_CODING_AGENT_DIR = "~/code/agents/harness/pi"
+
 -- Définit le nom du colorscheme actif (utilisé par certains plugins pour détecter le thème)
 vim.g.colors_name = "catppuccin"
 vim.o.showtabline = 2  -- Toujours afficher la tabline (tabby)

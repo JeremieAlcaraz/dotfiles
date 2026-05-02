@@ -1,5 +1,15 @@
 # Neovim Features
 
+## Avante ACP Providers
+
+- Provider par défaut: `pi` (via `pi-acp`)
+- Pi ACP est lancé via wrapper: `scripts/pi-acp-wrapper.sh` (charge `zsh -lc` + `cwd` forcé `~/code/agents/harness/pi`)
+- Fallback disponible: `codex` (via `@zed-industries/codex-acp`)
+- Switch dans Neovim: `:AvanteSwitchProvider`
+- Pré-requis Pi ACP: `pi` installé + Node 22+
+- Test rapide: `:AvanteChat`, puis vérifier les tool calls (read/edit)
+
+
 ## File Explorer
 
 | Tool | Role |
