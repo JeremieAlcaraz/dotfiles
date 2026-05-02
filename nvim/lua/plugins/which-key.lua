@@ -6,6 +6,7 @@ return {
     spec = {
       mode = { "n", "v" },
       { "<leader>a", group = "ai", icon = { icon = "󱚡", color = "yellow" } },
+      { "<leader>ac", group = "avante", icon = { icon = "󰭻", color = "cyan" } },
       { "<leader>t", group = "telescope", icon = { icon = "󰭎", color = "purple" } },
       { "<leader>tW", group = "web", icon = { icon = "󰖟", color = "blue" } },
     },
