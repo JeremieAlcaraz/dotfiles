@@ -93,7 +93,6 @@ fi
 if [[ -f "$HOME/.config/minimax-api-key" ]]; then
   _minimax_api_key="$(cat "$HOME/.config/minimax-api-key")"
   export MINIMAX_API_KEY="$_minimax_api_key"
-  export ZAI_API_KEY="$_minimax_api_key"
   unset _minimax_api_key
 fi
 
