@@ -99,6 +99,34 @@ pi() {
   command pi "$@"
 }
 
+# pic = patched Pi from local source checkout
+# - normal usage: `pic ...` -> runs pi-test.sh from pi-mono
+# - update flow:   `pic update` -> runs `pi update` then reapplies local patch branch
+pic() {
+  local repo_root="~/Downloads/pi-mono"
+
+  if [[ "${1:-}" == "update" ]]; then
+    shift
+    PI_CODING_AGENT_DIR=~/code/agents/harness/pi command pi update "$@" || return $?
+
+    if [[ ! -x "$repo_root/scripts/update-with-patch.sh" ]]; then
+      echo "pic: missing updater script: $repo_root/scripts/update-with-patch.sh" >&2
+      return 1
+    fi
+
+    (cd "$repo_root" && scripts/update-with-patch.sh)
+    return $?
+  fi
+
+  if [[ ! -x "$repo_root/pi-test.sh" ]]; then
+    echo "pic: missing launcher: $repo_root/pi-test.sh" >&2
+    return 1
+  fi
+
+  PI_CODING_AGENT_DIR=~/code/agents/harness/pi \
+  "$repo_root/pi-test.sh" "$@"
+}
+
 omp() {
   PI_CONFIG_DIR=~/code/agents/harness/omp \
   PI_CODING_AGENT_DIR=~/code/agents/harness/omp \
