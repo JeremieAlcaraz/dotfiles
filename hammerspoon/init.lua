@@ -28,6 +28,27 @@ hs.loadSpoon("SpoonInstall")
 require("hs.ipc")
 local Install = spoon.SpoonInstall
 
+-- VimMode.spoon
+local okVimMode, VimMode = pcall(hs.loadSpoon, "VimMode")
+if not okVimMode or not VimMode then
+	hs.alert.show("VimMode: échec du chargement")
+else
+	local vim = VimMode:new()
+	_G.vim = vim -- debug console
+	vim
+		:disableForApp("Code")
+		:disableForApp("zoom.us")
+		:disableForApp("iTerm")
+		:disableForApp("iTerm2")
+		:disableForApp("Terminal")
+	vim:shouldDimScreenInNormalMode(false)
+	vim:shouldShowAlertInNormalMode(true)
+	vim:setAlertFont("Courier New")
+	vim:enterWithSequence("jk")
+	vim:bindHotKeys({ enter = { { "ctrl" }, ";" } })
+	hs.alert.show("VimMode chargé (jk ou ctrl+;)" )
+end
+
 -- 1) déclare le repo local
 Install.repos["local"] = {
 	desc = "Mes Spoons perso",
@@ -57,6 +78,73 @@ Install:andUse("TextConverter", {
 	hotkeys = { convert = { { "ctrl", "shift", "alt", "cmd" }, "K" } },
 	start = true,
 })
+
+-- jcode launcher (⌘⇧J)
+hs.hotkey.bind({ "cmd", "shift" }, "J", function()
+	local function shell_quote(s)
+		return "'" .. tostring(s):gsub("'", "'\\''") .. "'"
+	end
+
+	local function trim(s)
+		if not s then return nil end
+		s = s:gsub("^%s+", ""):gsub("%s+$", "")
+		if s == "" then return nil end
+		return s
+	end
+
+	local function path_exists(p)
+		return p and hs.fs.attributes(p) ~= nil
+	end
+
+	local function resolve_target_dir()
+		-- 1) Finder selection (folder preferred, file -> parent dir)
+		local finder = hs.application.get("Finder")
+		if finder then
+			local script = [[
+				tell application "Finder"
+					if (count of selection) > 0 then
+						set sel to item 1 of selection
+						if class of sel is folder then
+							return POSIX path of (sel as alias)
+						else
+							return POSIX path of (container of sel as alias)
+						end if
+					end if
+				end tell
+				return ""
+			]]
+			local ok, out = hs.osascript.applescript(script)
+			local finderPath = trim(ok and out or nil)
+			if path_exists(finderPath) then
+				return finderPath
+			end
+		end
+
+		-- 2) Clipboard path
+		local clip = trim(hs.pasteboard.getContents())
+		if clip and path_exists(clip) then
+			local attr = hs.fs.attributes(clip)
+			if attr and attr.mode == "directory" then
+				return clip
+			end
+			local parent = hs.fs.pathToAbsolute(hs.fs.pathToAbsolute(clip):match("^(.*)/[^/]+$") or "")
+			if path_exists(parent) then
+				return parent
+			end
+		end
+
+		return nil
+	end
+
+	local target_dir = resolve_target_dir()
+	local cmd
+	if target_dir then
+		cmd = "JCODE_TARGET_DIR=" .. shell_quote(target_dir) .. " ~/.jcode/hotkey/launch_jcode.sh"
+	else
+		cmd = "~/.jcode/hotkey/launch_jcode.sh"
+	end
+	hs.task.new("/bin/zsh", nil, { "-lic", cmd }):start()
+end)
 
 local function readWmProfile()
 	local envProfile = os.getenv("WM_PROFILE")

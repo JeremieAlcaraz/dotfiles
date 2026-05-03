@@ -201,9 +201,10 @@ ccl() {
     command ccl "$@"
 }
 
-# === GHOSTTY - Quick Terminal tmux auto-attach ===
-if [[ -n "${GHOSTTY_QUICK_TERMINAL:-}" ]]; then
-    tmux new-session -A -s main
+# === GHOSTTY - tmux auto-attach ===
+# Ghostty est géré comme une fenêtre AeroSpace normale ; attache tmux sur toute nouvelle fenêtre.
+if [[ "${TERM_PROGRAM:-}" == "ghostty" && -z "${TMUX:-}" ]] && command -v tmux >/dev/null 2>&1; then
+    exec tmux new-session -A -s main
 fi
 
 # === WEZTERM - Titres de tabs intelligents ===
