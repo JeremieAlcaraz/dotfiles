@@ -9,7 +9,8 @@ theme = Catppuccin Frappe
 background-opacity = 0.8
 background-blur = true
 
-quick-terminal-position = bottom
-quick-terminal-screen = main
-keybind = global:cmd+ctrl+u=toggle_quick_terminal
-keybind = escape=toggle_quick_terminal
+# Quick terminal natif désactivé: Ghostty est géré comme une fenêtre AeroSpace normale.
+# quick-terminal-position = bottom
+# quick-terminal-screen = main
+# keybind = global:cmd+ctrl+u=toggle_quick_terminal
+# keybind = escape=toggle_quick_terminal

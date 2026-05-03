@@ -8,6 +8,7 @@ target_workspace_for_app() {
     "Google Chrome") echo "2" ;;
     "Notion Calendar") echo "3" ;;
     "WezTerm") echo "4" ;;
+    "Ghostty") echo "6" ;;
     *) echo "" ;;
   esac
 }
