@@ -103,7 +103,7 @@ local function pkm_new_from_template()
         return
       end
 
-      local result = run_system({ "python3", pkm_new_script, "--type", note_type, "--title", vim.trim(title) })
+      local result = run_system({ "uv", "run", "--script", pkm_new_script, "--type", note_type, "--title", vim.trim(title) })
       if result.code ~= 0 then
         local err = (result.stderr and result.stderr ~= "") and result.stderr or result.stdout or "new-from-template failed"
         vim.notify(err, vim.log.levels.ERROR)
@@ -154,9 +154,9 @@ local function pkm_promote_current()
     return
   end
 
-  local resources_root = pkm_root .. "/resources/"
-  if not vim.startswith(current, resources_root) then
-    vim.notify("PKM: promote is only allowed from resources/", vim.log.levels.WARN)
+  local content_root = pkm_root .. "/content/"
+  if not vim.startswith(current, content_root) then
+    vim.notify("PKM: promote is only allowed from content/", vim.log.levels.WARN)
     return
   end
 
@@ -164,7 +164,7 @@ local function pkm_promote_current()
     return
   end
 
-  local result = run_system({ "python3", pkm_promote_script, current })
+  local result = run_system({ "uv", "run", "--script", pkm_promote_script, current })
   if result.code ~= 0 then
     local err = (result.stderr and result.stderr ~= "") and result.stderr or result.stdout or "promote-to-knowledge failed"
     vim.notify(err, vim.log.levels.ERROR)
@@ -178,19 +178,24 @@ local function pkm_promote_current()
     return
   end
 
-  local old_buf = vim.api.nvim_get_current_buf()
-  vim.cmd("edit " .. vim.fn.fnameescape(new_path))
-  if vim.api.nvim_buf_is_valid(old_buf) then
-    vim.api.nvim_buf_delete(old_buf, { force = true })
+  if new_path ~= current then
+    local old_buf = vim.api.nvim_get_current_buf()
+    vim.cmd("edit " .. vim.fn.fnameescape(new_path))
+    if vim.api.nvim_buf_is_valid(old_buf) then
+      vim.api.nvim_buf_delete(old_buf, { force = true })
+    end
+  else
+    vim.cmd("edit")
   end
-  vim.notify("PKM: promoted → " .. vim.fn.fnamemodify(new_path, ":t"), vim.log.levels.INFO)
+
+  vim.notify("PKM: promoted metadata updated for " .. vim.fn.fnamemodify(new_path, ":t"), vim.log.levels.INFO)
 end
 
 vim.api.nvim_create_user_command("PkmNewFromTemplate", pkm_new_from_template, {})
 vim.api.nvim_create_user_command("PkmPromote", pkm_promote_current, {})
 
 keymap.set("n", "<leader>nt", "<cmd>PkmNewFromTemplate<CR>", { desc = "PKM new from template" })
-keymap.set("n", "<leader>np", "<cmd>PkmPromote<CR>", { desc = "PKM promote resource -> knowledge" })
+keymap.set("n", "<leader>np", "<cmd>PkmPromote<CR>", { desc = "PKM promote note -> knowledge metadata" })
 
 -- Delete current note with confirmation, then go to dashboard
 local function pkm_delete_current_file()
