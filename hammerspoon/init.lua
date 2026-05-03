@@ -46,7 +46,6 @@ else
 	vim:setAlertFont("Courier New")
 	vim:enterWithSequence("jk")
 	vim:bindHotKeys({ enter = { { "ctrl" }, ";" } })
-	hs.alert.show("VimMode chargé (jk ou ctrl+;)" )
 end
 
 -- 1) déclare le repo local
