@@ -1582,6 +1582,9 @@ end
 
 ---
 
+local GHOSTTY_HUD_ENABLED = false -- Disabled: Ghostty is managed by AeroSpace on workspace 6.
+
+if GHOSTTY_HUD_ENABLED then
 local GHOSTTY_APP_NAME = "Ghostty"
 local GHOSTTY_BOOTSTRAP_SCRIPT = (os.getenv("HOME") or "") .. "/c/dotfiles/scripts/quick-overlay-session.sh"
 local GHOSTTY_LAUNCH_CMD = GHOSTTY_BOOTSTRAP_SCRIPT .. " attach"
@@ -1964,6 +1967,7 @@ ghosttyHudState.hideWatcher = hs.timer.doEvery(0.08, function()
     ghosttyHudHide()
   end
 end)
+end
 
 -- ==========================================================================
 -- QUICK CAPTURE  (Cmd+Shift+E)  — désactivé

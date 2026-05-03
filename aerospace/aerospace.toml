@@ -15,7 +15,7 @@ after-login-command = []
 after-startup-command = [
   # JankyBorders has a built-in detection of already running process,
   # so it won't be run twice on AeroSpace restart
-  "exec-and-forget borders style=round width=6.0 active_color='gradient(top_left=0xfff72585,bottom_right=0xff4cc9f0)' inactive_color=0x00000000 blacklist='Ghostty'",
+  "exec-and-forget borders style=round width=6.0 active_color='gradient(top_left=0xfff72585,bottom_right=0xff4cc9f0)' inactive_color=0x00000000",
   # Mitigate login race: ensure SketchyBar refreshes only after AeroSpace CLI is ready.
   'exec-and-forget /bin/bash ~/.config/aerospace/reload-sketchybar-when-ready.sh',
 ]
@@ -32,7 +32,8 @@ exec-on-workspace-change = [
 on-focus-changed = [
   'exec-and-forget /opt/homebrew/bin/sketchybar --trigger aerospace_focus_change FOCUSED_WORKSPACE=$AEROSPACE_FOCUSED_WORKSPACE',
   'exec-and-forget /bin/bash ~/.config/aerospace/raycast-ai-overlay.sh',
-  'exec-and-forget /bin/bash ~/.config/aerospace/borders-ghostty-guard.sh',
+  # Disabled: Ghostty is managed as a normal AeroSpace window on workspace 6.
+  # 'exec-and-forget /bin/bash ~/.config/aerospace/borders-ghostty-guard.sh',
 ]
 
 # Start AeroSpace at login
@@ -239,10 +240,10 @@ if.app-id = 'org.python.python'
 if.window-title-regex-substring = '^Kanata HUD$'
 run = 'layout floating'
 
-# Ghostty Quake overlay should never be tiled by AeroSpace.
+# Ghostty belongs on the communication/overflow workspace and is managed normally by AeroSpace.
 [[on-window-detected]]
 if.app-name-regex-substring = '^Ghostty$'
-run = 'layout floating'
+run = 'move-node-to-workspace 6'
 
 # 1Password Quick Access should stay as a floating overlay (not tiled).
 # NOTE: `move-node-to-workspace --focused` is invalid in AeroSpace 0.20.x
