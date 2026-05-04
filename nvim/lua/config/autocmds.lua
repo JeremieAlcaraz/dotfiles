@@ -93,6 +93,78 @@ vim.api.nvim_create_autocmd("BufWritePre", {
   end,
 })
 
+-- Dans les block scalars YAML (`|`, `|-`, `>`...), Treesitter voit tout le bloc
+-- comme une string. On surligne donc nous-mêmes les lignes qui commencent par `#`
+-- pour garder le même gris clair que les vrais commentaires YAML.
+local yaml_block_comment_ns = vim.api.nvim_create_namespace("jerem_yaml_block_scalar_comments")
+
+local function yaml_indent(line)
+  return #(line:match("^%s*") or "")
+end
+
+local function is_yaml_block_scalar_header(line)
+  local trimmed = vim.trim(line)
+  if trimmed == "" or vim.startswith(trimmed, "#") then
+    return false
+  end
+
+  local without_trailing_comment = line:gsub("%s+#.*$", "")
+  return without_trailing_comment:match("[|>][%+%-]*%d*%s*$") ~= nil
+end
+
+local function highlight_yaml_block_scalar_comments(bufnr)
+  if not vim.api.nvim_buf_is_valid(bufnr) or vim.bo[bufnr].filetype ~= "yaml" then
+    return
+  end
+
+  vim.api.nvim_buf_clear_namespace(bufnr, yaml_block_comment_ns, 0, -1)
+
+  local lines = vim.api.nvim_buf_get_lines(bufnr, 0, -1, false)
+  local block_header_indent = nil
+
+  for lnum, line in ipairs(lines) do
+    local trimmed = vim.trim(line)
+    local indent = yaml_indent(line)
+
+    if block_header_indent then
+      if trimmed ~= "" and indent <= block_header_indent then
+        block_header_indent = nil
+      elseif trimmed ~= "" then
+        local first_non_ws = line:find("%S")
+        if first_non_ws and line:sub(first_non_ws, first_non_ws) == "#" then
+          vim.api.nvim_buf_set_extmark(bufnr, yaml_block_comment_ns, lnum - 1, first_non_ws - 1, {
+            end_col = #line,
+            hl_group = "Comment",
+            priority = 200,
+          })
+        end
+      end
+    end
+
+    if not block_header_indent and is_yaml_block_scalar_header(line) then
+      block_header_indent = indent
+    end
+  end
+end
+
+local yaml_block_comment_group = vim.api.nvim_create_augroup("jerem_yaml_block_scalar_comments", { clear = true })
+
+vim.api.nvim_create_autocmd({ "BufEnter", "TextChanged", "TextChangedI", "BufWritePost" }, {
+  group = yaml_block_comment_group,
+  pattern = { "*.yaml", "*.yml" },
+  callback = function(args)
+    highlight_yaml_block_scalar_comments(args.buf)
+  end,
+})
+
+vim.api.nvim_create_autocmd("FileType", {
+  group = yaml_block_comment_group,
+  pattern = "yaml",
+  callback = function(args)
+    highlight_yaml_block_scalar_comments(args.buf)
+  end,
+})
+
 local pkm_root = "~/code/pkm"
 local pkm_sync_script = pkm_root .. "/_tools/scripts/sync_frontmatter.py"
 
