@@ -48,12 +48,16 @@
 )
 
 (defsrc
-  caps tab h j k l grv lsgt
+  caps tab q h j k l grv lsgt
 )
 
 (defalias
   ;; Rule 5: Tab to Cmd+Ctrl+Option when held, Tab when tapped
   tab-hyper (tap-hold 160 200 tab C-A-lmet)
+
+  ;; AZERTY: the physical key labelled "a" is Kanata/QWERTY key `q`.
+  ;; Tap physical a -> a, hold physical a -> Ctrl+a.
+  a-ctrl-a (tap-hold 160 200 q C-q)
 
   ;; Rule 7: Caps lock -> Hyper (Cmd+Ctrl+Option+Shift)
   ;; Note: this is a direct hyper chord output.
@@ -71,7 +75,7 @@
   swap-lsgt grv
 )
 
-(defchords hr 200
+(defchords hr 60
   (h)   h
   (j)   j
   (k)   k
@@ -88,7 +92,7 @@
 )
 
 (deflayer base
-  @caps-hyper @tab-hyper @ch-h @ch-j @ch-k @ch-l @swap-grv @swap-lsgt
+  @caps-hyper @tab-hyper @a-ctrl-a @ch-h @ch-j @ch-k @ch-l @swap-grv @swap-lsgt
 )
 
 ;; --------------------------------------------------------------------------
