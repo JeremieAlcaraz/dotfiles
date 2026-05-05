@@ -54,13 +54,26 @@
                 ],
                 "parameters": {
                   "basic.to_if_alone_timeout_milliseconds": 200,
-                  "basic.to_if_held_down_threshold_milliseconds": 200
+                  "basic.to_if_held_down_threshold_milliseconds": 200,
+                  "basic.to_delayed_action_delay_milliseconds": 200
                 },
                 "to": [
                   {
                     "key_code": "vk_none"
                   }
-                ]
+                ],
+                "to_delayed_action": {
+                  "to_if_canceled": [
+                    {
+                      "key_code": "q"
+                    }
+                  ],
+                  "to_if_invoked": [
+                    {
+                      "key_code": "vk_none"
+                    }
+                  ]
+                }
               }
             ]
           },
@@ -831,7 +844,7 @@
           {
             "manipulators": [
               {
-                "description": "Change caps_lock to command+control+option+shift.",
+                "description": "Caps Lock tap -> Escape, hold -> Hyper (Cmd+Ctrl+Option+Shift)",
                 "from": {
                   "key_code": "caps_lock",
                   "modifiers": {
@@ -842,6 +855,17 @@
                 },
                 "to": [
                   {
+                    "key_code": "vk_none"
+                  }
+                ],
+                "type": "basic",
+                "to_if_alone": [
+                  {
+                    "key_code": "escape"
+                  }
+                ],
+                "to_if_held_down": [
+                  {
                     "key_code": "left_shift",
                     "modifiers": [
                       "left_command",
@@ -850,7 +874,10 @@
                     ]
                   }
                 ],
-                "type": "basic"
+                "parameters": {
+                  "basic.to_if_alone_timeout_milliseconds": 200,
+                  "basic.to_if_held_down_threshold_milliseconds": 200
+                }
               }
             ]
           }
