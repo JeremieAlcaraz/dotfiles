@@ -28,7 +28,8 @@ hs.loadSpoon("SpoonInstall")
 require("hs.ipc")
 local Install = spoon.SpoonInstall
 
--- VimMode.spoon
+-- VimMode.spoon -- désactivé temporairement
+--[[
 local okVimMode, VimMode = pcall(hs.loadSpoon, "VimMode")
 if not okVimMode or not VimMode then
 	hs.alert.show("VimMode: échec du chargement")
@@ -47,6 +48,7 @@ else
 	vim:enterWithSequence("jk")
 	vim:bindHotKeys({ enter = { { "ctrl" }, ";" } })
 end
+]]
 
 -- 1) déclare le repo local
 Install.repos["local"] = {

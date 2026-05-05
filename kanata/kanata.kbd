@@ -45,6 +45,15 @@
 
 (defcfg
   process-unmapped-keys no
+  danger-enable-cmd yes
+  ;; Grab only real Apple keyboards, never the Karabiner VirtualHID output
+  ;; keyboard, to avoid feedback loops/double processing.
+  macos-dev-names-include (
+    "Apple Internal Keyboard / Trackpad"
+  )
+  macos-dev-names-exclude (
+    "Karabiner DriverKit VirtualHIDKeyboard 1.8.0"
+  )
 )
 
 (defsrc
@@ -55,19 +64,13 @@
   ;; Rule 5: Tab to Cmd+Ctrl+Option when held, Tab when tapped
   tab-hyper (tap-hold 160 200 tab C-A-lmet)
 
-  ;; AZERTY: the physical key labelled "a" is Kanata/QWERTY key `q`.
-  ;; Tap physical a -> a, hold physical a -> Ctrl+a.
-  a-ctrl-a (tap-hold 160 200 q C-q)
+  ;; Disabled temporarily while diagnosing global typing lag.
+  ;; AZERTY physical a is Kanata/QWERTY `q`.
+  ;; a-ctrl-a (tap-hold-tap-keys 160 200 q C-q (w e r t y u i o p a s d f g h j k l z x c v b n m spc))
 
   ;; Rule 7: Caps lock -> Hyper (Cmd+Ctrl+Option+Shift)
   ;; Note: this is a direct hyper chord output.
   caps-hyper C-A-S-lmet
-
-  ;; Rules 2/3/4 routed through chords
-  ch-h (chord hr h)
-  ch-j (chord hr j)
-  ch-k (chord hr k)
-  ch-l (chord hr l)
 
   ;; Rule 6: swap non_us_backslash <-> grave_accent_and_tilde
   ;; Kanata mapping from EventViewer capture: lsgt <-> grv
@@ -75,24 +78,11 @@
   swap-lsgt grv
 )
 
-(defchords hr 60
-  (h)   h
-  (j)   j
-  (k)   k
-  (l)   l
-
-  ;; Rule 2: jk rapide -> Escape
-  (j k) esc
-
-  ;; Rule 3: jl rapide -> Ctrl+Shift+J
-  (j l) C-S-j
-
-  ;; Rule 4: jh rapide -> Ctrl+Shift+K
-  (j h) C-S-k
-)
+;; Rules 2/3/4 (jk/jl/jh chords) disabled for now: prior implementations
+;; either broke fast typing or failed to trigger reliably.
 
 (deflayer base
-  @caps-hyper @tab-hyper @a-ctrl-a @ch-h @ch-j @ch-k @ch-l @swap-grv @swap-lsgt
+  @caps-hyper @tab-hyper q h j k l @swap-grv @swap-lsgt
 )
 
 ;; --------------------------------------------------------------------------
