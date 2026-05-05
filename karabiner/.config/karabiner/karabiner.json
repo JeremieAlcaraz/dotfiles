@@ -350,7 +350,7 @@
             ]
           },
           {
-            "description": "Right Shift tap -> Space, hold -> Shift",
+            "description": "Right Shift tap -> Escape, hold -> Shift",
             "enabled": true,
             "manipulators": [
               {
@@ -370,7 +370,7 @@
                 ],
                 "to_if_alone": [
                   {
-                    "key_code": "spacebar"
+                    "key_code": "escape"
                   }
                 ],
                 "parameters": {

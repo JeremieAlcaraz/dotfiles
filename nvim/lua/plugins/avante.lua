@@ -10,7 +10,7 @@ return {
   },
   {
     "yetone/avante.nvim",
-    event = "VeryLazy",
+    cmd = { "AvanteChat", "AvanteToggle", "AvanteRefresh" },
     version = false,
     build = "make",
     dependencies = {
@@ -54,7 +54,7 @@ return {
         },
       },
       behaviour = {
-        auto_suggestions = true,
+        auto_suggestions = false,
         auto_suggestions_respect_ignore = false,
         enable_claude_text_editor_tool_mode = true,
         enable_cursor_planning_mode = true,
