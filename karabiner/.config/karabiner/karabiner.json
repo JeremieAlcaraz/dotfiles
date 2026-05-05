@@ -30,6 +30,41 @@
             ]
           },
           {
+            "description": "AZERTY a (key_code q) tappe a, maintenu envoie Ctrl+A",
+            "enabled": true,
+            "manipulators": [
+              {
+                "type": "basic",
+                "from": {
+                  "key_code": "q"
+                },
+                "to_if_alone": [
+                  {
+                    "key_code": "q"
+                  }
+                ],
+                "to_if_held_down": [
+                  {
+                    "key_code": "q",
+                    "modifiers": [
+                      "left_control"
+                    ],
+                    "repeat": false
+                  }
+                ],
+                "parameters": {
+                  "basic.to_if_alone_timeout_milliseconds": 200,
+                  "basic.to_if_held_down_threshold_milliseconds": 200
+                },
+                "to": [
+                  {
+                    "key_code": "vk_none"
+                  }
+                ]
+              }
+            ]
+          },
+          {
             "description": "Aero split picker global (Cmd+Ctrl+Option+Arrows via Hammerspoon)",
             "enabled": false,
             "manipulators": [
