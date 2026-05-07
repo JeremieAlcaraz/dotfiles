@@ -26,3 +26,9 @@ startup_command = "nvim"
 name = "j12z-web-features"
 path = "~/code/j12zdotcom/shop/apps/web/src/features"
 startup_command = "nvim +\"lua require('fff').find_files()\""
+
+[[session]]
+name = "j12z-acacia"
+path = "~"
+startup_command = "acdev"
+preview_command = "printf 'Remote j12zdotcom dev on Acacia\\n\\nGhostty → sesh/tmux → ssh acacia → remote tmux → nvim in /srv/j12zdotcom/repo\\n\\nProject keys inside this session:\\n  prefix+p  process-compose TUI\\n  prefix+r  restart j12z runtime\\n  prefix+l  process logs\\n'"
