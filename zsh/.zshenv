@@ -97,7 +97,7 @@ if [[ -f "$HOME/.config/minimax-api-key" ]]; then
 fi
 
 # === Workspace launcher ===
-export WORKSPACE_LAUNCHER_ROOT="$HOME/c:$HOME/.config:$HOME"
+export WORKSPACE_LAUNCHER_ROOT="$HOME/c:$HOME/tries:$HOME/.config"
 export WORKSPACE_LAUNCHER_RECENCY=git
 export WORKSPACE_LAUNCHER_GIT_DIRTY=1
 
