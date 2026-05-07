@@ -122,6 +122,7 @@ brew "marcus/tap/td" # outil CLI installé explicitement
 brew "matt-wright86/tap/mardi-gras" # outil CLI installé explicitement
 brew "mcat" # outil CLI installé explicitement
 brew "mpv" # lecteur multimédia léger et scriptable
+brew "mutagen-io/mutagen/mutagen" # synchronisation dev locale/remote pour miroir runtime Acacia
 brew "navi" # cheatsheets exécutables en terminal
 brew "neovim-remote" # outil CLI installé explicitement
 brew "nlohmann-json" # outil CLI installé explicitement
