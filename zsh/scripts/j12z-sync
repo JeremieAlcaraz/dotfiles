@@ -1,0 +1,271 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SESSION_NAME="${J12Z_SYNC_SESSION:-j12z-acacia}"
+LOCAL_PATH="${J12Z_SYNC_LOCAL:-$HOME/code/j12zdotcom/dev}"
+REMOTE_HOST="${J12Z_SYNC_REMOTE_HOST:-acacia}"
+REMOTE_PATH="${J12Z_SYNC_REMOTE_PATH:-/srv/j12zdotcom/repo}"
+REMOTE="${REMOTE_HOST}:${REMOTE_PATH}"
+MARKER_FILE="README_ACACIA_MUTAGEN_MIRROR.txt"
+
+IGNORES=(
+  ".git"
+  "result"
+  "node_modules"
+  "**/node_modules"
+  "tmp"
+  ".astro"
+  "**/.astro"
+  "dist"
+  "**/dist"
+  ".turbo"
+  "**/.turbo"
+  ".cache"
+  "**/.cache"
+  ".DS_Store"
+  "_secrets"
+  "**/.env"
+  "**/.env.local"
+  "**/.env.*.local"
+  "$MARKER_FILE"
+)
+
+usage() {
+  cat <<EOF
+Usage: j12z-sync <command>
+
+Commands:
+  start      Start daemon and create/resume the Marigold -> Acacia sync
+  stop       Pause the sync session without deleting it
+  status     Show session status
+  monitor    Stream Mutagen session status
+  flush      Force a synchronization cycle
+  smoke      Create/update/delete a temporary file to validate sync
+  reset      Terminate and recreate the sync session
+  terminate  Permanently terminate the sync session
+
+Model:
+  Marigold = source of truth for edits + git
+  Acacia   = runtime mirror only
+
+Session:
+  $SESSION_NAME
+  $LOCAL_PATH -> $REMOTE
+EOF
+}
+
+log() {
+  printf 'j12z-sync: %s\n' "$*"
+}
+
+require_mutagen() {
+  if ! command -v mutagen >/dev/null 2>&1; then
+    cat >&2 <<'EOF'
+j12z-sync: mutagen is not installed.
+Install it with:
+  brew install mutagen-io/mutagen/mutagen
+EOF
+    exit 127
+  fi
+}
+
+ensure_daemon() {
+  log "starting Mutagen daemon if needed"
+  mutagen daemon start >/dev/null
+}
+
+ensure_paths() {
+  [[ -d "$LOCAL_PATH" ]] || {
+    echo "j12z-sync: local path missing: $LOCAL_PATH" >&2
+    exit 1
+  }
+
+  ssh "$REMOTE_HOST" "test -d '$REMOTE_PATH'" || {
+    echo "j12z-sync: remote path missing: $REMOTE" >&2
+    exit 1
+  }
+}
+
+session_exists() {
+  mutagen sync list "$SESSION_NAME" >/dev/null 2>&1
+}
+
+install_remote_marker() {
+  ssh "$REMOTE_HOST" "cat > '$REMOTE_PATH/$MARKER_FILE'" <<'EOF'
+⚠️ Ce dossier est une copie runtime synchronisée depuis Marigold par Mutagen.
+
+Source de vérité :
+- édition : Marigold
+- git : Marigold / Gitea
+- runtime : Acacia
+
+Ne pas modifier les fichiers ici.
+Toute modification locale peut être écrasée par Mutagen.
+EOF
+}
+
+start_agent_chmod_workaround() {
+  # Mutagen 0.18.1 occasionally copies the remote agent to Acacia without the
+  # executable bit, then fails with: `.mutagen-agent*: Permission denied`.
+  # This short-lived background loop is harmless when not needed and makes
+  # session creation deterministic until nix-config can fix the host-level cause.
+  ssh "$REMOTE_HOST" "(for i in \$(seq 1 400); do chmod +x ~/.mutagen-agent* 2>/dev/null || true; sleep 0.05; done) >/tmp/j12z-mutagen-agent-chmod.log 2>&1 &" >/dev/null
+}
+
+create_session() {
+  local args=(
+    sync create
+    --name "$SESSION_NAME"
+    --mode one-way-replica
+    --ignore-vcs
+    --ignore-syntax docker
+  )
+
+  local ignore
+  for ignore in "${IGNORES[@]}"; do
+    args+=(--ignore "$ignore")
+  done
+
+  args+=("$LOCAL_PATH" "$REMOTE")
+
+  log "creating one-way replica sync: $LOCAL_PATH -> $REMOTE"
+  start_agent_chmod_workaround
+  mutagen "${args[@]}"
+}
+
+start() {
+  require_mutagen
+  ensure_daemon
+  ensure_paths
+  install_remote_marker
+
+  if session_exists; then
+    log "session exists, resuming: $SESSION_NAME"
+    mutagen sync resume "$SESSION_NAME" || true
+  else
+    create_session
+  fi
+
+  status
+}
+
+stop() {
+  require_mutagen
+  if session_exists; then
+    log "pausing session: $SESSION_NAME"
+    mutagen sync pause "$SESSION_NAME"
+  else
+    log "session does not exist: $SESSION_NAME"
+  fi
+}
+
+terminate() {
+  require_mutagen
+  if session_exists; then
+    log "terminating session: $SESSION_NAME"
+    mutagen sync terminate "$SESSION_NAME"
+  else
+    log "session does not exist: $SESSION_NAME"
+  fi
+}
+
+reset() {
+  terminate
+  start
+}
+
+status() {
+  require_mutagen
+  ensure_daemon
+  mutagen sync list "$SESSION_NAME"
+}
+
+monitor() {
+  require_mutagen
+  ensure_daemon
+  exec mutagen sync monitor "$SESSION_NAME"
+}
+
+flush() {
+  require_mutagen
+  ensure_daemon
+  mutagen sync flush "$SESSION_NAME"
+}
+
+smoke() {
+  require_mutagen
+  ensure_daemon
+  session_exists || {
+    echo "j12z-sync: session does not exist; run: j12z-sync start" >&2
+    exit 1
+  }
+
+  local rel="_docs/.mutagen-smoke-test-$(date +%s).txt"
+  local local_file="$LOCAL_PATH/$rel"
+  local remote_file="$REMOTE_PATH/$rel"
+
+  cleanup() {
+    rm -f "$local_file" 2>/dev/null || true
+  }
+  trap cleanup EXIT
+
+  log "smoke create: $rel"
+  printf 'mutagen smoke create %s\n' "$(date -Iseconds)" > "$local_file"
+  flush >/dev/null || true
+  wait_remote "test -f '$remote_file'" "create synced"
+
+  log "smoke update: $rel"
+  printf 'mutagen smoke update %s\n' "$(date -Iseconds)" > "$local_file"
+  flush >/dev/null || true
+  wait_remote "grep -q 'smoke update' '$remote_file'" "update synced"
+
+  log "smoke delete: $rel"
+  rm -f "$local_file"
+  flush >/dev/null || true
+  wait_remote "test ! -e '$remote_file'" "delete synced"
+
+  trap - EXIT
+  log "smoke OK"
+}
+
+wait_remote() {
+  local check="$1"
+  local label="$2"
+  local start now elapsed
+  start=$(date +%s)
+
+  for _ in $(seq 1 30); do
+    if ssh "$REMOTE_HOST" "$check" >/dev/null 2>&1; then
+      now=$(date +%s)
+      elapsed=$((now - start))
+      log "$label in ${elapsed}s"
+      return 0
+    fi
+    sleep 1
+  done
+
+  echo "j12z-sync: timeout waiting for remote condition: $label" >&2
+  return 1
+}
+
+main() {
+  local command="${1:-}"
+  case "$command" in
+    start) start ;;
+    stop|pause) stop ;;
+    status) status ;;
+    monitor) monitor ;;
+    flush) flush ;;
+    smoke) smoke ;;
+    reset) reset ;;
+    terminate|rm) terminate ;;
+    help|-h|--help|"") usage ;;
+    *)
+      echo "j12z-sync: unknown command: $command" >&2
+      usage >&2
+      exit 2
+      ;;
+  esac
+}
+
+main "$@"
