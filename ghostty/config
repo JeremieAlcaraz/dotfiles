@@ -5,6 +5,9 @@ macos-hidden = always
 macos-titlebar-style = hidden
 initial-window = false
 
+font-family = MesloLGS Nerd Font Mono
+font-size = 19
+
 theme = Catppuccin Frappe
 background-opacity = 0.8
 background-blur = true

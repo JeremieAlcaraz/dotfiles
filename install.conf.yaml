@@ -58,6 +58,7 @@
     ~/.config/zsh/functions/dotfiles-switcher.zsh: zsh/functions/dotfiles-switcher.zsh
     ~/.config/zsh/functions/file-management.zsh: zsh/functions/file-management.zsh
     ~/.config/zsh/functions/fzf-helpers.zsh: zsh/functions/fzf-helpers.zsh
+    ~/.config/zsh/functions/acdev.zsh: zsh/functions/acdev.zsh
     ~/.config/zsh/functions/media-download.zsh: zsh/functions/media-download.zsh
     ~/.config/zsh/functions/navi-widget.zsh: zsh/functions/navi-widget.zsh
     ~/.config/zsh/functions/sesh-sessions.zsh: zsh/functions/sesh-sessions.zsh
