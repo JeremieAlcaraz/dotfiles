@@ -22,6 +22,7 @@
     ~/.config/tmux/tmux.reset.conf: tmux/tmux.reset.conf
     ~/.config/tmux/scripts/cal.sh: tmux/scripts/cal.sh
     ~/.config/tmux/scripts/fzf-url-popup.sh: tmux/scripts/fzf-url-popup.sh
+    ~/.config/tmux/scripts/sesh-window-popup.sh: tmux/scripts/sesh-window-popup.sh
     ~/.config/yazi/yazi.toml: yazi/yazi.toml
     ~/.config/yazi/keymap.toml: yazi/keymap.toml
     ~/.config/yazi/theme.toml: yazi/theme.toml
