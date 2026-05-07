@@ -17,15 +17,16 @@ session="$(tmux display-message -p '#S')"
 json="$(sesh window --session "$session" --json)"
 
 items="$(
-  printf '%s' "$json" | python3 - <<'PY'
+  SESH_WINDOW_JSON="$json" python3 - <<'PY'
 import json
-import sys
+import os
 
+raw = os.environ.get("SESH_WINDOW_JSON", "")
 try:
-    windows = json.load(sys.stdin)
+    windows = json.loads(raw)
 except Exception as exc:
     print(f"ERROR\tUnable to parse sesh window JSON: {exc}")
-    sys.exit(0)
+    raise SystemExit(0)
 
 for window in windows:
     index = window.get("Index", "")
