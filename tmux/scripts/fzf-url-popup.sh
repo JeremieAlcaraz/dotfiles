@@ -24,16 +24,34 @@ else
 fi
 printf 'captured bytes: %s\n' "${#content}" >>"$log"
 
-urls=$(echo "$content" | grep -oE '(https?|ftp|file):/?//[-A-Za-z0-9+&@#/%?=~_|!:,.;]*[-A-Za-z0-9+&@#/%=~_|]' || true)
-wwws=$(echo "$content" | grep -oE '(http?s://)?www\.[a-zA-Z](-?[a-zA-Z0-9])+\.[a-zA-Z]{2,}(/\S+)*' | grep -vE '^https?://' | sed 's#^#http://#' || true)
-ips=$(echo "$content" | grep -oE '[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}(:[0-9]{1,5})?(/\S+)*' | sed 's#^#http://#' || true)
-gits=$(echo "$content" | grep -oE '(ssh://)?git@\S*' | sed 's/:/\//g' | sed 's#^\(ssh///\)\{0,1\}git@\(.*\)$#https://\2#' || true)
-gh=$(echo "$content" | grep -oE "['\"]([_A-Za-z0-9-]*/[_.A-Za-z0-9-]*)['\"]" | sed "s/['\"]//g" | sed 's#.#https://github.com/&#' || true)
+# Extract URLs in visual/history order, then de-duplicate by keeping the last
+# occurrence and reverse the list. tmux capture-pane prints from oldest to newest,
+# so the first fzf row is the most recent URL visible in the buffer.
+items=$(printf '%s\n' "$content" | perl -ne '
+  sub emit {
+    my ($u) = @_;
+    $u =~ s/[)>}\],.;:!?]+$//;
+    return if $u eq "";
+    print "$u\n";
+  }
 
-items=$(printf '%s\n' "$urls" "$wwws" "$gh" "$ips" "$gits" |
-  awk 'NF' |
-  sort -u |
-  nl -w3 -s '  ')
+  while (m{(?:https?|ftp|file)://[-A-Za-z0-9+&@#/%?=~_|!:,.;()]*[-A-Za-z0-9+&@#/%=~_|)]}g) { emit($&); }
+  while (m{(?<![A-Za-z0-9/@])(www\.[A-Za-z0-9](?:-?[A-Za-z0-9])*\.[A-Za-z]{2,}(?:/\S*)?)}g) { emit("http://$1"); }
+  while (m{(?<![A-Za-z0-9])([0-9]{1,3}(?:\.[0-9]{1,3}){3}(?::[0-9]{1,5})?(?:/\S*)?)}g) { emit("http://$1"); }
+  while (m{(?:ssh://)?git@\S+}g) { my $u = $&; $u =~ s/:/\//g; $u =~ s#^(?:ssh///)?git@(.+)$#https://$1#; emit($u); }
+  while (m{["'"'"']([_A-Za-z0-9-]+/[_.A-Za-z0-9-]+)["'"'"']}g) { emit("https://github.com/$1"); }
+' | awk '
+  NF { last[$0] = NR; value[NR] = $0 }
+  END {
+    n = 0
+    for (i = NR; i >= 1; i--) {
+      url = value[i]
+      if (url != "" && last[url] == i) ordered[++n] = url
+    }
+    width = length(n)
+    for (i = 1; i <= n; i++) printf " %*d │\t%s\n", width, i, ordered[i]
+  }
+')
 
 printf 'items:\n%s\n' "$items" >>"$log"
 
@@ -46,14 +64,29 @@ fi
 
 tmp_items="$(mktemp -t tmux-fzf-url-items.XXXXXX)"
 printf '%s\n' "$items" >"$tmp_items"
-selected=$(fzf --multi --no-preview --prompt='   ' --border-label=' Open URL ' <"$tmp_items" 2>>"$log" || true)
+selected=$(fzf \
+  --multi \
+  --ansi \
+  --no-preview \
+  --layout=reverse \
+  --cycle \
+  --border=rounded \
+  --border-label=' 󰌹  Open URL ' \
+  --prompt=' 󰖟  ' \
+  --pointer='▌' \
+  --marker='●' \
+  --bind='tab:toggle+down,btab:toggle+up' \
+  --delimiter='\t' \
+  --with-nth=1,2 \
+  <"$tmp_items" 2>>"$log" || true)
 rm -f "$tmp_items"
 printf 'selected:\n%s\n' "$selected" >>"$log"
 [[ -z "$selected" ]] && exit 0
 
 printf '%s\n' "$selected" | while IFS= read -r line; do
   [[ -z "$line" ]] && continue
-  url="$(printf '%s\n' "$line" | sed -E 's/^ *[0-9]+  //')"
+  url="${line#*$'\t'}"
+  [[ "$url" == "$line" ]] && url="$(printf '%s\n' "$line" | sed -E 's/^ *[0-9]+ *│ *//')"
   [[ -z "$url" ]] && continue
   printf 'opening: %s\n' "$url" >>"$log"
 
