@@ -11,6 +11,7 @@ if command -v eza &> /dev/null; then
     alias ls="eza --icons=always --ignore-glob='.DS_Store|Android|Movies|Music|Pictures|node_modules|__pycache__|.pyc|venv|.venv|.git|.svn|.hg'"
     alias ll="eza -la --icons --group-directories-first --ignore-glob='.DS_Store|Android|Movies|Music|Pictures|node_modules|__pycache__|.pyc|venv|.venv|.git|.svn|.hg'"
     alias ll_="eza -la --icons --group-directories-first --ignore-glob='.DS_Store|Android|Movies|Music|Pictures|node_modules|__pycache__|.pyc|venv|.venv|.git|.svn|.hg|_*'"
+    alias ll_.="eza -la --icons --group-directories-first --ignore-glob='.*|Android|Movies|Music|Pictures|node_modules|__pycache__|.pyc|venv|.venv|_*'"
     alias lt="eza --tree --level=2 --long --icons --git --ignore-glob='.DS_Store|Android|Movies|Music|Pictures|node_modules|__pycache__|.pyc|venv|.venv|.git|.svn|.hg'"
     alias ltd="eza --tree --level=2 --long --icons --git -a --git-ignore --ignore-glob='.DS_Store|Android|Movies|Music|Pictures|node_modules|__pycache__|.pyc|venv|.venv|.git|.svn|.hg'"
     alias tree="eza --tree --icons --git --ignore-glob='.DS_Store|Android|Movies|Music|Pictures|node_modules|__pycache__|.pyc|venv|.venv|.git|.svn|.hg'"
@@ -19,6 +20,7 @@ if command -v eza &> /dev/null; then
 else
     alias ll="ls -la"
     alias ll_="ls -la"
+    alias ll_.="ls -l"
 fi
 
 # === CONFIGURATION SHELL ===
