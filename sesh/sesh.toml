@@ -18,8 +18,8 @@ path = "~/dotfiles"
 startup_command = "nvim"
 
 [[session]]
-name = "nix-config"
-path = "~/code/nix-config/main"
+name = "infra"
+path = "~/code/infra"
 startup_command = "nvim"
 
 [[session]]
