@@ -2,7 +2,7 @@
 set -euo pipefail
 
 DOTFILES_ROOT="${DOTFILES_ROOT:-$HOME/dotfiles}"
-HM_FILE="${HM_FILE:-$HOME/code/nix-config/main/home/marigold.nix}"
+HM_FILE="${HM_FILE:-$HOME/code/infra/home/marigold.nix}"
 
 if [[ ! -f "$HM_FILE" ]]; then
   echo "Home Manager file not found: $HM_FILE" >&2

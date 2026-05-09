@@ -125,7 +125,7 @@ alias sops-view='SOPS_AGE_KEY_FILE="$HOME/.config/sops/age/key.txt" sops --decry
 hm_switch() {
   local backup_ext
   backup_ext="backup-$(date +%Y%m%d-%H%M%S)"
-  cd "$HOME/code/nix-config" || return 1
+  cd "$HOME/code/infra" || return 1
   home-manager switch -b "$backup_ext" --flake .#jeremiealcaraz
 }
 alias hm-switch='hm_switch'
