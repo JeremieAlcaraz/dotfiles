@@ -50,6 +50,7 @@
 
     # rift
     ~/.config/aerospace/raycast-ai-overlay.sh: aerospace/raycast-ai-overlay.sh
+    ~/.config/aerospace/focus-kitty.sh: aerospace/focus-kitty.sh
     ~/.config/aerospace/organize-workspaces.sh: aerospace/organize-workspaces.sh
     ~/.config/aerospace/split-picker.sh: aerospace/split-picker.sh
     ~/.config/aerospace/fix-bug-aerospace-sketchybar.sh: aerospace/fix-bug-aerospace-sketchybar.sh

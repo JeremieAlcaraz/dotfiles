@@ -112,6 +112,7 @@ outer.right = 20
 
 # See: https://nikitabobko.github.io/AeroSpace/goodness#open-a-new-window-with-applescript
 alt-t = 'exec-and-forget wezterm start'
+ctrl-space = 'exec-and-forget /bin/bash ~/.config/aerospace/focus-kitty.sh'
 
 cmd-h = []     # Disable "hide application"
 cmd-alt-h = [] # Disable "hide others"
