@@ -32,6 +32,17 @@
     ~/.config/television: television
     ~/.config/hammerspoon: hammerspoon
 
+    # kitty
+    ~/.config/kitty/kitty.conf: kitty/kitty.conf
+    ~/.config/kitty/conf.d: kitty/conf.d
+    ~/.config/kitty/themes: kitty/themes
+    ~/.config/kitty/sessions: kitty/sessions
+    ~/.config/kitty/open-actions.conf: kitty/open-actions.conf
+    ~/.config/kitty/ssh.conf: kitty/ssh.conf
+    ~/.config/kitty/kittens: kitty/kittens
+    ~/.config/kitty/assets: kitty/assets
+
+
     # espanso (XDG-like on macOS via symlinked app-support path)
 
     # aerospace + sketchybar
