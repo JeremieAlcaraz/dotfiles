@@ -40,16 +40,12 @@ Main config path:
 
 ### What this config currently changes
 
-- `caps`: tap = `esc`, hold = `left_control`
-- Home row mods (tap/hold):
-  - `a` -> tap `d`, hold `left_shift`
-  - `s` -> tap `f`, hold `left_control`
-  - `d` -> tap `s`, hold `left_alt`
-  - `f` -> tap `a`, hold `left_command`
-  - `j` -> tap `;`, hold `right_command`
-  - `k` -> tap `l`, hold `right_alt`
-  - `l` -> tap `j`, hold `right_control`
-  - `;` -> tap `k`, hold `right_shift`
+- `caps` -> Hyper (`Cmd+Ctrl+Option+Shift`)
+- `tab`: tap = `tab`, hold = Hyper sans Shift (`Cmd+Ctrl+Option`)
+- `left_shift`: tap/normal = `left_shift`, hold ≈ `Ctrl+A` tmux prefix
+  - clavier AZERTY: Kanata émet `Ctrl+Q`, qui correspond à `Ctrl+A`
+- physical `a` / Kanata `q` reste une touche normale pour éviter les `a` manqués ou doublés
+- swap `grv` <-> `lsgt` pour l’inversion `<` / `@`
 
 ## Validation
 

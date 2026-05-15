@@ -57,16 +57,21 @@
 )
 
 (defsrc
-  caps tab q h j k l grv lsgt
+  caps tab lsft q h j k l grv lsgt
 )
 
 (defalias
   ;; Rule 5: Tab to Cmd+Ctrl+Option when held, Tab when tapped
   tab-hyper (tap-hold 160 200 tab C-A-lmet)
 
-  ;; Disabled temporarily while diagnosing global typing lag.
   ;; AZERTY physical a is Kanata/QWERTY `q`.
+  ;; Previous tmux prefix shortcut on `q`/AZERTY-a was disabled because it
+  ;; caused missed or doubled `a` characters while typing.
   ;; a-ctrl-a (tap-hold-tap-keys 160 200 q C-q (w e r t y u i o p a s d f g h j k l z x c v b n m spc))
+
+  ;; Tmux prefix: hold left Shift to send Ctrl+A.
+  ;; On AZERTY, tmux's Ctrl+A is emitted as Kanata/QWERTY Ctrl+Q.
+  lsft-tmux-prefix (tap-hold 160 240 lsft C-q)
 
   ;; Rule 7: Caps lock -> Hyper (Cmd+Ctrl+Option+Shift)
   ;; Note: this is a direct hyper chord output.
@@ -82,7 +87,7 @@
 ;; either broke fast typing or failed to trigger reliably.
 
 (deflayer base
-  @caps-hyper @tab-hyper q h j k l @swap-grv @swap-lsgt
+  @caps-hyper @tab-hyper @lsft-tmux-prefix q h j k l @swap-grv @swap-lsgt
 )
 
 ;; --------------------------------------------------------------------------
