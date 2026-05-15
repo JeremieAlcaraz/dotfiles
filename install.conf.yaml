@@ -32,6 +32,11 @@
     ~/.config/television: television
     ~/.config/hammerspoon: hammerspoon
 
+    # karabiner: link only the main config file, not the full runtime directory
+    ~/.config/karabiner/karabiner.json:
+      path: karabiner/.config/karabiner/karabiner.json
+      force: true
+
     # kitty
     ~/.config/kitty/kitty.conf: kitty/kitty.conf
     ~/.config/kitty/conf.d: kitty/conf.d
