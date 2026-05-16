@@ -99,10 +99,9 @@ pi() {
   command pi "$@"
 }
 
-# pic = patched Pi from local source checkout
+# pic = Pi from local source checkout
 # - prefers PIC_REPO_ROOT if set
 # - otherwise auto-detects common locations
-# - `pic update` runs `pi update` then reapplies local patch branch
 _pic_repo_root() {
   if [[ -n "${PIC_REPO_ROOT:-}" ]]; then
     echo "$PIC_REPO_ROOT"
@@ -133,19 +132,6 @@ pic() {
     echo "Set PIC_REPO_ROOT=/absolute/path/to/pi-mono" >&2
     return 1
   }
-
-  if [[ "${1:-}" == "update" ]]; then
-    shift
-    PI_CODING_AGENT_DIR=~/code/agents/harness/pi command pi update "$@" || return $?
-
-    if [[ ! -x "$repo_root/scripts/update-with-patch.sh" ]]; then
-      echo "pic: missing updater script: $repo_root/scripts/update-with-patch.sh" >&2
-      return 1
-    fi
-
-    (cd "$repo_root" && scripts/update-with-patch.sh)
-    return $?
-  fi
 
   if [[ ! -x "$repo_root/pi-test.sh" ]]; then
     echo "pic: missing launcher: $repo_root/pi-test.sh" >&2
