@@ -20,20 +20,15 @@
                         ]
                     },
                     {
-                        "description": "Left Shift maintenu seul envoie Ctrl+A pour prefix tmux",
+                        "description": "Z tap -> z, hold -> Ctrl+A (prefix tmux)",
                         "manipulators": [
                             {
-                                "from": {
-                                    "key_code": "left_shift",
-                                    "modifiers": { "optional": ["any"] }
+                                "from": { "key_code": "w" },
+                                "parameters": {
+                                    "basic.to_if_alone_timeout_milliseconds": 200,
+                                    "basic.to_if_held_down_threshold_milliseconds": 240
                                 },
-                                "parameters": { "basic.to_if_held_down_threshold_milliseconds": 240 },
-                                "to": [
-                                    {
-                                        "key_code": "left_shift",
-                                        "lazy": true
-                                    }
-                                ],
+                                "to_if_alone": [{ "key_code": "w" }],
                                 "to_if_held_down": [
                                     {
                                         "key_code": "q",
