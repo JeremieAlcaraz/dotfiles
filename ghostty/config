@@ -3,7 +3,13 @@ macos-hidden = always
 # `tabs` peut perturber le quick terminal sur macOS.
 # On garde un style simple/stable pour le toggle show/hide.
 macos-titlebar-style = hidden
-initial-window = false
+# Open a window on app launch. With `false`, Ghostty can start with no terminal
+# window, which makes tmux auto-attach workflows feel broken.
+initial-window = true
+
+# Re-attach to the most recent existing tmux session on Ghostty launch.
+# If no tmux server/session exists, create the default `main` session.
+command = /etc/profiles/per-user/jeremiealcaraz/bin/zsh -l -c 'exec /opt/homebrew/bin/tmux attach-session || exec /opt/homebrew/bin/tmux new-session -s main'
 
 font-family = MesloLGS Nerd Font Mono
 font-size = 19
