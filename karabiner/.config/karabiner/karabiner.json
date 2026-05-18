@@ -574,6 +574,7 @@
                         ]
                     },
                     {
+                        "enabled": false,
                         "manipulators": [
                             {
                                 "description": "Caps Lock tap -> Escape, hold -> Hyper (Cmd+Ctrl+Option+Shift)",
