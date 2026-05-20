@@ -7,9 +7,10 @@ macos-titlebar-style = hidden
 # window, which makes tmux auto-attach workflows feel broken.
 initial-window = true
 
-# Re-attach to the most recent existing tmux session on Ghostty launch.
-# If no tmux server/session exists, create the default `main` session.
-command = /etc/profiles/per-user/jeremiealcaraz/bin/zsh -l -c 'exec /opt/homebrew/bin/tmux attach-session || exec /opt/homebrew/bin/tmux new-session -s main'
+# Start/attach tmux and force robust restore on fresh server start.
+# The wrapper uses tmux-assistant-resurrect's restore-last-good.sh so reopening
+# Ghostty after a tmux crash restores the previous layout and Pi sessions.
+command = /etc/profiles/per-user/jeremiealcaraz/bin/zsh -l -c 'exec ~/dotfiles/tmux/scripts/ghostty-tmux-entry.sh'
 
 font-family = MesloLGS Nerd Font Mono
 font-size = 19

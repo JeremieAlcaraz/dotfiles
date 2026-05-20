@@ -1,0 +1,1 @@
+~/dotfiles/scripts/tmux-hook-log.sh
