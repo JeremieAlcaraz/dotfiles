@@ -4,17 +4,61 @@
             "complex_modifications": {
                 "rules": [
                     {
+                        "description": "Caps Lock tap -> Escape, hold -> Hyper (Cmd+Ctrl+Option+Shift) [Karabiner authoritative]",
+                        "manipulators": [
+                            {
+                                "type": "basic",
+                                "from": {
+                                    "key_code": "caps_lock",
+                                    "modifiers": {
+                                        "optional": [
+                                            "any"
+                                        ]
+                                    }
+                                },
+                                "parameters": {
+                                    "basic.to_if_alone_timeout_milliseconds": 200,
+                                    "basic.to_if_held_down_threshold_milliseconds": 100
+                                },
+                                "to": [
+                                    {
+                                        "key_code": "left_shift",
+                                        "modifiers": [
+                                            "left_command",
+                                            "left_control",
+                                            "left_option"
+                                        ]
+                                    }
+                                ],
+                                "to_if_alone": [
+                                    {
+                                        "key_code": "escape"
+                                    }
+                                ]
+                            }
+                        ]
+                    },
+                    {
                         "description": "Désactiver Option+Shift+O (Ø) globalement",
                         "manipulators": [
                             {
                                 "from": {
                                     "key_code": "o",
                                     "modifiers": {
-                                        "mandatory": ["option", "shift"],
-                                        "optional": ["any"]
+                                        "mandatory": [
+                                            "option",
+                                            "shift"
+                                        ],
+                                        "optional": [
+                                            "any"
+                                        ]
                                     }
                                 },
-                                "to": [{ "key_code": "vk_none" }],
+                                "to": [
+                                    {
+                                        "key_code": "vk_none"
+                                    }
+                                ],
                                 "type": "basic"
                             }
                         ]
@@ -23,113 +67,27 @@
                         "description": "Z tap -> z, hold -> Ctrl+A (prefix tmux)",
                         "manipulators": [
                             {
-                                "from": { "key_code": "w" },
+                                "from": {
+                                    "key_code": "w"
+                                },
                                 "parameters": {
                                     "basic.to_if_alone_timeout_milliseconds": 200,
                                     "basic.to_if_held_down_threshold_milliseconds": 240
                                 },
-                                "to_if_alone": [{ "key_code": "w" }],
+                                "to_if_alone": [
+                                    {
+                                        "key_code": "w"
+                                    }
+                                ],
                                 "to_if_held_down": [
                                     {
                                         "key_code": "q",
-                                        "modifiers": ["left_control"],
+                                        "modifiers": [
+                                            "left_control"
+                                        ],
                                         "repeat": false
                                     }
                                 ],
-                                "type": "basic"
-                            }
-                        ]
-                    },
-                    {
-                        "description": "Aero split picker global (Cmd+Ctrl+Option+Arrows via Hammerspoon)",
-                        "enabled": false,
-                        "manipulators": [
-                            {
-                                "from": {
-                                    "key_code": "left_arrow",
-                                    "modifiers": {
-                                        "mandatory": ["command", "control", "option"],
-                                        "optional": ["any"]
-                                    }
-                                },
-                                "to": [{ "shell_command": "/opt/homebrew/bin/hs -c \"AeroSplitPicker('left')\"" }],
-                                "type": "basic"
-                            },
-                            {
-                                "from": {
-                                    "key_code": "right_arrow",
-                                    "modifiers": {
-                                        "mandatory": ["command", "control", "option"],
-                                        "optional": ["any"]
-                                    }
-                                },
-                                "to": [{ "shell_command": "/opt/homebrew/bin/hs -c \"AeroSplitPicker('right')\"" }],
-                                "type": "basic"
-                            },
-                            {
-                                "from": {
-                                    "key_code": "up_arrow",
-                                    "modifiers": {
-                                        "mandatory": ["command", "control", "option"],
-                                        "optional": ["any"]
-                                    }
-                                },
-                                "to": [{ "shell_command": "/opt/homebrew/bin/hs -c \"AeroSplitPicker('up')\"" }],
-                                "type": "basic"
-                            },
-                            {
-                                "from": {
-                                    "key_code": "down_arrow",
-                                    "modifiers": {
-                                        "mandatory": ["command", "control", "option"],
-                                        "optional": ["any"]
-                                    }
-                                },
-                                "to": [{ "shell_command": "/opt/homebrew/bin/hs -c \"AeroSplitPicker('down')\"" }],
-                                "type": "basic"
-                            },
-                            {
-                                "from": {
-                                    "key_code": "h",
-                                    "modifiers": {
-                                        "mandatory": ["command", "control", "option"],
-                                        "optional": ["any"]
-                                    }
-                                },
-                                "to": [{ "shell_command": "/opt/homebrew/bin/hs -c \"AeroSplitPicker('left')\"" }],
-                                "type": "basic"
-                            },
-                            {
-                                "from": {
-                                    "key_code": "l",
-                                    "modifiers": {
-                                        "mandatory": ["command", "control", "option"],
-                                        "optional": ["any"]
-                                    }
-                                },
-                                "to": [{ "shell_command": "/opt/homebrew/bin/hs -c \"AeroSplitPicker('right')\"" }],
-                                "type": "basic"
-                            },
-                            {
-                                "from": {
-                                    "key_code": "k",
-                                    "modifiers": {
-                                        "mandatory": ["command", "control", "option"],
-                                        "optional": ["any"]
-                                    }
-                                },
-                                "to": [{ "shell_command": "/opt/homebrew/bin/hs -c \"AeroSplitPicker('up')\"" }],
-                                "type": "basic"
-                            },
-                            {
-                                "from": {
-                                    "key_code": "j",
-                                    "modifiers": {
-                                        "mandatory": ["command", "control", "option"],
-                                        "optional": ["any"]
-                                    }
-                                },
-                                "to": [{ "shell_command": "/opt/homebrew/bin/hs -c \"AeroSplitPicker('down')\"" }],
                                 "type": "basic"
                             }
                         ]
@@ -141,31 +99,66 @@
                             {
                                 "from": {
                                     "key_code": "left_shift",
-                                    "modifiers": { "optional": ["any"] }
+                                    "modifiers": {
+                                        "optional": [
+                                            "any"
+                                        ]
+                                    }
                                 },
-                                "to": [{ "key_code": "left_shift" }],
-                                "to_if_alone": [{ "key_code": "5" }],
+                                "to": [
+                                    {
+                                        "key_code": "left_shift"
+                                    }
+                                ],
+                                "to_if_alone": [
+                                    {
+                                        "key_code": "5"
+                                    }
+                                ],
                                 "type": "basic"
                             },
                             {
                                 "from": {
                                     "key_code": "right_shift",
-                                    "modifiers": { "optional": ["any"] }
+                                    "modifiers": {
+                                        "optional": [
+                                            "any"
+                                        ]
+                                    }
                                 },
-                                "to": [{ "key_code": "right_shift" }],
-                                "to_if_alone": [{ "key_code": "hyphen" }],
+                                "to": [
+                                    {
+                                        "key_code": "right_shift"
+                                    }
+                                ],
+                                "to_if_alone": [
+                                    {
+                                        "key_code": "hyphen"
+                                    }
+                                ],
                                 "type": "basic"
                             },
                             {
                                 "from": {
                                     "key_code": "left_gui",
-                                    "modifiers": { "optional": ["any"] }
+                                    "modifiers": {
+                                        "optional": [
+                                            "any"
+                                        ]
+                                    }
                                 },
-                                "to": [{ "key_code": "left_gui" }],
+                                "to": [
+                                    {
+                                        "key_code": "left_gui"
+                                    }
+                                ],
                                 "to_if_alone": [
                                     {
                                         "key_code": "5",
-                                        "modifiers": ["left_shift", "left_option"]
+                                        "modifiers": [
+                                            "left_shift",
+                                            "left_option"
+                                        ]
                                     }
                                 ],
                                 "type": "basic"
@@ -173,13 +166,24 @@
                             {
                                 "from": {
                                     "key_code": "right_gui",
-                                    "modifiers": { "optional": ["any"] }
+                                    "modifiers": {
+                                        "optional": [
+                                            "any"
+                                        ]
+                                    }
                                 },
-                                "to": [{ "key_code": "right_gui" }],
+                                "to": [
+                                    {
+                                        "key_code": "right_gui"
+                                    }
+                                ],
                                 "to_if_alone": [
                                     {
                                         "key_code": "hyphen",
-                                        "modifiers": ["left_shift", "left_option"]
+                                        "modifiers": [
+                                            "left_shift",
+                                            "left_option"
+                                        ]
                                     }
                                 ],
                                 "type": "basic"
@@ -192,14 +196,26 @@
                             {
                                 "from": {
                                     "key_code": "right_shift",
-                                    "modifiers": { "optional": ["any"] }
+                                    "modifiers": {
+                                        "optional": [
+                                            "any"
+                                        ]
+                                    }
                                 },
                                 "parameters": {
                                     "basic.to_if_alone_timeout_milliseconds": 200,
                                     "basic.to_if_held_down_threshold_milliseconds": 200
                                 },
-                                "to": [{ "key_code": "right_shift" }],
-                                "to_if_alone": [{ "key_code": "escape" }],
+                                "to": [
+                                    {
+                                        "key_code": "right_shift"
+                                    }
+                                ],
+                                "to_if_alone": [
+                                    {
+                                        "key_code": "escape"
+                                    }
+                                ],
                                 "type": "basic"
                             }
                         ]
@@ -218,12 +234,19 @@
                                 ],
                                 "from": {
                                     "key_code": "right_shift",
-                                    "modifiers": { "optional": ["any"] }
+                                    "modifiers": {
+                                        "optional": [
+                                            "any"
+                                        ]
+                                    }
                                 },
                                 "to": [
                                     {
                                         "key_code": "f",
-                                        "modifiers": ["left_command", "left_control"]
+                                        "modifiers": [
+                                            "left_command",
+                                            "left_control"
+                                        ]
                                     },
                                     {
                                         "set_variable": {
@@ -237,10 +260,20 @@
                             {
                                 "from": {
                                     "key_code": "right_shift",
-                                    "modifiers": { "optional": ["any"] }
+                                    "modifiers": {
+                                        "optional": [
+                                            "any"
+                                        ]
+                                    }
                                 },
-                                "parameters": { "basic.to_delayed_action_delay_milliseconds": 300 },
-                                "to": [{ "key_code": "right_shift" }],
+                                "parameters": {
+                                    "basic.to_delayed_action_delay_milliseconds": 300
+                                },
+                                "to": [
+                                    {
+                                        "key_code": "right_shift"
+                                    }
+                                ],
                                 "to_delayed_action": {
                                     "to_if_canceled": [
                                         {
@@ -286,7 +319,11 @@
                                 ],
                                 "from": {
                                     "key_code": "return_or_enter",
-                                    "modifiers": { "mandatory": ["command"] }
+                                    "modifiers": {
+                                        "mandatory": [
+                                            "command"
+                                        ]
+                                    }
                                 },
                                 "type": "basic"
                             }
@@ -299,12 +336,18 @@
                             {
                                 "from": {
                                     "key_code": "left_shift",
-                                    "modifiers": { "optional": ["any"] }
+                                    "modifiers": {
+                                        "optional": [
+                                            "any"
+                                        ]
+                                    }
                                 },
                                 "to": [
                                     {
                                         "key_code": "left_shift",
-                                        "modifiers": ["left_command"]
+                                        "modifiers": [
+                                            "left_command"
+                                        ]
                                     }
                                 ],
                                 "type": "basic"
@@ -317,16 +360,26 @@
                             {
                                 "from": {
                                     "simultaneous": [
-                                        { "key_code": "j" },
-                                        { "key_code": "k" }
+                                        {
+                                            "key_code": "j"
+                                        },
+                                        {
+                                            "key_code": "k"
+                                        }
                                     ],
                                     "simultaneous_options": {
                                         "key_down_order": "insensitive",
                                         "key_up_order": "insensitive"
                                     }
                                 },
-                                "parameters": { "basic.simultaneous_threshold_milliseconds": 200 },
-                                "to": [{ "key_code": "escape" }],
+                                "parameters": {
+                                    "basic.simultaneous_threshold_milliseconds": 200
+                                },
+                                "to": [
+                                    {
+                                        "key_code": "escape"
+                                    }
+                                ],
                                 "type": "basic"
                             }
                         ]
@@ -338,19 +391,28 @@
                             {
                                 "from": {
                                     "simultaneous": [
-                                        { "key_code": "j" },
-                                        { "key_code": "l" }
+                                        {
+                                            "key_code": "j"
+                                        },
+                                        {
+                                            "key_code": "l"
+                                        }
                                     ],
                                     "simultaneous_options": {
                                         "key_down_order": "insensitive",
                                         "key_up_order": "insensitive"
                                     }
                                 },
-                                "parameters": { "basic.simultaneous_threshold_milliseconds": 200 },
+                                "parameters": {
+                                    "basic.simultaneous_threshold_milliseconds": 200
+                                },
                                 "to": [
                                     {
                                         "key_code": "j",
-                                        "modifiers": ["left_control", "left_shift"]
+                                        "modifiers": [
+                                            "left_control",
+                                            "left_shift"
+                                        ]
                                     }
                                 ],
                                 "type": "basic"
@@ -364,19 +426,28 @@
                             {
                                 "from": {
                                     "simultaneous": [
-                                        { "key_code": "j" },
-                                        { "key_code": "h" }
+                                        {
+                                            "key_code": "j"
+                                        },
+                                        {
+                                            "key_code": "h"
+                                        }
                                     ],
                                     "simultaneous_options": {
                                         "key_down_order": "insensitive",
                                         "key_up_order": "insensitive"
                                     }
                                 },
-                                "parameters": { "basic.simultaneous_threshold_milliseconds": 200 },
+                                "parameters": {
+                                    "basic.simultaneous_threshold_milliseconds": 200
+                                },
                                 "to": [
                                     {
                                         "key_code": "k",
-                                        "modifiers": ["left_control", "left_shift"]
+                                        "modifiers": [
+                                            "left_control",
+                                            "left_shift"
+                                        ]
                                     }
                                 ],
                                 "type": "basic"
@@ -397,7 +468,11 @@
                                 ],
                                 "from": {
                                     "key_code": "j",
-                                    "modifiers": { "optional": ["any"] }
+                                    "modifiers": {
+                                        "optional": [
+                                            "any"
+                                        ]
+                                    }
                                 },
                                 "to": [
                                     {
@@ -408,7 +483,11 @@
                                     },
                                     {
                                         "key_code": "0",
-                                        "modifiers": ["left_control", "left_option", "left_command"]
+                                        "modifiers": [
+                                            "left_control",
+                                            "left_option",
+                                            "left_command"
+                                        ]
                                     }
                                 ],
                                 "type": "basic"
@@ -416,9 +495,15 @@
                             {
                                 "from": {
                                     "key_code": "j",
-                                    "modifiers": { "optional": ["any"] }
+                                    "modifiers": {
+                                        "optional": [
+                                            "any"
+                                        ]
+                                    }
                                 },
-                                "parameters": { "basic.to_delayed_action_delay_milliseconds": 200 },
+                                "parameters": {
+                                    "basic.to_delayed_action_delay_milliseconds": 200
+                                },
                                 "to": [
                                     {
                                         "set_variable": {
@@ -475,15 +560,26 @@
                             {
                                 "from": {
                                     "key_code": "tab",
-                                    "modifiers": { "optional": ["any"] }
+                                    "modifiers": {
+                                        "optional": [
+                                            "any"
+                                        ]
+                                    }
                                 },
                                 "to": [
                                     {
                                         "key_code": "left_command",
-                                        "modifiers": ["left_option", "left_control"]
+                                        "modifiers": [
+                                            "left_option",
+                                            "left_control"
+                                        ]
                                     }
                                 ],
-                                "to_if_alone": [{ "key_code": "tab" }],
+                                "to_if_alone": [
+                                    {
+                                        "key_code": "tab"
+                                    }
+                                ],
                                 "type": "basic"
                             }
                         ]
@@ -494,31 +590,15 @@
                             {
                                 "from": {
                                     "key_code": "non_us_backslash",
-                                    "modifiers": { "optional": ["any"] }
-                                },
-                                "to": [{ "key_code": "grave_accent_and_tilde" }],
-                                "type": "basic"
-                            },
-                            {
-                                "from": {
-                                    "key_code": "grave_accent_and_tilde",
-                                    "modifiers": { "optional": ["any"] }
-                                },
-                                "to": [{ "key_code": "non_us_backslash" }],
-                                "type": "basic"
-                            },
-                            {
-                                "from": {
-                                    "key_code": "non_us_backslash",
                                     "modifiers": {
-                                        "mandatory": ["option"],
-                                        "optional": ["any"]
+                                        "optional": [
+                                            "any"
+                                        ]
                                     }
                                 },
                                 "to": [
                                     {
-                                        "key_code": "grave_accent_and_tilde",
-                                        "modifiers": ["option"]
+                                        "key_code": "grave_accent_and_tilde"
                                     }
                                 ],
                                 "type": "basic"
@@ -527,14 +607,14 @@
                                 "from": {
                                     "key_code": "grave_accent_and_tilde",
                                     "modifiers": {
-                                        "mandatory": ["option"],
-                                        "optional": ["any"]
+                                        "optional": [
+                                            "any"
+                                        ]
                                     }
                                 },
                                 "to": [
                                     {
-                                        "key_code": "non_us_backslash",
-                                        "modifiers": ["option"]
+                                        "key_code": "non_us_backslash"
                                     }
                                 ],
                                 "type": "basic"
@@ -543,14 +623,20 @@
                                 "from": {
                                     "key_code": "non_us_backslash",
                                     "modifiers": {
-                                        "mandatory": ["shift", "option"],
-                                        "optional": ["any"]
+                                        "mandatory": [
+                                            "option"
+                                        ],
+                                        "optional": [
+                                            "any"
+                                        ]
                                     }
                                 },
                                 "to": [
                                     {
                                         "key_code": "grave_accent_and_tilde",
-                                        "modifiers": ["shift", "option"]
+                                        "modifiers": [
+                                            "option"
+                                        ]
                                     }
                                 ],
                                 "type": "basic"
@@ -559,39 +645,68 @@
                                 "from": {
                                     "key_code": "grave_accent_and_tilde",
                                     "modifiers": {
-                                        "mandatory": ["shift", "option"],
-                                        "optional": ["any"]
+                                        "mandatory": [
+                                            "option"
+                                        ],
+                                        "optional": [
+                                            "any"
+                                        ]
                                     }
                                 },
                                 "to": [
                                     {
                                         "key_code": "non_us_backslash",
-                                        "modifiers": ["shift", "option"]
+                                        "modifiers": [
+                                            "option"
+                                        ]
                                     }
                                 ],
                                 "type": "basic"
-                            }
-                        ]
-                    },
-                    {
-                        "enabled": false,
-                        "manipulators": [
+                            },
                             {
-                                "description": "Caps Lock tap -> Escape, hold -> Hyper (Cmd+Ctrl+Option+Shift)",
                                 "from": {
-                                    "key_code": "caps_lock",
-                                    "modifiers": { "optional": ["any"] }
+                                    "key_code": "non_us_backslash",
+                                    "modifiers": {
+                                        "mandatory": [
+                                            "shift",
+                                            "option"
+                                        ],
+                                        "optional": [
+                                            "any"
+                                        ]
+                                    }
                                 },
-                                "parameters": {
-                                    "basic.to_if_alone_timeout_milliseconds": 200,
-                                    "basic.to_if_held_down_threshold_milliseconds": 200
-                                },
-                                "to": [{ "key_code": "vk_none" }],
-                                "to_if_alone": [{ "key_code": "escape" }],
-                                "to_if_held_down": [
+                                "to": [
                                     {
-                                        "key_code": "left_shift",
-                                        "modifiers": ["left_command", "left_control", "left_option"]
+                                        "key_code": "grave_accent_and_tilde",
+                                        "modifiers": [
+                                            "shift",
+                                            "option"
+                                        ]
+                                    }
+                                ],
+                                "type": "basic"
+                            },
+                            {
+                                "from": {
+                                    "key_code": "grave_accent_and_tilde",
+                                    "modifiers": {
+                                        "mandatory": [
+                                            "shift",
+                                            "option"
+                                        ],
+                                        "optional": [
+                                            "any"
+                                        ]
+                                    }
+                                },
+                                "to": [
+                                    {
+                                        "key_code": "non_us_backslash",
+                                        "modifiers": [
+                                            "shift",
+                                            "option"
+                                        ]
                                     }
                                 ],
                                 "type": "basic"
@@ -602,7 +717,9 @@
             },
             "name": "Default profile",
             "selected": true,
-            "virtual_hid_keyboard": { "keyboard_type_v2": "iso" }
+            "virtual_hid_keyboard": {
+                "keyboard_type_v2": "iso"
+            }
         }
     ]
 }

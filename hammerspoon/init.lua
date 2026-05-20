@@ -73,12 +73,25 @@ Install:andUse("FinderWeztermNvim", {
 	start = true,
 })
 
--- TextConverter  (⌃⇧L)
+-- TextConverter  (Hyper+K)
 Install:andUse("TextConverter", {
 	repo = "local", -- <- important !
 	hotkeys = { convert = { { "ctrl", "shift", "alt", "cmd" }, "K" } },
 	start = true,
 })
+
+-- Fallback bas niveau pour Hyper+K: évite les conflits de global shortcuts
+-- Raycast/Karabiner/autres apps qui peuvent réserver la combinaison avant hs.hotkey.
+_G.textConverterHyperKEventtap = hs.eventtap.new({ hs.eventtap.event.types.keyDown }, function(event)
+	local flags = event:getFlags()
+	local keyCode = event:getKeyCode()
+	local isHyper = flags.cmd and flags.alt and flags.ctrl and flags.shift
+	if isHyper and keyCode == hs.keycodes.map.k and spoon.TextConverter then
+		spoon.TextConverter:convertMultilineToSingleline()
+		return true
+	end
+	return false
+end):start()
 
 -- jcode launcher (⌘⇧J)
 hs.hotkey.bind({ "cmd", "shift" }, "J", function()
