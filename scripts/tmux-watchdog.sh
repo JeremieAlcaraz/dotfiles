@@ -62,23 +62,19 @@ while true; do
       echo "$hash" > "$LAST_HASH_FILE"
     fi
 
-    # Independent safety net: force a serialized tmux-resurrect save every 2 minutes.
-    # Use the same resurrect dir as the main config and the safe wrapper; calling
-    # upstream save.sh directly races with continuum and can create state-only files.
+    # Independent safety net: force tmux-resurrect save every 2 minutes if available.
     now_s=$(date +%s)
     last_save=$(cat "$LAST_SAVE_FILE" 2>/dev/null || echo 0)
-    save_script="$HOME/.config/tmux/scripts/tmux-resurrect-save-safe.sh"
-    resurrect_dir="$HOME/.tmux/resurrect"
-    if [ $((now_s - last_save)) -ge 120 ] && [ -x "$save_script" ]; then
-      prev_last="$(readlink "$resurrect_dir/last" 2>/dev/null || true)"
-      "$save_script" quiet >/dev/null 2>&1
-      new_last="$(readlink "$resurrect_dir/last" 2>/dev/null || true)"
-      new_file="$resurrect_dir/$new_last"
+    if [ $((now_s - last_save)) -ge 120 ] && [ -x "$HOME/.config/tmux/plugins/tmux-resurrect/scripts/save.sh" ]; then
+      prev_last="$(readlink "$HOME/.local/share/tmux/resurrect/last" 2>/dev/null || true)"
+      "$HOME/.config/tmux/plugins/tmux-resurrect/scripts/save.sh" quiet >/dev/null 2>&1
+      new_last="$(readlink "$HOME/.local/share/tmux/resurrect/last" 2>/dev/null || true)"
+      new_file="$HOME/.local/share/tmux/resurrect/$new_last"
       if [ -f "$new_file" ] && grep -q '^window	' "$new_file" && grep -q '^pane	' "$new_file"; then
         echo "$now_s" > "$LAST_SAVE_FILE"
         log "RESURRECT_SAVE_OK file=$new_last"
       else
-        [ -n "$prev_last" ] && ln -sfn "$prev_last" "$resurrect_dir/last"
+        [ -n "$prev_last" ] && ln -sfn "$prev_last" "$HOME/.local/share/tmux/resurrect/last"
         echo "$now_s" > "$LAST_SAVE_FILE"
         log "RESURRECT_SAVE_BAD file=${new_last:-none} restored_last=${prev_last:-none}"
       fi
