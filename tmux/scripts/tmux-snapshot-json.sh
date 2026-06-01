@@ -6,6 +6,7 @@ set -euo pipefail
 
 STATE_DIR="${TMUX_SNAPSHOT_DIR:-$HOME/.local/state/tmux/snapshots}"
 DENY_REGEX="${TMUX_SNAPSHOT_DENY_REGEX:-^(__ghostty_restore_bootstrap|ghosttest|mintest|ghost-|demo$)}"
+TMUX_BIN_STR="${TMUX_BIN:-tmux}"
 QUIET=0
 if [ "${1:-}" = "--quiet" ]; then
   QUIET=1
@@ -23,23 +24,25 @@ cleanup() {
 }
 trap cleanup EXIT INT TERM
 
-python3 - "$TMP_FILE" "$TS_UTC" "$DENY_REGEX" <<'PY'
+python3 - "$TMP_FILE" "$TS_UTC" "$DENY_REGEX" "$TMUX_BIN_STR" <<'PY'
 import json
 import os
 import re
+import shlex
 import subprocess
 import sys
 
-out_path, timestamp, deny_regex = sys.argv[1:4]
+out_path, timestamp, deny_regex, tmux_bin_str = sys.argv[1:5]
 try:
     deny = re.compile(deny_regex) if deny_regex else None
 except re.error as exc:
     raise SystemExit(f"invalid TMUX_SNAPSHOT_DENY_REGEX: {exc}")
 
 US = "\x1f"
+TMUX_CMD = shlex.split(tmux_bin_str) or ["tmux"]
 
 def tmux(*args, check=True):
-    proc = subprocess.run(["tmux", *args], text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    proc = subprocess.run([*TMUX_CMD, *args], text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     if check and proc.returncode != 0:
         raise SystemExit(proc.stderr.strip() or f"tmux {' '.join(args)} failed")
     return proc.stdout.rstrip("\n")
