@@ -4,7 +4,8 @@
 # existing tmux objects.
 set -euo pipefail
 
-SNAPSHOT="${TMUX_SNAPSHOT_FILE:-$HOME/.local/state/tmux/snapshots/latest.json}"
+SNAPSHOT_DIR="${TMUX_SNAPSHOT_DIR:-$HOME/.local/state/tmux/snapshots}"
+SNAPSHOT="${TMUX_SNAPSHOT_FILE:-$SNAPSHOT_DIR/latest.json}"
 MODE="dry-run"
 SESSION_FILTER=""
 DEDUPE_BY_CWD=0
@@ -12,7 +13,7 @@ TMUX_BIN_STR="${TMUX_BIN:-tmux}"
 
 usage() {
   cat <<'EOF'
-Usage: tmux-restore-from-json.sh [--dry-run|--apply] [--snapshot PATH] [--session NAME] [--dedupe-by-cwd]
+Usage: tmux-restore-from-json.sh [--dry-run|--apply] [--snapshot PATH|--last-good] [--session NAME] [--dedupe-by-cwd]
 
 Additively recreate missing tmux sessions/windows from a JSON snapshot produced by
  tmux-snapshot-json.sh. Existing windows are not modified or removed.
@@ -21,6 +22,7 @@ Options:
   --dry-run       Print planned actions without changing tmux (default)
   --apply         Create missing sessions/windows
   --snapshot PATH Read this snapshot instead of ~/.local/state/tmux/snapshots/latest.json
+  --last-good     Restore from ~/.local/state/tmux/snapshots/last-good.json
   --session NAME  Restore only one session
   --dedupe-by-cwd Also skip windows when any live window in the same session has the same cwd
   -h, --help      Show this help
@@ -32,6 +34,7 @@ while [ "$#" -gt 0 ]; do
     --dry-run) MODE="dry-run" ;;
     --apply) MODE="apply" ;;
     --snapshot) SNAPSHOT="${2:?--snapshot requires a path}"; shift ;;
+    --last-good) SNAPSHOT="$SNAPSHOT_DIR/last-good.json" ;;
     --session) SESSION_FILTER="${2:?--session requires a name}"; shift ;;
     --dedupe-by-cwd) DEDUPE_BY_CWD=1 ;;
     -h|--help) usage; exit 0 ;;
