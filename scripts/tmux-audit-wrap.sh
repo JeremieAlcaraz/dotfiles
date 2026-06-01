@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Lightweight tmux wrapper: logs who calls tmux, especially destructive commands.
 set -u
-# Prefer the stable keg. /opt/homebrew/opt/tmux currently points at HEAD
-# next-3.7, which repeatedly crashes in copy-mode on macOS 26.1.
-REAL_TMUX="${TMUX_REAL:-/opt/homebrew/Cellar/tmux/3.6a/bin/tmux}"
+# Prefer Homebrew stable tmux. HEAD/next-3.7 repeatedly crashed in
+# copy-mode on macOS 26.1, so keep runtime calls on the stable opt link.
+REAL_TMUX="${TMUX_REAL:-/opt/homebrew/opt/tmux/bin/tmux}"
 LOG_DIR="${TMUX_AUDIT_DIR:-$HOME/.local/state/tmux-audit}"
 mkdir -p "$LOG_DIR"
 LOG="$LOG_DIR/invocations.log"
@@ -12,6 +12,17 @@ if [ -f "$LOG" ] && [ "$(wc -c < "$LOG" 2>/dev/null || echo 0)" -gt 10485760 ]; 
 fi
 
 now() { date '+%Y-%m-%d %H:%M:%S%z'; }
+
+version="$($REAL_TMUX -V 2>/dev/null || true)"
+case "$version" in
+  *next*|*HEAD*)
+    printf '[%s] refusing unstable tmux runtime=%q real_tmux=%q args=' "$(now)" "$version" "$REAL_TMUX" >> "$LOG"
+    printf '%q ' "$@" >> "$LOG"
+    printf '\n' >> "$LOG"
+    printf 'Refusing unstable tmux runtime: %s (%s)\n' "$version" "$REAL_TMUX" >&2
+    exit 1
+    ;;
+esac
 cmd="${1:-}"
 interesting=0
 case "$cmd" in
