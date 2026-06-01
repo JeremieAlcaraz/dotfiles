@@ -15,6 +15,8 @@ fi
 mkdir -p "$STATE_DIR"
 TMP_FILE="$STATE_DIR/latest.json.tmp.$$"
 LATEST_FILE="$STATE_DIR/latest.json"
+LAST_GOOD_FILE="$STATE_DIR/last-good.json"
+PROMOTION_LOG="$STATE_DIR/promotion.log"
 TS_UTC="$(date -u '+%Y-%m-%dT%H:%M:%SZ')"
 STAMP="$(date -u '+%Y%m%dT%H%M%SZ')"
 HISTORY_FILE="$STATE_DIR/$STAMP.json"
@@ -166,6 +168,97 @@ python3 -m json.tool "$TMP_FILE" >/dev/null
 mv -f "$TMP_FILE" "$LATEST_FILE"
 cp -f "$LATEST_FILE" "$HISTORY_FILE"
 
+python3 - "$LATEST_FILE" "$LAST_GOOD_FILE" "$PROMOTION_LOG" "${TMUX_SNAPSHOT_PROMOTE:-auto}" <<'PY'
+import json
+import os
+import shutil
+import sys
+from datetime import datetime, timezone
+
+latest_path, last_good_path, log_path, mode = sys.argv[1:5]
+GENERIC_WINDOW_NAMES = {
+    "", "zsh", "bash", "sh", "fish", "dash", "ksh", "tcsh", "csh", "nu",
+    "node", "python", "python3", "ruby", "irb", "nvim", "vim", "vi",
+}
+
+def load(path):
+    with open(path, "r", encoding="utf-8") as fh:
+        return json.load(fh)
+
+def metrics(snapshot):
+    sessions = snapshot.get("sessions") or []
+    windows = []
+    for session in sessions:
+        windows.extend(session.get("windows") or [])
+    names = [str(window.get("name") or "") for window in windows]
+    non_generic = [name for name in names if name.lower() not in GENERIC_WINDOW_NAMES]
+    return {
+        "sessions": len(sessions),
+        "windows": len(windows),
+        "non_generic_names": len(non_generic),
+        "timestamp": snapshot.get("timestamp", ""),
+    }
+
+def log(decision, reason, new, old=None):
+    os.makedirs(os.path.dirname(log_path), exist_ok=True)
+    ts = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    old_bits = "" if old is None else f" old_sessions={old['sessions']} old_windows={old['windows']} old_non_generic={old['non_generic_names']}"
+    with open(log_path, "a", encoding="utf-8") as fh:
+        fh.write(
+            f"[{ts}] decision={decision} reason={reason} "
+            f"new_sessions={new['sessions']} new_windows={new['windows']} new_non_generic={new['non_generic_names']}"
+            f"{old_bits}\n"
+        )
+
+latest = load(latest_path)
+new = metrics(latest)
+
+if mode == "never":
+    log("skip", "disabled", new)
+    raise SystemExit(0)
+
+if mode == "force":
+    shutil.copyfile(latest_path, last_good_path)
+    log("promote", "forced", new)
+    raise SystemExit(0)
+
+if new["windows"] <= 0:
+    log("skip", "empty-snapshot", new)
+    raise SystemExit(0)
+
+if not os.path.exists(last_good_path):
+    shutil.copyfile(latest_path, last_good_path)
+    log("promote", "initial", new)
+    raise SystemExit(0)
+
+old_snapshot = load(last_good_path)
+old = metrics(old_snapshot)
+
+# Conservative degradation guard: do not let a post-crash/post-restore partial
+# state replace a richer known-good snapshot. This intentionally favors recovery
+# over tracking deliberate mass window closures; use TMUX_SNAPSHOT_PROMOTE=force
+# for intentional resets.
+min_sessions = max(1, int(old["sessions"] * 0.8))
+min_windows = max(1, int(old["windows"] * 0.8))
+min_non_generic = max(0, int(old["non_generic_names"] * 0.7))
+
+if new["sessions"] < min_sessions:
+    log("skip", "session-count-regressed", new, old)
+    raise SystemExit(0)
+if new["windows"] < min_windows:
+    log("skip", "window-count-regressed", new, old)
+    raise SystemExit(0)
+if new["non_generic_names"] < min_non_generic:
+    log("skip", "window-names-regressed", new, old)
+    raise SystemExit(0)
+
+shutil.copyfile(latest_path, last_good_path)
+log("promote", "healthy", new, old)
+PY
+
 if [ "$QUIET" -ne 1 ]; then
   printf 'tmux snapshot written: %s\n' "$LATEST_FILE"
+  if [ -f "$LAST_GOOD_FILE" ]; then
+    printf 'tmux last-good snapshot: %s\n' "$LAST_GOOD_FILE"
+  fi
 fi
