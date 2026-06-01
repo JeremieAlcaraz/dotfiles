@@ -7,10 +7,28 @@ set -euo pipefail
 STATE_DIR="${TMUX_SNAPSHOT_DIR:-$HOME/.local/state/tmux/snapshots}"
 DENY_REGEX="${TMUX_SNAPSHOT_DENY_REGEX:-^(__ghostty_restore_bootstrap|ghosttest|mintest|ghost-|demo$)}"
 TMUX_BIN_STR="${TMUX_BIN:-tmux}"
+PROMOTE_MODE="${TMUX_SNAPSHOT_PROMOTE:-auto}"
 QUIET=0
-if [ "${1:-}" = "--quiet" ]; then
-  QUIET=1
-fi
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --quiet) QUIET=1 ;;
+    --promote-force) PROMOTE_MODE="force" ;;
+    --promote-never) PROMOTE_MODE="never" ;;
+    -h|--help)
+      cat <<'EOF'
+Usage: tmux-snapshot-json.sh [--quiet] [--promote-force|--promote-never]
+
+Capture current tmux workspace to latest.json and a timestamped history file.
+By default, promote healthy snapshots to last-good.json while rejecting degraded
+post-restore states. Use --promote-force after an intentional large workspace
+reset, or --promote-never to only write latest/history.
+EOF
+      exit 0
+      ;;
+    *) echo "unknown argument: $1" >&2; exit 2 ;;
+  esac
+  shift
+done
 
 mkdir -p "$STATE_DIR"
 TMP_FILE="$STATE_DIR/latest.json.tmp.$$"
@@ -168,7 +186,7 @@ python3 -m json.tool "$TMP_FILE" >/dev/null
 mv -f "$TMP_FILE" "$LATEST_FILE"
 cp -f "$LATEST_FILE" "$HISTORY_FILE"
 
-python3 - "$LATEST_FILE" "$LAST_GOOD_FILE" "$PROMOTION_LOG" "${TMUX_SNAPSHOT_PROMOTE:-auto}" <<'PY'
+python3 - "$LATEST_FILE" "$LAST_GOOD_FILE" "$PROMOTION_LOG" "$PROMOTE_MODE" <<'PY'
 import json
 import os
 import shutil
@@ -231,7 +249,18 @@ if not os.path.exists(last_good_path):
     log("promote", "initial", new)
     raise SystemExit(0)
 
-old_snapshot = load(last_good_path)
+try:
+    old_snapshot = load(last_good_path)
+except Exception as exc:
+    corrupt_path = f"{last_good_path}.corrupt-{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}"
+    try:
+        shutil.move(last_good_path, corrupt_path)
+        reason = f"last-good-corrupt-moved:{type(exc).__name__}"
+    except Exception as move_exc:
+        reason = f"last-good-corrupt-move-failed:{type(exc).__name__}:{type(move_exc).__name__}"
+    shutil.copyfile(latest_path, last_good_path)
+    log("promote", reason, new)
+    raise SystemExit(0)
 old = metrics(old_snapshot)
 
 # Conservative degradation guard: do not let a post-crash/post-restore partial
