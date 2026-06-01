@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Lightweight tmux wrapper: logs who calls tmux, especially destructive commands.
 set -u
-REAL_TMUX="${TMUX_REAL:-/opt/homebrew/opt/tmux/bin/tmux}"
+# Prefer the stable keg. /opt/homebrew/opt/tmux currently points at HEAD
+# next-3.7, which repeatedly crashes in copy-mode on macOS 26.1.
+REAL_TMUX="${TMUX_REAL:-/opt/homebrew/Cellar/tmux/3.6a/bin/tmux}"
 LOG_DIR="${TMUX_AUDIT_DIR:-$HOME/.local/state/tmux-audit}"
 mkdir -p "$LOG_DIR"
 LOG="$LOG_DIR/invocations.log"

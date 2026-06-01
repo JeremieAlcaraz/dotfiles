@@ -1,0 +1,168 @@
+#!/usr/bin/env bash
+# Capture the current tmux workspace into an independent JSON snapshot.
+# This is intentionally separate from tmux-resurrect so a resurrect state-only
+# save cannot be the only record of the live workspace.
+set -euo pipefail
+
+STATE_DIR="${TMUX_SNAPSHOT_DIR:-$HOME/.local/state/tmux/snapshots}"
+DENY_REGEX="${TMUX_SNAPSHOT_DENY_REGEX:-^(__ghostty_restore_bootstrap|ghosttest|mintest|ghost-|demo$)}"
+QUIET=0
+if [ "${1:-}" = "--quiet" ]; then
+  QUIET=1
+fi
+
+mkdir -p "$STATE_DIR"
+TMP_FILE="$STATE_DIR/latest.json.tmp.$$"
+LATEST_FILE="$STATE_DIR/latest.json"
+TS_UTC="$(date -u '+%Y-%m-%dT%H:%M:%SZ')"
+STAMP="$(date -u '+%Y%m%dT%H%M%SZ')"
+HISTORY_FILE="$STATE_DIR/$STAMP.json"
+
+cleanup() {
+  rm -f "$TMP_FILE"
+}
+trap cleanup EXIT INT TERM
+
+python3 - "$TMP_FILE" "$TS_UTC" "$DENY_REGEX" <<'PY'
+import json
+import os
+import re
+import subprocess
+import sys
+
+out_path, timestamp, deny_regex = sys.argv[1:4]
+try:
+    deny = re.compile(deny_regex) if deny_regex else None
+except re.error as exc:
+    raise SystemExit(f"invalid TMUX_SNAPSHOT_DENY_REGEX: {exc}")
+
+US = "\x1f"
+
+def tmux(*args, check=True):
+    proc = subprocess.run(["tmux", *args], text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    if check and proc.returncode != 0:
+        raise SystemExit(proc.stderr.strip() or f"tmux {' '.join(args)} failed")
+    return proc.stdout.rstrip("\n")
+
+def split_lines(raw):
+    if not raw:
+        return []
+    return raw.splitlines()
+
+def denied(name):
+    return bool(deny and deny.search(name or ""))
+
+server = {
+    "pid": tmux("display-message", "-p", "#{pid}", check=False),
+    "socket_path": tmux("display-message", "-p", "#{socket_path}", check=False),
+    "client_tty": tmux("display-message", "-p", "#{client_tty}", check=False),
+    "client_session": tmux("display-message", "-p", "#{client_session}", check=False),
+    "client_last_session": tmux("display-message", "-p", "#{client_last_session}", check=False),
+}
+
+sessions = {}
+session_fmt = US.join([
+    "#{session_name}", "#{session_id}", "#{session_windows}", "#{session_attached}",
+    "#{session_created}", "#{session_grouped}", "#{session_group}",
+])
+for line in split_lines(tmux("list-sessions", "-F", session_fmt)):
+    parts = line.split(US)
+    while len(parts) < 7:
+        parts.append("")
+    name, sid, windows, attached, created, grouped, group = parts[:7]
+    if denied(name):
+        continue
+    sessions[name] = {
+        "name": name,
+        "id": sid,
+        "window_count": int(windows or 0),
+        "attached_count": int(attached or 0),
+        "created": int(created or 0),
+        "grouped": grouped == "1",
+        "group": group,
+        "windows": [],
+    }
+
+window_fmt = US.join([
+    "#{session_name}", "#{window_index}", "#{window_id}", "#{window_name}",
+    "#{window_active}", "#{window_flags}", "#{window_layout}", "#{window_panes}",
+    "#{window_zoomed_flag}", "#{window_last_flag}",
+])
+window_by_key = {}
+for line in split_lines(tmux("list-windows", "-a", "-F", window_fmt)):
+    parts = line.split(US)
+    while len(parts) < 10:
+        parts.append("")
+    sess, index, wid, name, active, flags, layout, panes, zoomed, last = parts[:10]
+    if sess not in sessions:
+        continue
+    win = {
+        "index": int(index or 0),
+        "id": wid,
+        "name": name,
+        "active": active == "1",
+        "flags": flags,
+        "layout": layout,
+        "pane_count": int(panes or 0),
+        "zoomed": zoomed == "1",
+        "last": last == "1",
+        "panes": [],
+    }
+    sessions[sess]["windows"].append(win)
+    window_by_key[(sess, index)] = win
+
+pane_fmt = US.join([
+    "#{session_name}", "#{window_index}", "#{pane_index}", "#{pane_id}",
+    "#{pane_active}", "#{pane_current_path}", "#{pane_current_command}",
+    "#{pane_pid}", "#{pane_title}", "#{pane_dead}", "#{history_size}",
+    "#{cursor_x}", "#{cursor_y}",
+])
+for line in split_lines(tmux("list-panes", "-a", "-F", pane_fmt)):
+    parts = line.split(US)
+    while len(parts) < 13:
+        parts.append("")
+    sess, win_index, pane_index, pane_id, active, cwd, command, pid, title, dead, history, cx, cy = parts[:13]
+    win = window_by_key.get((sess, win_index))
+    if not win:
+        continue
+    win["panes"].append({
+        "index": int(pane_index or 0),
+        "id": pane_id,
+        "active": active == "1",
+        "cwd": cwd,
+        "command": command,
+        "pid": int(pid or 0),
+        "title": title,
+        "dead": dead == "1",
+        "history_size": int(history or 0),
+        "cursor": {"x": int(cx or 0), "y": int(cy or 0)},
+    })
+
+for session in sessions.values():
+    session["windows"].sort(key=lambda w: w["index"])
+    for window in session["windows"]:
+        window["panes"].sort(key=lambda p: p["index"])
+
+snapshot = {
+    "version": 1,
+    "timestamp": timestamp,
+    "reason": os.environ.get("TMUX_SNAPSHOT_REASON", "manual"),
+    "server": server,
+    "deny_regex": deny_regex,
+    "sessions": sorted(sessions.values(), key=lambda s: s["name"]),
+}
+
+with open(out_path, "w", encoding="utf-8") as fh:
+    json.dump(snapshot, fh, indent=2, sort_keys=True)
+    fh.write("\n")
+PY
+
+# Validate before publishing. `python -m json.tool` keeps the script independent
+# from jq, while tests can still use jq for convenience.
+python3 -m json.tool "$TMP_FILE" >/dev/null
+mv -f "$TMP_FILE" "$LATEST_FILE"
+cp -f "$LATEST_FILE" "$HISTORY_FILE"
+
+if [ "$QUIET" -ne 1 ]; then
+  printf 'tmux snapshot written: %s\n' "$LATEST_FILE"
+fi

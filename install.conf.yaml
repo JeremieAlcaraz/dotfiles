@@ -26,8 +26,14 @@
     ~/.config/tmux/scripts/ghostty-tmux-entry.sh: tmux/scripts/ghostty-tmux-entry.sh
     ~/.config/tmux/scripts/sesh-window-popup.sh: tmux/scripts/sesh-window-popup.sh
     ~/.config/tmux/scripts/tmux-hook-log.sh: tmux/scripts/tmux-hook-log.sh
+    ~/.config/tmux/scripts/tmux-snapshot-hook.sh: tmux/scripts/tmux-snapshot-hook.sh
+    ~/.config/tmux/scripts/tmux-snapshot-json.sh: tmux/scripts/tmux-snapshot-json.sh
+    ~/.config/tmux/scripts/tmux-notify.sh: tmux/scripts/tmux-notify.sh
     ~/.config/tmux/scripts/tmux-resurrect-save-safe.sh:
       path: tmux/scripts/tmux-resurrect-save-safe.sh
+      force: true
+    ~/.config/tmux/notify.env:
+      path: tmux/notify.env
       force: true
     ~/.config/yazi/yazi.toml: yazi/yazi.toml
     ~/.config/yazi/keymap.toml: yazi/keymap.toml
