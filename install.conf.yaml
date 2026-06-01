@@ -29,6 +29,7 @@
     ~/.config/tmux/scripts/tmux-snapshot-hook.sh: tmux/scripts/tmux-snapshot-hook.sh
     ~/.config/tmux/scripts/tmux-snapshot-json.sh: tmux/scripts/tmux-snapshot-json.sh
     ~/.config/tmux/scripts/tmux-notify.sh: tmux/scripts/tmux-notify.sh
+    ~/.config/tmux/scripts/tmux-restore-from-json.sh: tmux/scripts/tmux-restore-from-json.sh
     ~/.config/tmux/scripts/tmux-resurrect-save-safe.sh:
       path: tmux/scripts/tmux-resurrect-save-safe.sh
       force: true
