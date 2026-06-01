@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Persistent tmux watchdog: records server lifecycle, state snapshots, and nearby macOS logs when tmux disappears.
 set -u
-REAL_TMUX="${TMUX_REAL:-/opt/homebrew/Cellar/tmux/3.6a/bin/tmux}"
+REAL_TMUX="${TMUX_REAL:-/opt/homebrew/opt/tmux/bin/tmux}"
 LOG_DIR="${TMUX_AUDIT_DIR:-$HOME/.local/state/tmux-audit}"
 mkdir -p "$LOG_DIR"
 EVENTS="$LOG_DIR/watchdog.log"

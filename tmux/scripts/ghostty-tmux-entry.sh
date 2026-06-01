@@ -6,9 +6,9 @@
 
 set -u
 
-# Use the stable tmux keg. Homebrew's opt currently points at HEAD/next-3.7,
-# which repeatedly crashes in copy-mode on macOS 26.1.
-TMUX_BIN="${TMUX_STABLE_BIN:-/opt/homebrew/Cellar/tmux/3.6a/bin/tmux}"
+# Use Homebrew stable tmux. HEAD/next-3.7 repeatedly crashes in copy-mode
+# on macOS 26.1, so avoid HEAD for runtime sessions.
+TMUX_BIN="${TMUX_STABLE_BIN:-/opt/homebrew/opt/tmux/bin/tmux}"
 BOOTSTRAP_SESSION="__ghostty_restore_bootstrap"
 DEFAULT_SESSION="main"
 PREFERRED_SESSION="work"
