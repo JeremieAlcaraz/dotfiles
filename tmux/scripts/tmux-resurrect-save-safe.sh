@@ -17,6 +17,12 @@ ALERT_THRESHOLD="${TMUX_RESURRECT_ALERT_THRESHOLD:-2}"
 ALERT_INTERVAL_SECONDS="${TMUX_RESURRECT_ALERT_INTERVAL_SECONDS:-900}"
 mkdir -p "$RESURRECT_DIR" "$STATE_DIR"
 
+# tmux replaces tabs in format output with underscores when launched from a
+# minimal non-UTF-8 environment (for example watchdog/continuum background
+# jobs). tmux-resurrect uses tab-delimited records, so force a UTF-8 ctype
+# before calling upstream save.sh.
+export LC_CTYPE="${LC_CTYPE:-UTF-8}"
+
 log() { printf '[%s] %s\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ')" "$*" >> "$LOG_FILE"; }
 resolve_link() {
   local link="$1" target
