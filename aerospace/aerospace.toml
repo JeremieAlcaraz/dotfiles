@@ -32,7 +32,7 @@ exec-on-workspace-change = [
 on-focus-changed = [
   'exec-and-forget /opt/homebrew/bin/sketchybar --trigger aerospace_focus_change FOCUSED_WORKSPACE=$AEROSPACE_FOCUSED_WORKSPACE',
   'exec-and-forget /bin/bash ~/.config/aerospace/raycast-ai-overlay.sh',
-  # Disabled: Ghostty is managed as a normal AeroSpace window on workspace 6.
+  # Disabled: Ghostty is managed as a normal AeroSpace window on workspace 4.
   # 'exec-and-forget /bin/bash ~/.config/aerospace/borders-ghostty-guard.sh',
 ]
 
@@ -146,6 +146,7 @@ alt-shift-r = ['flatten-workspace-tree', 'balance-sizes']
 alt-shift-f = 'layout floating tiling'
 alt-shift-o = 'exec-and-forget /bin/bash ~/.config/aerospace/organize-workspaces.sh'
 alt-ctrl-o = 'exec-and-forget /bin/bash ~/.config/aerospace/organize-workspaces.sh'
+alt-0 = 'exec-and-forget /bin/bash ~/.config/aerospace/organize-workspaces.sh'
 alt-shift-0 = 'exec-and-forget /bin/bash ~/.config/aerospace/organize-workspaces.sh'
 
 # See: https://nikitabobko.github.io/AeroSpace/commands#workspace
@@ -241,10 +242,10 @@ if.app-id = 'org.python.python'
 if.window-title-regex-substring = '^Kanata HUD$'
 run = 'layout floating'
 
-# Ghostty belongs on the communication/overflow workspace and is managed normally by AeroSpace.
+# Ghostty belongs on workspace 4 and is managed normally by AeroSpace.
 [[on-window-detected]]
 if.app-name-regex-substring = '^Ghostty$'
-run = 'move-node-to-workspace 6'
+run = 'move-node-to-workspace 4'
 
 # 1Password Quick Access should stay as a floating overlay (not tiled).
 # NOTE: `move-node-to-workspace --focused` is invalid in AeroSpace 0.20.x
