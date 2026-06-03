@@ -1684,7 +1684,7 @@ end
 
 ---
 
-local GHOSTTY_HUD_ENABLED = false -- Disabled: Ghostty is managed by AeroSpace on workspace 6.
+local GHOSTTY_HUD_ENABLED = false -- Disabled: Ghostty is managed by AeroSpace on workspace 4.
 
 if GHOSTTY_HUD_ENABLED then
 local GHOSTTY_APP_NAME = "Ghostty"

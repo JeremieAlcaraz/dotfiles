@@ -8,18 +8,21 @@ target_workspace_for_app() {
     "Google Chrome") echo "2" ;;
     "Notion Calendar") echo "3" ;;
     "WezTerm") echo "4" ;;
-    "Ghostty") echo "6" ;;
+    "Ghostty") echo "4" ;;
     *) echo "" ;;
   esac
 }
 
-expected_app_for_workspace() {
-  case "${1:-}" in
-    "1") echo "Chromium" ;;
-    "2") echo "Google Chrome" ;;
-    "3") echo "Notion Calendar" ;;
-    "4") echo "WezTerm" ;;
-    *) echo "" ;;
+is_expected_app_for_workspace() {
+  local workspace="${1:-}"
+  local app_name="${2:-}"
+  case "$workspace:$app_name" in
+    "1:Chromium" | \
+    "2:Google Chrome" | \
+    "3:Notion Calendar" | \
+    "4:WezTerm" | \
+    "4:Ghostty") return 0 ;;
+    *) return 1 ;;
   esac
 }
 
@@ -32,12 +35,12 @@ while IFS='|' read -r window_id workspace app_name; do
 done < <(aerospace list-windows --all --format '%{window-id}|%{workspace}|%{app-name}')
 
 # 2) Ensure workspaces 1-4 contain only their dedicated apps.
+# Workspace 4 intentionally hosts both terminal apps: WezTerm and Ghostty.
 overflow_toggle=0
 while IFS='|' read -r window_id workspace app_name; do
   case "$workspace" in
     1|2|3|4)
-      expected_app="$(expected_app_for_workspace "$workspace")"
-      if [[ "$app_name" != "$expected_app" ]]; then
+      if ! is_expected_app_for_workspace "$workspace" "$app_name"; then
         if (( overflow_toggle % 2 == 0 )); then
           dest_ws="5"
         else
