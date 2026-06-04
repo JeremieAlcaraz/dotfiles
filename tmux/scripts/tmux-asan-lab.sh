@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Start or attach a separate tmux ASAN lab server. Does not touch the normal tmux server.
 set -euo pipefail
-TMUX_ASAN_BIN="${TMUX_ASAN_BIN:-~/code/_lab/tmux-asan/build-asan/tmux}"
+TMUX_ASAN_BIN="${TMUX_ASAN_BIN:-~/code/_lab/tmux-3.6b-asan/build-asan/tmux}"
 LAB_SOCKET="${TMUX_ASAN_SOCKET:-tmux-asan-lab}"
 CONF="${TMUX_ASAN_CONF:-~/dotfiles/tmux/tmux.asan.conf}"
 LOG_DIR="${TMUX_ASAN_LOG_DIR:-$HOME/.local/state/tmux-asan}"

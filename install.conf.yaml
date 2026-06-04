@@ -33,6 +33,8 @@
     ~/.config/tmux/scripts/tmux-copy-mode-analyze.py: tmux/scripts/tmux-copy-mode-analyze.py
     ~/.config/tmux/scripts/tmux-asan-lab.sh: tmux/scripts/tmux-asan-lab.sh
     ~/.config/tmux/scripts/tmux-asan-copy-last-crash-pane.sh: tmux/scripts/tmux-asan-copy-last-crash-pane.sh
+    ~/.config/tmux/scripts/tmux-asan-repro-from-pane.sh: tmux/scripts/tmux-asan-repro-from-pane.sh
+    ~/.config/tmux/scripts/tmux-asan-realistic-lab.sh: tmux/scripts/tmux-asan-realistic-lab.sh
     ~/.config/tmux/scripts/tmux-snapshot-hook.sh: tmux/scripts/tmux-snapshot-hook.sh
     ~/.config/tmux/scripts/tmux-snapshot-json.sh: tmux/scripts/tmux-snapshot-json.sh
     ~/.config/tmux/scripts/tmux-notify.sh: tmux/scripts/tmux-notify.sh
