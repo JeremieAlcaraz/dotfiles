@@ -14,6 +14,11 @@ WINDOW_LIMIT="${TMUX_ASAN_WINDOW_LIMIT:-8}"
 WITH_PI=0
 RESET=0
 
+if [ -n "${TMUX:-}" ]; then
+  echo "Note: running from inside the normal tmux; unsetting TMUX so the isolated ASAN server can attach." >&2
+  unset TMUX
+fi
+
 for arg in "$@"; do
   case "$arg" in
     --with-pi) WITH_PI=1 ;;
@@ -62,7 +67,7 @@ manifest="$LOG_DIR/realistic-lab-$(date '+%Y%m%dT%H%M%S').tsv"
   echo -e "title\tcwd\thistory\tcmd\tpane\tsource"
   if [ -f "$COPY_LOG" ]; then
     # Parse newest first, keep one per cwd/title pair.
-    tac "$COPY_LOG" | awk '
+    tac "$COPY_LOG" | awk -v limit="$WINDOW_LIMIT" '
       /trigger=wheel/ {
         title=$0; cwd=$0; hist=$0; cmd=$0; pane=$0;
         sub(/^.* title=/, "", title); sub(/ cwd=.*$/, "", title);
@@ -71,8 +76,11 @@ manifest="$LOG_DIR/realistic-lab-$(date '+%Y%m%dT%H%M%S').tsv"
         sub(/^.* cmd=/, "", cmd); sub(/ pid=.*$/, "", cmd);
         sub(/^.* pane=/, "", pane); sub(/ history=.*$/, "", pane);
         key=title "\034" cwd;
-        if (cwd != "" && !seen[key]++) print title "\t" cwd "\t" hist "\t" cmd "\t" pane "\tcopy-log";
-      }' | head -"$WINDOW_LIMIT"
+        if (cwd != "" && !seen[key]++ && count < limit) {
+          print title "\t" cwd "\t" hist "\t" cmd "\t" pane "\tcopy-log";
+          count++;
+        }
+      }'
   fi
 } > "$manifest"
 
