@@ -2,7 +2,7 @@
 # Open an ASAN lab pane in the cwd from the last copy-mode crash log when possible.
 set -euo pipefail
 LOG="${TMUX_AUDIT_DIR:-$HOME/.local/state/tmux-audit}/copy-mode-enter.log"
-TMUX_ASAN_BIN="${TMUX_ASAN_BIN:-~/code/_lab/tmux-asan/build-asan/tmux}"
+TMUX_ASAN_BIN="${TMUX_ASAN_BIN:-~/code/_lab/tmux-3.6b-asan/build-asan/tmux}"
 LAB_SOCKET="${TMUX_ASAN_SOCKET:-tmux-asan-lab}"
 if [ ! -f "$LOG" ]; then echo "missing $LOG" >&2; exit 1; fi
 last=$(grep 'trigger=wheel' "$LOG" | tail -1)
