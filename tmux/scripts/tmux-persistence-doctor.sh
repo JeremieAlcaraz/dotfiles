@@ -72,6 +72,16 @@ else:
 PY
 }
 
+copy_mode_summary() {
+  local log="${TMUX_AUDIT_DIR:-$HOME/.local/state/tmux-audit}/copy-mode-enter.log"
+  if [ ! -f "$log" ]; then
+    info "no copy-mode entry log yet: $log"
+    return 0
+  fi
+  info "log=$log"
+  tail -24 "$log" 2>/dev/null || true
+}
+
 resurrect_summary() {
   if [ ! -d "$RESURRECT_DIR" ]; then
     info "resurrect dir missing: $RESURRECT_DIR"
@@ -146,6 +156,9 @@ history=$(run_tmux show -gv history-limit || true)
 
 hr "latest crash report"
 crash_summary
+
+hr "recent copy-mode entry attempts"
+copy_mode_summary
 
 hr "JSON snapshots"
 json_metrics "latest" "$SNAPSHOT_DIR/latest.json"
