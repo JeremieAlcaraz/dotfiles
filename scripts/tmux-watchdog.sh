@@ -9,8 +9,18 @@ STATE="$LOG_DIR/last-state.txt"
 LAST_PID_FILE="$LOG_DIR/last-pid"
 LAST_HASH_FILE="$LOG_DIR/last-state.sha256"
 LAST_SAVE_FILE="$LOG_DIR/last-resurrect-save"
+MAX_EVENT_BYTES=$((25 * 1024 * 1024))
 
-log() { printf '[%s] %s\n' "$(date '+%Y-%m-%d %H:%M:%S%z')" "$*" >> "$EVENTS"; }
+rotate_events_if_needed() {
+  if [ -f "$EVENTS" ] && [ "$(wc -c < "$EVENTS" 2>/dev/null || echo 0)" -gt "$MAX_EVENT_BYTES" ]; then
+    mv "$EVENTS" "$EVENTS.$(date '+%Y%m%dT%H%M%S').old" 2>/dev/null || true
+  fi
+}
+
+log() {
+  rotate_events_if_needed
+  printf '[%s] %s\n' "$(date '+%Y-%m-%d %H:%M:%S%z')" "$*" >> "$EVENTS"
+}
 
 snapshot() {
   {
@@ -54,7 +64,9 @@ while true; do
     fi
 
     snapshot
-    hash=$(shasum -a 256 "$STATE" | awk '{print $1}')
+    # Do not include the volatile snapshot timestamp in the state hash, or the
+    # watchdog reports STATE_CHANGED every poll even when tmux is unchanged.
+    hash=$(sed '/^# snapshot /d' "$STATE" | shasum -a 256 | awk '{print $1}')
     last_hash=$(cat "$LAST_HASH_FILE" 2>/dev/null || true)
     if [ "$hash" != "$last_hash" ]; then
       log "STATE_CHANGED hash=$hash"
