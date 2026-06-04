@@ -27,3 +27,8 @@ pi/agent/mcp-oauth/
 rclone/rclone.conf
 # Local tmux notification secrets (Telegram/ntfy tokens)
 tmux/notify.env
+
+# Beads / Dolt files (added by bd init)
+.dolt/
+*.db
+.beads-credential-key
