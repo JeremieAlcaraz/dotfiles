@@ -69,6 +69,7 @@
     ~/.config/kitty/ssh.conf: kitty/ssh.conf
     ~/.config/kitty/kittens: kitty/kittens
     ~/.config/kitty/assets: kitty/assets
+    ~/.config/kitty/scripts: kitty/scripts
 
 
     # espanso (XDG-like on macOS via symlinked app-support path)
