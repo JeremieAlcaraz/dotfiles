@@ -19,8 +19,10 @@ RESURRECT_DIR="$TMP_HOME/.tmux/resurrect"
 CONF_FILE="$TMP_DIR/tmux.conf"
 TEST_CWD_A="$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$TMP_DIR/project-a")"
 TEST_CWD_B="$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$TMP_DIR/project-b")"
+TEST_CWD_C="$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$TMP_DIR/project-c")"
 SESSION_A="$AGENT_DIR/sessions/project-a/session-a.jsonl"
 SESSION_B="$AGENT_DIR/sessions/project-b/session-b.jsonl"
+SESSION_C="$AGENT_DIR/sessions/project-c/session-c.jsonl"
 
 cleanup() {
   "$TMUX_BIN" -L "$TEST_NAME" kill-server >/dev/null 2>&1 || true
@@ -48,12 +50,16 @@ for path in "$RESURRECT_PLUGIN_DIR/scripts/save.sh" "$RESURRECT_PLUGIN_DIR/scrip
 done
 
 mkdir -p "$TMP_HOME" "$TMP_BIN" "$AGENT_DIR/runtime/active-sessions" \
-  "$(dirname "$SESSION_A")" "$(dirname "$SESSION_B")" "$TEST_CWD_A" "$TEST_CWD_B" "$RESURRECT_DIR"
+  "$(dirname "$SESSION_A")" "$(dirname "$SESSION_B")" "$(dirname "$SESSION_C")" \
+  "$TEST_CWD_A" "$TEST_CWD_B" "$TEST_CWD_C" "$RESURRECT_DIR"
 cat >"$SESSION_A" <<JSON
 {"type":"session_meta","payload":{"id":"session-a","timestamp":"2026-01-01T00:00:00.000Z","cwd":"$TEST_CWD_A"}}
 JSON
 cat >"$SESSION_B" <<JSON
 {"type":"session_meta","payload":{"id":"session-b","timestamp":"2026-01-02T00:00:00.000Z","cwd":"$TEST_CWD_B"}}
+JSON
+cat >"$SESSION_C" <<JSON
+{"type":"session_meta","payload":{"id":"session-c","timestamp":"2026-01-03T00:00:00.000Z","cwd":"$TEST_CWD_C"}}
 JSON
 
 cat >"$TMP_BIN/pi" <<'FAKEPI'
@@ -102,20 +108,24 @@ save_safe() {
   [[ -n "$last" ]] || fail "last symlink missing after save"
   assert_valid_snapshot "$RESURRECT_DIR/$last"
   assert_file "$RESURRECT_DIR/assistant-sessions.json"
-  jq -e --arg a "$SESSION_A" --arg b "$SESSION_B" '
+  jq -e --arg a "$SESSION_A" --arg b "$SESSION_B" --arg c "$SESSION_C" '
     [.sessions[] | select(.tool=="pi") | .session_id] as $ids |
-    ($ids | index($a)) and ($ids | index($b))
+    ($ids | index($a)) and ($ids | index($b)) and ($ids | index($c))
   ' "$RESURRECT_DIR/assistant-sessions.json" >/dev/null || fail "assistant sidecar missing expected Pi session ids"
+  assert_file "$RESURRECT_DIR/assistant-sessions.${last%.txt}.json"
   printf '%s\n' "$last"
 }
 
-# Start two Pi panes in separate windows.
+# Start three Pi panes in separate windows.
 "$TMUX_BIN" -L "$TEST_NAME" -f "$CONF_FILE" new-session -d -s chain -n alpha -c "$TEST_CWD_A"
 sleep 0.2
 "$TMUX_BIN" -L "$TEST_NAME" send-keys -t chain:1.0 "'$TMP_BIN/pi' --session '$SESSION_A'" C-m
 "$TMUX_BIN" -L "$TEST_NAME" new-window -t chain:2 -n beta -c "$TEST_CWD_B"
 sleep 0.2
 "$TMUX_BIN" -L "$TEST_NAME" send-keys -t chain:2.0 "'$TMP_BIN/pi' --session '$SESSION_B'" C-m
+"$TMUX_BIN" -L "$TEST_NAME" new-window -t chain:3 -n gamma -c "$TEST_CWD_C"
+sleep 0.2
+"$TMUX_BIN" -L "$TEST_NAME" send-keys -t chain:3.0 "'$TMP_BIN/pi' --session '$SESSION_C'" C-m
 sleep 0.8
 
 # Simulate saves over several days by producing multiple valid snapshots and
@@ -141,6 +151,23 @@ sleep 4
 last_after_parallel="$(readlink "$RESURRECT_DIR/last")"
 assert_valid_snapshot "$RESURRECT_DIR/$last_after_parallel"
 
+# Simulate the post-crash race: panes exist but Pi processes are not running yet,
+# then an autosave fires. The assistant sidecar must refuse the 0-session partial
+# view and keep the richer last-good/current mapping.
+for target in chain:1.0 chain:2.0 chain:3.0; do
+  "$TMUX_BIN" -L "$TEST_NAME" send-keys -t "$target" C-c
+done
+sleep 0.8
+"$TMUX_BIN" -L "$TEST_NAME" run-shell "HOME='$TMP_HOME' PATH='$TMP_BIN:$PATH' PI_CODING_AGENT_DIR='$AGENT_DIR' TMUX_RESURRECT_DIR='$RESURRECT_DIR' TMUX_RESURRECT_REAL_SAVE='$RESURRECT_PLUGIN_DIR/scripts/save.sh' '$SAFE_SAVE' quiet"
+sleep 1.1
+partial_last="$(readlink "$RESURRECT_DIR/last" 2>/dev/null || true)"
+assert_valid_snapshot "$RESURRECT_DIR/$partial_last"
+partial_count="$(jq '.sessions | length' "$RESURRECT_DIR/assistant-sessions.json")"
+[[ "$partial_count" -eq 3 ]] || fail "partial autosave clobbered assistant sidecar: count=$partial_count"
+assert_file "$RESURRECT_DIR/assistant-sessions.last-good.json"
+restore_log_after_partial="$(cat "$RESURRECT_DIR/assistant-save.log" 2>/dev/null || true)"
+assert_contains "refused suspicious assistant session downgrade" "$restore_log_after_partial" "assistant save log"
+
 # Simulate a corrupt future state-only save attempt. The safe wrapper must
 # restore the previous good last pointer instead of accepting the bad snapshot.
 prev_good="$(readlink "$RESURRECT_DIR/last")"
@@ -159,6 +186,13 @@ restored_after_bad="$(readlink "$RESURRECT_DIR/last")"
 [[ "$restored_after_bad" = "$prev_good" ]] || fail "bad save was not rejected: before=$prev_good after=$restored_after_bad"
 assert_valid_snapshot "$RESURRECT_DIR/$restored_after_bad"
 
+# Simulate a manual restore of an older tmux snapshot. Restore should use the
+# assistant sidecar paired with that snapshot, not whichever mutable global file
+# happened to be written last.
+manual_snapshot="${saves[0]}"
+ln -fs "$manual_snapshot" "$RESURRECT_DIR/last"
+assert_file "$RESURRECT_DIR/assistant-sessions.${manual_snapshot%.txt}.json"
+
 # Kill and restore into a fresh isolated server.
 "$TMUX_BIN" -L "$TEST_NAME" kill-server
 sleep 0.3
@@ -170,17 +204,20 @@ sleep 4
 restored_panes="$("$TMUX_BIN" -L "$TEST_NAME" list-panes -a -F '#{session_name}:#{window_index}.#{pane_index} pid=#{pane_pid} cmd=#{pane_current_command} cwd=#{pane_current_path}')"
 assert_contains "chain:1.0" "$restored_panes" "restored panes"
 assert_contains "chain:2.0" "$restored_panes" "restored panes"
+assert_contains "chain:3.0" "$restored_panes" "restored panes"
 
-for target in chain:1.0 chain:2.0; do
+for target in chain:1.0 chain:2.0 chain:3.0; do
   pane_pid="$("$TMUX_BIN" -L "$TEST_NAME" display-message -p -t "$target" '#{pane_pid}')"
   children="$(ps -ao ppid,args | awk -v p="$pane_pid" '$1 == p { $1=""; print }')"
   case "$target" in
     chain:1.0) assert_contains "pi --session $SESSION_A" "$children" "restored $target process" ;;
     chain:2.0) assert_contains "pi --session $SESSION_B" "$children" "restored $target process" ;;
+    chain:3.0) assert_contains "pi --session $SESSION_C" "$children" "restored $target process" ;;
   esac
 done
 restore_log="$(cat "$RESURRECT_DIR/assistant-restore.log" 2>/dev/null || true)"
-assert_contains "restored 2 of 2 assistant session(s)" "$restore_log" "assistant restore log"
+assert_contains "using assistant sidecar paired with $manual_snapshot" "$restore_log" "assistant restore log"
+assert_contains "restored 3 of 3 assistant session(s)" "$restore_log" "assistant restore log"
 
 echo "ok: multi-save, corrupt-save rejection, kill, and restore chain works"
 echo "  valid snapshots: ${saves[*]}"
