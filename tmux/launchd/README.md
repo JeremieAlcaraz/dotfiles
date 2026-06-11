@@ -57,3 +57,11 @@ ls -lt ~/.tmux/resurrect/tmux_resurrect_*.txt | head
 ```
 
 A healthy save has non-zero `window` and `pane` counts. Files containing only `state_*` or `state\t...` are rejected by `tmux-resurrect-save-safe.sh`, and the `last` / `last-good` pointers are restored to the previous good save.
+
+Assistant/Pi restore uses sidecar files in the same directory:
+
+- `assistant-sessions.json` is the current mutable sidecar.
+- `assistant-sessions.last-good.json` is kept as a recovery fallback.
+- `assistant-sessions.tmux_resurrect_YYYYMMDDTHHMMSS.json` pairs assistant sessions with a specific tmux snapshot.
+
+If a post-crash autosave sees only a partial bootstrap state (for example 0-2 assistants while a richer sidecar exists), the assistant save hook refuses to clobber the richer sidecar. On restore, the hook prefers the sidecar paired with the selected tmux snapshot, then falls back to `last-good` when the current sidecar is empty or suspiciously partial.
