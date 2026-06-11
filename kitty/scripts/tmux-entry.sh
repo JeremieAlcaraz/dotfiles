@@ -9,7 +9,16 @@
 set -u
 
 session="${KITTY_TMUX_SESSION:-main}"
-tmux_bin="${TMUX_BIN:-/opt/homebrew/bin/tmux}"
+# Prefer the local tmux 3.6b ASAN build while copy-mode crashes are under
+# investigation. Override with TMUX_BIN=/opt/homebrew/bin/tmux if needed.
+tmux_safe_bin="${TMUX_SAFE_BIN:-~/code/_lab/tmux-3.6b-asan/build-asan/tmux}"
+if [[ -x "$tmux_safe_bin" ]]; then
+  tmux_bin="${TMUX_BIN:-$tmux_safe_bin}"
+  export ASAN_OPTIONS="${ASAN_OPTIONS:-abort_on_error=1:detect_leaks=0:halt_on_error=1:log_path=$HOME/.local/state/tmux-asan/main}"
+  export MallocNanoZone=0
+else
+  tmux_bin="${TMUX_BIN:-/opt/homebrew/bin/tmux}"
+fi
 login_shell="${SHELL:-/etc/profiles/per-user/jeremiealcaraz/bin/zsh}"
 
 if [[ ! -x "$tmux_bin" ]]; then
