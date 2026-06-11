@@ -6,9 +6,18 @@
 
 set -u
 
-# Use Homebrew stable tmux. HEAD/next-3.7 repeatedly crashes in copy-mode
-# on macOS 26.1, so avoid HEAD for runtime sessions.
-TMUX_BIN="${TMUX_STABLE_BIN:-/opt/homebrew/opt/tmux/bin/tmux}"
+# Prefer the local tmux 3.6b ASAN build for runtime sessions while macOS
+# copy-mode crashes are under investigation. It keeps the same tmux version as
+# Homebrew but uses ASAN's allocator/guards, which has been much more stable in
+# realistic testing. Override with TMUX_STABLE_BIN=/opt/homebrew/opt/tmux/bin/tmux.
+TMUX_SAFE_BIN="${TMUX_SAFE_BIN:-~/code/_lab/tmux-3.6b-asan/build-asan/tmux}"
+if [ -x "$TMUX_SAFE_BIN" ]; then
+  TMUX_BIN="${TMUX_STABLE_BIN:-$TMUX_SAFE_BIN}"
+  export ASAN_OPTIONS="${ASAN_OPTIONS:-abort_on_error=1:detect_leaks=0:halt_on_error=1:log_path=$HOME/.local/state/tmux-asan/main}"
+  export MallocNanoZone=0
+else
+  TMUX_BIN="${TMUX_STABLE_BIN:-/opt/homebrew/opt/tmux/bin/tmux}"
+fi
 BOOTSTRAP_SESSION="__ghostty_restore_bootstrap"
 DEFAULT_SESSION="main"
 PREFERRED_SESSION="work"
