@@ -21,7 +21,8 @@ export TERM="${TMUX_CLIENT_TERM:-xterm-256color}"
 BOOTSTRAP_SESSION="__kitty_restore_bootstrap"
 DEFAULT_SESSION="${KITTY_TMUX_SESSION:-main}"
 PREFERRED_SESSION="${KITTY_TMUX_PREFERRED_SESSION:-work}"
-RESTORE_SCRIPT="${TMUX_RESTORE_SCRIPT:-$HOME/.config/tmux/plugins/tmux-assistant-resurrect/scripts/restore-last-good.sh}"
+ASSIST_PLUGIN="$HOME/.config/tmux/plugins/tmux-assistant-resurrect"
+RESTORE_SCRIPT="${TMUX_RESTORE_SCRIPT:-$ASSIST_PLUGIN/scripts/restore-last-good.sh}"
 LOG_DIR="$HOME/.tmux/resurrect"
 LOG_FILE="$LOG_DIR/kitty-entry.log"
 LOGIN_SHELL="${SHELL:-/etc/profiles/per-user/jeremiealcaraz/bin/zsh}"
@@ -44,6 +45,13 @@ fi
 
 session_count() {
   "$TMUX_BIN" list-sessions 2>/dev/null | wc -l | tr -d ' '
+}
+
+load_assistant_resurrect() {
+  if [[ -x "$ASSIST_PLUGIN/tmux-assistant-resurrect.tmux" ]]; then
+    bash "$ASSIST_PLUGIN/tmux-assistant-resurrect.tmux" >> "$LOG_FILE" 2>&1 || \
+      log "assistant-resurrect plugin setup failed"
+  fi
 }
 
 first_session() {
@@ -95,6 +103,7 @@ if ! "$TMUX_BIN" has-session 2>/dev/null; then
   log "no default tmux server; creating temporary bootstrap session '$BOOTSTRAP_SESSION'"
   "$TMUX_BIN" new-session -d -s "$BOOTSTRAP_SESSION" -c "$HOME"
   "$TMUX_BIN" source-file "$HOME/.tmux.conf" >> "$LOG_FILE" 2>&1 || true
+  load_assistant_resurrect
   restore_if_needed
   if "$TMUX_BIN" has-session -t "$PREFERRED_SESSION" 2>/dev/null; then
     "$TMUX_BIN" kill-session -t "$BOOTSTRAP_SESSION" 2>/dev/null || true
@@ -104,5 +113,6 @@ fi
 
 log "default tmux server exists; sessions=$(session_count)"
 "$TMUX_BIN" source-file "$HOME/.tmux.conf" >> "$LOG_FILE" 2>&1 || true
+load_assistant_resurrect
 restore_if_needed
 attach_best
