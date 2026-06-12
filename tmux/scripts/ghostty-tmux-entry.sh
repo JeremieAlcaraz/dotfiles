@@ -6,18 +6,15 @@
 
 set -u
 
-# Prefer the local tmux 3.6b ASAN build for runtime sessions while macOS
-# copy-mode crashes are under investigation. It keeps the same tmux version as
-# Homebrew but uses ASAN's allocator/guards, which has been much more stable in
-# realistic testing. Override with TMUX_STABLE_BIN=/opt/homebrew/opt/tmux/bin/tmux.
-TMUX_SAFE_BIN="${TMUX_SAFE_BIN:-~/code/_lab/tmux-3.6b-asan/build-asan/tmux}"
-if [ -x "$TMUX_SAFE_BIN" ]; then
-  TMUX_BIN="${TMUX_STABLE_BIN:-$TMUX_SAFE_BIN}"
-  export ASAN_OPTIONS="${ASAN_OPTIONS:-abort_on_error=1:detect_leaks=0:halt_on_error=1:log_path=$HOME/.local/state/tmux-asan/main}"
-  export MallocNanoZone=0
-else
-  TMUX_BIN="${TMUX_STABLE_BIN:-/opt/homebrew/opt/tmux/bin/tmux}"
-fi
+# Use Homebrew stable tmux. HEAD/next-3.7 repeatedly crashed in copy-mode
+# on macOS 26.1, so avoid HEAD for runtime sessions.
+TMUX_BIN="${TMUX_STABLE_BIN:-/opt/homebrew/opt/tmux/bin/tmux}"
+
+# Ghostty/Kitty terminfo appears to trigger the tmux 3.6b copy-mode invalid-free
+# much more often than WezTerm. Keep the real terminal app, but present a
+# conservative client terminfo to tmux. Override with TMUX_CLIENT_TERM=xterm-ghostty
+# to compare against native Ghostty again.
+export TERM="${TMUX_CLIENT_TERM:-xterm-256color}"
 BOOTSTRAP_SESSION="__ghostty_restore_bootstrap"
 DEFAULT_SESSION="main"
 PREFERRED_SESSION="work"
