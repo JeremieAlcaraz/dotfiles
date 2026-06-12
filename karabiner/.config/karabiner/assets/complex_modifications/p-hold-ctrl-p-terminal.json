@@ -1,0 +1,66 @@
+{
+  "title": "Kitty/Ghostty: p tap -> p, hold -> Ctrl+P",
+  "rules": [
+    {
+      "description": "Kitty/Ghostty: p tap -> p, hold -> Ctrl+P (delayed-action)",
+      "manipulators": [
+        {
+          "type": "basic",
+          "from": {
+            "key_code": "p"
+          },
+          "parameters": {
+            "basic.to_if_alone_timeout_milliseconds": 350,
+            "basic.to_delayed_action_delay_milliseconds": 350
+          },
+          "to": [
+            {
+              "set_variable": {
+                "name": "p_hold_ctrl_p_terminal_pressed",
+                "value": 1
+              }
+            }
+          ],
+          "to_after_key_up": [
+            {
+              "set_variable": {
+                "name": "p_hold_ctrl_p_terminal_pressed",
+                "value": 0
+              }
+            }
+          ],
+          "to_if_alone": [
+            {
+              "key_code": "p"
+            }
+          ],
+          "to_delayed_action": {
+            "to_if_invoked": [
+              {
+                "key_code": "p",
+                "modifiers": [
+                  "left_control"
+                ],
+                "repeat": false
+              }
+            ],
+            "to_if_canceled": [
+              {
+                "key_code": "p"
+              }
+            ]
+          },
+          "conditions": [
+            {
+              "type": "frontmost_application_if",
+              "bundle_identifiers": [
+                "^net\\.kovidgoyal\\.kitty$",
+                "^com\\.mitchellh\\.ghostty$"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
