@@ -76,6 +76,8 @@
 
     # aerospace + sketchybar
     ~/.config/aerospace/aerospace.toml: aerospace/aerospace.toml
+    ~/.config/aerospace/aerospace-login-healer.sh: aerospace/aerospace-login-healer.sh
+    ~/Library/LaunchAgents/com.jeremie.aerospace-login-healer.plist: aerospace/launchd/com.jeremie.aerospace-login-healer.plist
 
     # rift
     ~/.config/aerospace/raycast-ai-overlay.sh: aerospace/raycast-ai-overlay.sh
