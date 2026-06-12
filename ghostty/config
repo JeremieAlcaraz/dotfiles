@@ -3,14 +3,12 @@ macos-hidden = always
 # `tabs` peut perturber le quick terminal sur macOS.
 # On garde un style simple/stable pour le toggle show/hide.
 macos-titlebar-style = hidden
-# Open a window on app launch. With `false`, Ghostty can start with no terminal
-# window, which makes tmux auto-attach workflows feel broken.
+# Open a normal shell window on app launch.
 initial-window = true
 
-# Start/attach tmux and force robust restore on fresh server start.
-# The wrapper uses tmux-assistant-resurrect's restore-last-good.sh so reopening
-# Ghostty after a tmux crash restores the previous layout and Pi sessions.
-command = /etc/profiles/per-user/jeremiealcaraz/bin/zsh -l -c 'exec ~/dotfiles/tmux/scripts/ghostty-tmux-entry.sh'
+# tmux auto-attach disabled: let Ghostty start a regular login shell.
+# Manual attach remains available with: tmux new-session -A -s main
+# command = /etc/profiles/per-user/jeremiealcaraz/bin/zsh -l -c 'exec ~/dotfiles/tmux/scripts/ghostty-tmux-entry.sh'
 
 font-family = MesloLGS Nerd Font Mono
 font-size = 19

@@ -202,10 +202,11 @@ ccl() {
 }
 
 # === GHOSTTY - tmux auto-attach ===
-# Ghostty est géré comme une fenêtre AeroSpace normale ; attache tmux sur toute nouvelle fenêtre.
-if [[ "${TERM_PROGRAM:-}" == "ghostty" && -z "${TMUX:-}" ]] && command -v tmux >/dev/null 2>&1; then
-    exec tmux new-session -A -s main
-fi
+# Désactivé : Ghostty démarre maintenant sur un shell normal.
+# Pour attacher manuellement : tmux new-session -A -s main
+# if [[ "${TERM_PROGRAM:-}" == "ghostty" && -z "${TMUX:-}" ]] && command -v tmux >/dev/null 2>&1; then
+#     exec tmux new-session -A -s main
+# fi
 
 # === WEZTERM - Titres de tabs intelligents ===
 # Envoie le contexte git/dossier à WezTerm via OSC 1337 SetUserVar.
