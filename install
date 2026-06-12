@@ -2,14 +2,24 @@
 set -euo pipefail
 
 BASEDIR="$(cd "$(dirname "$0")" && pwd)"
-DOTBOT_DIR="${BASEDIR}/.vendor/dotbot"
-DOTBOT_BIN="${DOTBOT_DIR}/bin/dotbot"
+CACHE_HOME="${XDG_CACHE_HOME:-${HOME}/.cache}"
+DOTBOT_DIR="${CACHE_HOME}/dotfiles/dotbot"
+DOTBOT_VENV="${CACHE_HOME}/dotfiles/dotbot-venv"
+DOTBOT_BIN="${DOTBOT_VENV}/bin/dotbot"
 CONFIG_FILE="${BASEDIR}/install.conf.yaml"
 
-if [ ! -x "${DOTBOT_BIN}" ]; then
-  echo "[dotbot] Installing local Dotbot into .vendor/dotbot"
+if [ ! -d "${DOTBOT_DIR}/.git" ]; then
+  echo "[dotbot] Installing local Dotbot into ${DOTBOT_DIR}"
   rm -rf "${DOTBOT_DIR}"
+  mkdir -p "$(dirname "${DOTBOT_DIR}")"
   git clone --depth=1 https://github.com/anishathalye/dotbot "${DOTBOT_DIR}"
+fi
+
+if [ ! -x "${DOTBOT_BIN}" ]; then
+  echo "[dotbot] Preparing Dotbot virtualenv at ${DOTBOT_VENV}"
+  rm -rf "${DOTBOT_VENV}"
+  python3 -m venv "${DOTBOT_VENV}"
+  PIP_DISABLE_PIP_VERSION_CHECK=1 "${DOTBOT_VENV}/bin/python" -m pip install -e "${DOTBOT_DIR}"
 fi
 
 if [ ! -f "${CONFIG_FILE}" ]; then
