@@ -9,16 +9,11 @@
 set -u
 
 session="${KITTY_TMUX_SESSION:-main}"
-# Prefer the local tmux 3.6b ASAN build while copy-mode crashes are under
-# investigation. Override with TMUX_BIN=/opt/homebrew/bin/tmux if needed.
-tmux_safe_bin="${TMUX_SAFE_BIN:-~/code/_lab/tmux-3.6b-asan/build-asan/tmux}"
-if [[ -x "$tmux_safe_bin" ]]; then
-  tmux_bin="${TMUX_BIN:-$tmux_safe_bin}"
-  export ASAN_OPTIONS="${ASAN_OPTIONS:-abort_on_error=1:detect_leaks=0:halt_on_error=1:log_path=$HOME/.local/state/tmux-asan/main}"
-  export MallocNanoZone=0
-else
-  tmux_bin="${TMUX_BIN:-/opt/homebrew/bin/tmux}"
-fi
+tmux_bin="${TMUX_BIN:-/opt/homebrew/bin/tmux}"
+# Native xterm-kitty terminfo appears to trigger the tmux 3.6b copy-mode
+# invalid-free much more often. Present a conservative client terminfo to tmux;
+# override with TMUX_CLIENT_TERM=xterm-kitty to compare against native Kitty.
+export TERM="${TMUX_CLIENT_TERM:-xterm-256color}"
 login_shell="${SHELL:-/etc/profiles/per-user/jeremiealcaraz/bin/zsh}"
 
 if [[ ! -x "$tmux_bin" ]]; then
