@@ -28,6 +28,9 @@ rclone/rclone.conf
 # Local tmux notification secrets (Telegram/ntfy tokens)
 tmux/notify.env
 
+# Zellij plugin build outputs
+zellij/plugins/**/target/
+
 # Beads / Dolt files (added by bd init)
 .dolt/
 *.db
