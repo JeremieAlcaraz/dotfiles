@@ -52,6 +52,12 @@
     ~/.config/yazi/init.lua: yazi/init.lua
     ~/.config/yazi/plugins/raycast-state.yazi/main.lua: yazi/plugins/raycast-state.yazi/main.lua
     ~/.config/sesh/sesh.toml: sesh/sesh.toml
+
+    # zellij: the full config directory is versioned here and symlinked as a unit
+    ~/.config/zellij:
+      path: zellij
+      force: true
+
     ~/.config/television: television
     ~/.config/hammerspoon: hammerspoon
 
