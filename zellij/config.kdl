@@ -228,9 +228,15 @@ keybinds clear-defaults=true {
         bind "n" { GoToNextTab; SwitchToMode "locked"; }
         bind "o" { FocusNextPane; SwitchToMode "locked"; }
         bind "p" { GoToPreviousTab; SwitchToMode "locked"; }
-        // Disabled while the native close-confirmation plugin is explored.
-        // Direct CloseFocus here is too easy to trigger accidentally.
-        bind "x" { SwitchToMode "locked"; }
+        bind "x" {
+            MessagePlugin "close-pane-confirm" {
+                name "confirm-close-pane"
+                launch_new false
+                floating true
+                title "Close pane?"
+            }
+            SwitchToMode "locked"
+        }
         bind "z" { ToggleFocusFullscreen; SwitchToMode "locked"; }
     }
 }
@@ -238,6 +244,7 @@ keybinds clear-defaults=true {
 // Plugin aliases - can be used to change the implementation of Zellij
 // changing these requires a restart to take effect
 plugins {
+    close-pane-confirm location="file:~/.config/zellij/plugins/close-pane-confirm/close_pane_confirm.wasm"
     about location="zellij:about"
     compact-bar location="zellij:compact-bar"
     configuration location="zellij:configuration"
