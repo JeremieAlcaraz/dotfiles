@@ -52,7 +52,7 @@ cargo build --target wasm32-wasi
 zellij action start-or-reload-plugin file:target/wasm32-wasi/debug/<plugin>.wasm
 ```
 
-Note: this machine currently has Homebrew `cargo`/`rustc`, but no `rustup` command, so the prototype issue should first verify/install a WASI target. New Rust toolchains may call the target `wasm32-wasip1`; Zellij docs still show `wasm32-wasi`.
+Prototype update: this machine has Homebrew `cargo`/`rustc`, and `rustup-init` was available. Rustup was installed without modifying shell PATH, with the `wasm32-wasip1` target. Build scripts should prefer `$HOME/.cargo/bin/cargo` plus `$HOME/.cargo/bin/rustc` because Homebrew `rustc` cannot see rustup-installed WASI targets. New Rust toolchains call the target `wasm32-wasip1`; Zellij docs still show `wasm32-wasi`.
 
 ## API capabilities we need
 
