@@ -229,9 +229,9 @@ keybinds clear-defaults=true {
         bind "o" { FocusNextPane; SwitchToMode "locked"; }
         bind "p" { GoToPreviousTab; SwitchToMode "locked"; }
         bind "x" {
-            MessagePlugin "close-pane-confirm" {
+            MessagePlugin "file:~/.config/zellij/plugins/close-pane-confirm/close_pane_confirm.wasm" {
                 name "confirm-close-pane"
-                launch_new false
+                launch_new true
                 floating true
                 title "Close pane?"
             }

@@ -27,6 +27,7 @@
     ~/.config/tmux/scripts/auto-reload.sh: tmux/scripts/auto-reload.sh
     ~/.config/tmux/scripts/cal.sh: tmux/scripts/cal.sh
     ~/.config/tmux/scripts/fzf-url-popup.sh: tmux/scripts/fzf-url-popup.sh
+    ~/.config/tmux/scripts/open-path-popup.sh: tmux/scripts/open-path-popup.sh
     ~/.config/tmux/scripts/ghostty-tmux-entry.sh: tmux/scripts/ghostty-tmux-entry.sh
     ~/.config/tmux/scripts/sesh-window-popup.sh: tmux/scripts/sesh-window-popup.sh
     ~/.config/tmux/scripts/tmux-hook-log.sh: tmux/scripts/tmux-hook-log.sh

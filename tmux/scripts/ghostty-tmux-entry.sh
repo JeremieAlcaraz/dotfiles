@@ -6,9 +6,9 @@
 
 set -u
 
-# Use Homebrew stable tmux. HEAD/next-3.7 repeatedly crashed in copy-mode
-# on macOS 26.1, so avoid HEAD for runtime sessions.
-TMUX_BIN="${TMUX_STABLE_BIN:-/opt/homebrew/opt/tmux/bin/tmux}"
+# Use the local tmux 3.5a build. Homebrew 3.6b crashes in copy-mode on macOS
+# 26.1 (grid_free_line/window_copy_clone_screen) when scrolling history.
+TMUX_BIN="${TMUX_STABLE_BIN:-$HOME/.local/opt/tmux-3.5a/bin/tmux}"
 
 # Ghostty/Kitty terminfo appears to trigger the tmux 3.6b copy-mode invalid-free
 # much more often than WezTerm. Keep the real terminal app, but present a
