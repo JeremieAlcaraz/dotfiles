@@ -53,6 +53,10 @@
     ~/.config/yazi/plugins/raycast-state.yazi/main.lua: yazi/plugins/raycast-state.yazi/main.lua
     ~/.config/sesh/sesh.toml: sesh/sesh.toml
 
+    # mpv: targeted file links keep the runtime config directory safe for local state
+    ~/.config/mpv/mpv.conf: mpv/mpv.conf
+    ~/.config/mpv/input.conf: mpv/input.conf
+
     # zellij: the full config directory is versioned here and symlinked as a unit
     ~/.config/zellij:
       path: zellij
