@@ -8,7 +8,7 @@
 
 set -u
 
-TMUX_BIN="${TMUX_BIN:-/opt/homebrew/bin/tmux}"
+TMUX_BIN="${TMUX_BIN:-$HOME/.local/opt/tmux-3.5a/bin/tmux}"
 if [[ ! -x "$TMUX_BIN" ]]; then
   TMUX_BIN="$(command -v tmux 2>/dev/null || true)"
 fi

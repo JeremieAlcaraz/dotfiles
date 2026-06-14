@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Lightweight tmux wrapper: logs who calls tmux, especially destructive commands.
 set -u
-# Prefer Homebrew stable tmux. HEAD/next-3.7 repeatedly crashed in
-# copy-mode on macOS 26.1, so keep runtime calls on the stable opt link.
-REAL_TMUX="${TMUX_REAL:-/opt/homebrew/opt/tmux/bin/tmux}"
+# Prefer the local tmux 3.5a build. Homebrew 3.6b crashes in copy-mode on
+# macOS 26.1 (grid_free_line/window_copy_clone_screen) when scrolling history.
+REAL_TMUX="${TMUX_REAL:-$HOME/.local/opt/tmux-3.5a/bin/tmux}"
 LOG_DIR="${TMUX_AUDIT_DIR:-$HOME/.local/state/tmux-audit}"
 mkdir -p "$LOG_DIR"
 LOG="$LOG_DIR/invocations.log"
