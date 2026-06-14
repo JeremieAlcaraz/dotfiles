@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# display-popup/run-shell inherit tmux's server environment, which can be a
+# minimal macOS launcher PATH. Make Homebrew tools deterministic here too.
+export PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:${PATH:-}"
+
 log="/tmp/tmux-fzf-url-popup.log"
 {
   echo "----- $(date) -----"
@@ -14,13 +18,23 @@ limit="${2:-2000}"
 
 if [[ -z "$pane" ]]; then
   tmux display-message 'tmux-fzf-url: missing target pane'
+  printf 'tmux-fzf-url: missing target pane\n\nLog: %s\nPress Ctrl-C/Esc to close.\n' "$log"
+  sleep 600
   exit 1
 fi
 
 if [[ "$limit" == "screen" ]]; then
-  content="$(tmux capture-pane -t "$pane" -J -p -e 2>>"$log" | perl -pe 's/\e\[[0-9;]*[mK]//g')"
+  if ! content="$(tmux capture-pane -t "$pane" -J -p -e 2>>"$log" | perl -pe 's/\e\[[0-9;]*[mK]//g')"; then
+    printf 'tmux-fzf-url: cannot capture pane %s\n\nLog: %s\nPress Ctrl-C/Esc to close.\n' "$pane" "$log"
+    sleep 600
+    exit 1
+  fi
 else
-  content="$(tmux capture-pane -t "$pane" -J -p -e -S -"$limit" 2>>"$log" | perl -pe 's/\e\[[0-9;]*[mK]//g')"
+  if ! content="$(tmux capture-pane -t "$pane" -J -p -e -S -"$limit" 2>>"$log" | perl -pe 's/\e\[[0-9;]*[mK]//g')"; then
+    printf 'tmux-fzf-url: cannot capture pane %s\n\nLog: %s\nPress Ctrl-C/Esc to close.\n' "$pane" "$log"
+    sleep 600
+    exit 1
+  fi
 fi
 printf 'captured bytes: %s\n' "${#content}" >>"$log"
 
@@ -64,6 +78,7 @@ fi
 
 tmp_items="$(mktemp -t tmux-fzf-url-items.XXXXXX)"
 printf '%s\n' "$items" >"$tmp_items"
+set +e
 selected=$(fzf \
   --multi \
   --ansi \
@@ -78,9 +93,16 @@ selected=$(fzf \
   --bind='tab:toggle+down,btab:toggle+up' \
   --delimiter='\t' \
   --with-nth=1,2 \
-  <"$tmp_items" 2>>"$log" || true)
+  <"$tmp_items" 2>>"$log")
+fzf_status=$?
+set -e
 rm -f "$tmp_items"
-printf 'selected:\n%s\n' "$selected" >>"$log"
+printf 'fzf status: %s\nselected:\n%s\n' "$fzf_status" "$selected" >>"$log"
+if (( fzf_status > 1 && fzf_status != 130 )); then
+  printf 'tmux-fzf-url: fzf failed with status %s\n\nLog: %s\nPress Ctrl-C/Esc to close.\n' "$fzf_status" "$log"
+  sleep 600
+  exit "$fzf_status"
+fi
 [[ -z "$selected" ]] && exit 0
 
 printf '%s\n' "$selected" | while IFS= read -r line; do
