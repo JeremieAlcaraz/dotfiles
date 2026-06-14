@@ -21,7 +21,9 @@
     ~/.config/tmux/tmux.conf: tmux/tmux.conf
     ~/.config/tmux/tmux.reset.conf: tmux/tmux.reset.conf
     ~/.config/tmux/tmux.asan.conf: tmux/tmux.asan.conf
-    ~/Library/LaunchAgents/com.j12z.tmux-watchdog.plist: tmux/launchd/com.j12z.tmux-watchdog.plist
+    ~/Library/LaunchAgents/com.j12z.tmux-watchdog.plist:
+      path: tmux/launchd/com.j12z.tmux-watchdog.plist
+      force: true
     ~/.config/tmux/scripts/auto-reload.sh: tmux/scripts/auto-reload.sh
     ~/.config/tmux/scripts/cal.sh: tmux/scripts/cal.sh
     ~/.config/tmux/scripts/fzf-url-popup.sh: tmux/scripts/fzf-url-popup.sh
