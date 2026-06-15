@@ -8,7 +8,12 @@
 
 set -u
 
-TMUX_BIN="${TMUX_BIN:-$HOME/.local/opt/tmux-3.5a/bin/tmux}"
+# Use the dotfiles tmux wrapper by default so Kitty follows the same pinned tmux
+# runtime as other terminals (currently 3.6a via scripts/tmux-audit-wrap.sh).
+TMUX_BIN="${TMUX_BIN:-$HOME/.local/bin/tmux}"
+if [[ ! -x "$TMUX_BIN" ]]; then
+  TMUX_BIN="$HOME/.local/opt/tmux-3.6a/bin/tmux"
+fi
 if [[ ! -x "$TMUX_BIN" ]]; then
   TMUX_BIN="$(command -v tmux 2>/dev/null || true)"
 fi
