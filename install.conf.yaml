@@ -93,6 +93,8 @@
     ~/Library/LaunchAgents/com.jeremie.aerospace-login-healer.plist: aerospace/launchd/com.jeremie.aerospace-login-healer.plist
 
     # rift
+
+    # plannotator: user preferences, not tied to a single harness/extension checkout
     ~/.config/aerospace/raycast-ai-overlay.sh: aerospace/raycast-ai-overlay.sh
     ~/.config/aerospace/focus-kitty.sh: aerospace/focus-kitty.sh
     ~/.config/aerospace/organize-workspaces.sh: aerospace/organize-workspaces.sh
