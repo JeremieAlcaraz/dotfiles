@@ -231,8 +231,8 @@ keybinds clear-defaults=true {
         bind "x" {
             LaunchPlugin "file:~/.config/zellij/plugins/close-pane-confirm/close_pane_confirm.wasm" {
                 floating true
-                skip_cache true
             }
+            SwitchToMode "normal"
         }
         bind "z" { ToggleFocusFullscreen; SwitchToMode "locked"; }
     }
