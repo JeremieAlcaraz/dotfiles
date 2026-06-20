@@ -31,6 +31,9 @@ tmux/notify.env
 # Zellij plugin build outputs
 zellij/plugins/**/target/
 
+# Zellij runtime state (config dir is repo-managed/symlinked; state must stay unversioned)
+zellij/assistant-resurrect/
+
 # Beads / Dolt files (added by bd init)
 .dolt/
 *.db
