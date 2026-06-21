@@ -230,9 +230,14 @@ restore_command_json() {
     opencode) jq -cn --arg sid "$session_id" '["opencode", "-s", $sid]' ;;
     codex) jq -cn --arg sid "$session_id" '["codex", "resume", $sid]' ;;
     pi)
-      local quoted_sid
+      local quoted_sid pi_session_flag
       quoted_sid=$(posix_quote "$session_id")
-      jq -cn --arg cmd "exec pi --session $quoted_sid" '["zsh", "-lic", $cmd]'
+      if [ -f "$session_id" ] || [[ "$session_id" == */* ]]; then
+        pi_session_flag="--session"
+      else
+        pi_session_flag="--session-id"
+      fi
+      jq -cn --arg cmd "exec pi $pi_session_flag $quoted_sid" '["zsh", "-lic", $cmd]'
       ;;
     *) return 1 ;;
   esac
