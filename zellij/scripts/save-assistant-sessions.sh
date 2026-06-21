@@ -141,14 +141,29 @@ while IFS= read -r pane_b64; do
       if [ -n "$record_json" ]; then
         record_pid=$(jq -r '.pid // empty' <<< "$record_json")
         record_cwd=$(jq -r '.cwd // empty' <<< "$record_json")
+        record_session_file=$(jq -r '.sessionFile // empty' <<< "$record_json")
+        record_session_id=$(jq -r '.sessionId // empty' <<< "$record_json")
+        record_basename=$(basename "$record_path")
         if [ -n "$record_pid" ] && ! live_pid "$record_pid"; then
-          log "pane terminal_$pane_id (pi): ignoring stale active-session record $(basename "$record_path") pid=$record_pid"
+          log "pane terminal_$pane_id (pi): ignoring stale active-session record $record_basename pid=$record_pid"
+        elif [ -n "$record_session_file" ] && [ ! -f "$record_session_file" ] && [ -z "$record_session_id" ]; then
+          log "pane terminal_$pane_id (pi): ignoring active-session record $record_basename with missing sessionFile=$record_session_file and no sessionId fallback"
         else
-          session_id=$(jq -r '.session' <<< "$record_json")
-          session_source="pi-active-session-publisher"
+          if [ -n "$record_session_file" ] && [ -f "$record_session_file" ]; then
+            session_id="$record_session_file"
+          elif [ -n "$record_session_file" ] && [ ! -f "$record_session_file" ]; then
+            session_id="$record_session_id"
+            log "pane terminal_$pane_id (pi): active-session record $record_basename has missing sessionFile=$record_session_file, falling back to sessionId"
+          else
+            session_id="$record_session_id"
+          fi
+          case "$record_basename" in
+            zellij-pane-*) session_source="pi-active-session-publisher" ;;
+            *) session_source="zellij-pane-state-legacy" ;;
+          esac
           effective_cwd="${record_cwd:-$pane_cwd}"
           proc_json=$(jq -cn --arg record_path "$record_path" --arg pid "$record_pid" --arg cwd "$effective_cwd" '{pid: (if $pid == "" then null else ($pid|tonumber? // null) end), ppid:null, tool:"pi", args:"pi", cwd:$cwd, match:"pi-active-session-record", record_path:$record_path}')
-          log "pane terminal_$pane_id (pi cwd=$effective_cwd): using active-session record $(basename "$record_path")"
+          log "pane terminal_$pane_id (pi cwd=$effective_cwd): using active-session record $record_basename"
         fi
       else
         log "pane terminal_$pane_id (pi): active-session record $(basename "$record_path") failed validation"

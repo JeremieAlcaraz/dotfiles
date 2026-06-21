@@ -63,27 +63,42 @@ export ZELLIJ_BIN="$TMP/zellij"
 export ZELLIJ_AR_PS_SNAPSHOT_FILE="$TMP/ps.txt"
 export ZELLIJ_ASSISTANT_RESURRECT_DIR="$TMP/state"
 mkdir -p "$ZELLIJ_ASSISTANT_RESURRECT_DIR"
-cat > "$ZELLIJ_ASSISTANT_RESURRECT_DIR/zellij-pane-1.json" <<'JSON'
-{
-  "schemaVersion": 1,
-  "source": "pi-active-session-publisher",
-  "runtime": "zellij",
-  "zellijPaneId": "1",
-  "zellijSessionName": "fixture",
-  "sessionId": "native-session-id",
-  "sessionFile": "/tmp/project/native-session.jsonl",
-  "cwd": "/tmp/project",
-  "pid": "",
-  "reason": "startup"
-}
-JSON
+native_session_file="$TMP/native-session.jsonl"
+printf '{"type":"session","cwd":"/tmp/project"}\n' > "$native_session_file"
+jq -n --arg session_file "$native_session_file" '{
+  schemaVersion: 1,
+  source: "pi-active-session-publisher",
+  runtime: "zellij",
+  zellijPaneId: "1",
+  zellijSessionName: "fixture",
+  sessionId: "native-session-id",
+  sessionFile: $session_file,
+  cwd: "/tmp/project",
+  pid: "",
+  reason: "startup"
+}' > "$ZELLIJ_ASSISTANT_RESURRECT_DIR/zellij-pane-1.json"
 
 "$ROOT_DIR/zellij/scripts/save-assistant-sessions.sh" >/dev/null
 [ "$(jq -r '.sessions[0].tool' "$TMP/state/assistant-sessions.json")" = pi ]
-[ "$(jq -r '.sessions[0].session_id' "$TMP/state/assistant-sessions.json")" = /tmp/project/native-session.jsonl ]
+[ "$(jq -r '.sessions[0].session_id' "$TMP/state/assistant-sessions.json")" = "$native_session_file" ]
 [ "$(jq -r '.sessions[0].session_source' "$TMP/state/assistant-sessions.json")" = pi-active-session-publisher ]
 [ "$(jq -r '.sessions[0].process.match' "$TMP/state/assistant-sessions.json")" = pi-active-session-record ]
 "$ROOT_DIR/zellij/scripts/restore-assistant-sessions.sh" --dry-run >/dev/null 2> "$TMP/restore.err"
-grep -F -- 'pi --session /tmp/project/native-session.jsonl' "$TMP/restore.err" >/dev/null
+grep -F -- "pi --session $native_session_file" "$TMP/restore.err" >/dev/null
+
+jq -n '{
+  schemaVersion: 1,
+  source: "pi-active-session-publisher",
+  runtime: "zellij",
+  zellijPaneId: "1",
+  zellijSessionName: "fixture",
+  sessionId: "native-session-id-fallback",
+  sessionFile: "/tmp/project/deleted-session.jsonl",
+  cwd: "/tmp/project",
+  pid: "",
+  reason: "startup"
+}' > "$ZELLIJ_ASSISTANT_RESURRECT_DIR/zellij-pane-1.json"
+"$ROOT_DIR/zellij/scripts/save-assistant-sessions.sh" >/dev/null
+[ "$(jq -r '.sessions[0].session_id' "$TMP/state/assistant-sessions.json")" = native-session-id-fallback ]
 
 echo "ok"
