@@ -219,7 +219,7 @@ restore_command_json() {
       claude) jq -cn '["claude"]' ;;
       opencode) jq -cn '["opencode"]' ;;
       codex) jq -cn '["codex"]' ;;
-      pi) jq -cn '["pi"]' ;;
+      pi) jq -cn '["zsh", "-lic", "exec pi"]' ;;
       *) return 1 ;;
     esac
     return
@@ -229,7 +229,11 @@ restore_command_json() {
     claude) jq -cn --arg sid "$session_id" '["claude", "--resume", $sid]' ;;
     opencode) jq -cn --arg sid "$session_id" '["opencode", "-s", $sid]' ;;
     codex) jq -cn --arg sid "$session_id" '["codex", "resume", $sid]' ;;
-    pi) jq -cn --arg sid "$session_id" '["pi", "--session", $sid]' ;;
+    pi)
+      local quoted_sid
+      quoted_sid=$(posix_quote "$session_id")
+      jq -cn --arg cmd "exec pi --session $quoted_sid" '["zsh", "-lic", $cmd]'
+      ;;
     *) return 1 ;;
   esac
 }
