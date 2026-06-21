@@ -53,7 +53,8 @@ cat > "$TMP/layout.kdl" <<'KDL'
 layout { tab name="work" { pane command="pi" cwd="/tmp/project" } }
 KDL
 cat > "$TMP/ps.txt" <<'PS'
-123 1 pi --session /tmp/project/session.jsonl
+123 1 pi --session /tmp/project/stale-process-session.jsonl
+124 1 pi --session /tmp/project/ambiguous-process-session.jsonl
 PS
 : > "$TMP/calls.log"
 
@@ -61,10 +62,28 @@ export FIXTURE_DIR="$TMP"
 export ZELLIJ_BIN="$TMP/zellij"
 export ZELLIJ_AR_PS_SNAPSHOT_FILE="$TMP/ps.txt"
 export ZELLIJ_ASSISTANT_RESURRECT_DIR="$TMP/state"
+mkdir -p "$ZELLIJ_ASSISTANT_RESURRECT_DIR"
+cat > "$ZELLIJ_ASSISTANT_RESURRECT_DIR/zellij-pane-1.json" <<'JSON'
+{
+  "schemaVersion": 1,
+  "source": "pi-active-session-publisher",
+  "runtime": "zellij",
+  "zellijPaneId": "1",
+  "zellijSessionName": "fixture",
+  "sessionId": "native-session-id",
+  "sessionFile": "/tmp/project/native-session.jsonl",
+  "cwd": "/tmp/project",
+  "pid": "",
+  "reason": "startup"
+}
+JSON
 
 "$ROOT_DIR/zellij/scripts/save-assistant-sessions.sh" >/dev/null
 [ "$(jq -r '.sessions[0].tool' "$TMP/state/assistant-sessions.json")" = pi ]
-[ "$(jq -r '.sessions[0].session_id' "$TMP/state/assistant-sessions.json")" = /tmp/project/session.jsonl ]
-"$ROOT_DIR/zellij/scripts/restore-assistant-sessions.sh" --dry-run >/dev/null
+[ "$(jq -r '.sessions[0].session_id' "$TMP/state/assistant-sessions.json")" = /tmp/project/native-session.jsonl ]
+[ "$(jq -r '.sessions[0].session_source' "$TMP/state/assistant-sessions.json")" = pi-active-session-publisher ]
+[ "$(jq -r '.sessions[0].process.match' "$TMP/state/assistant-sessions.json")" = pi-active-session-record ]
+"$ROOT_DIR/zellij/scripts/restore-assistant-sessions.sh" --dry-run >/dev/null 2> "$TMP/restore.err"
+grep -F -- 'pi --session /tmp/project/native-session.jsonl' "$TMP/restore.err" >/dev/null
 
 echo "ok"

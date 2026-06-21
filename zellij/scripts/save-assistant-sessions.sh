@@ -32,6 +32,63 @@ zellij_session_name() {
   "$ZELLIJ_BIN" list-sessions 2>/dev/null | awk '/\(current\)/ { sub(/ \(current\).*/, ""); print; exit }' || true
 }
 
+append_unique_dir() {
+  local dir="$1" file="$2"
+  [ -n "$dir" ] || return 0
+  dir="${dir/#\~/$HOME}"
+  [ -d "$dir" ] || return 0
+  grep -Fxq "$dir" "$file" 2>/dev/null || printf '%s\n' "$dir" >> "$file"
+}
+
+active_session_dirs_file=""
+active_session_dirs() {
+  active_session_dirs_file="${active_session_dirs_file:-$tmpdir/active-session-dirs.txt}"
+  if [ ! -f "$active_session_dirs_file" ]; then
+    : > "$active_session_dirs_file"
+    append_unique_dir "${PI_ACTIVE_SESSIONS_DIR:-}" "$active_session_dirs_file"
+    append_unique_dir "${PI_CODING_AGENT_DIR:-}/runtime/active-sessions" "$active_session_dirs_file"
+    append_unique_dir "$HOME/code/agents/harness/pi/runtime/active-sessions" "$active_session_dirs_file"
+    append_unique_dir "$HOME/.pi/agent/runtime/active-sessions" "$active_session_dirs_file"
+    append_unique_dir "$STATE_DIR" "$active_session_dirs_file" # legacy/prototype wrapper records
+  fi
+  cat "$active_session_dirs_file"
+}
+
+find_pi_zellij_record() {
+  local pane_id="$1" dir record
+  while IFS= read -r dir; do
+    record="$dir/zellij-pane-${pane_id}.json"
+    [ -f "$record" ] && { printf '%s\n' "$record"; return 0; }
+    # Legacy/prototype wrapper name, kept as fallback only.
+    record="$dir/pi-pane-${pane_id}.json"
+    [ -f "$record" ] && { printf '%s\n' "$record"; return 0; }
+  done < <(active_session_dirs)
+  return 1
+}
+
+live_pid() {
+  local pid="$1"
+  case "$pid" in ''|null|*[!0-9]*) return 1 ;; esac
+  kill -0 "$pid" 2>/dev/null
+}
+
+extract_pi_record_session() {
+  local record="$1" pane_id="$2" pane_cwd="$3"
+  jq -er --arg pane_id "$pane_id" --arg pane_cwd "$pane_cwd" '
+    def strval: if . == null then "" else tostring end;
+    . as $r
+    | ($r.zellijPaneId // $r.pane_id // $r.paneId // "" | strval) as $recordPane
+    | ($r.cwd // "") as $recordCwd
+    | ($r.sessionFile // $r.session_file // "") as $sessionFile
+    | ($r.sessionId // $r.session_id // "") as $sessionId
+    | ($r.pid // empty | strval) as $pid
+    | select($recordPane == $pane_id)
+    | select(($pane_cwd == "") or ($recordCwd == "") or ($recordCwd == $pane_cwd))
+    | select(($sessionFile != "") or ($sessionId != ""))
+    | {session: (if $sessionFile != "" then $sessionFile else $sessionId end), sessionId: $sessionId, sessionFile: $sessionFile, cwd: $recordCwd, pid: $pid, runtime: ($r.runtime // "zellij"), source: ($r.source // "unknown")}
+  ' "$record" 2>/dev/null || return 1
+}
+
 command -v jq >/dev/null 2>&1 || { log "jq is required"; exit 1; }
 ZELLIJ_BIN="${ZELLIJ_BIN:-zellij}"
 command -v "$ZELLIJ_BIN" >/dev/null 2>&1 || { log "$ZELLIJ_BIN is required"; exit 1; }
@@ -54,12 +111,11 @@ log "inspecting $pane_count terminal pane(s), $proc_count assistant process cand
 while IFS= read -r pane_b64; do
   pane_json=$(printf '%s' "$pane_b64" | base64 --decode)
   pane_id=$(jq -r '.id' <<< "$pane_json")
-  tab_id=$(jq -r '.tab_id // empty' <<< "$pane_json")
-  tab_position=$(jq -r '.tab_position // empty' <<< "$pane_json")
   tab_name=$(jq -r '.tab_name // empty' <<< "$pane_json")
   title=$(jq -r '.title // empty' <<< "$pane_json")
   pane_cwd=$(jq -r '.pane_cwd // empty' <<< "$pane_json")
   pane_command=$(jq -r '.pane_command // .terminal_command // empty' <<< "$pane_json")
+
   if [ -z "$pane_cwd" ] && [[ "$tab_name" == pi-* ]]; then
     guessed_cwd="$HOME/code/${tab_name#pi-}"
     [ -d "$guessed_cwd" ] && pane_cwd="$guessed_cwd"
@@ -73,20 +129,34 @@ while IFS= read -r pane_b64; do
 
   effective_cwd="$pane_cwd"
   session_result=""
-  proc_json=$(jq -cn --arg tool "$tool" --arg args "$pane_command" --arg cwd "$effective_cwd" '{pid:null, ppid:null, tool:$tool, args:$args, cwd:$cwd, match:"pane-state"}')
+  session_id=""
+  session_source=""
   pid="0"
+  proc_json=$(jq -cn --arg tool "$tool" --arg args "$pane_command" --arg cwd "$effective_cwd" '{pid:null, ppid:null, tool:$tool, args:$args, cwd:$cwd, match:"unmatched"}')
 
   if [ "$tool" = "pi" ]; then
-    pane_state="$STATE_DIR/pi-pane-${pane_id}.json"
-    if [ -f "$pane_state" ]; then
-      state_sid=$(jq -r --arg cwd "$effective_cwd" 'select((.cwd // "") == $cwd or $cwd == "") | .session_id // empty' "$pane_state" 2>/dev/null || true)
-      if [ -n "$state_sid" ]; then
-        session_result="$state_sid"$'\t'"zellij-pane-state"
+    record_path=$(find_pi_zellij_record "$pane_id" || true)
+    if [ -n "$record_path" ]; then
+      record_json=$(extract_pi_record_session "$record_path" "$pane_id" "$pane_cwd" || true)
+      if [ -n "$record_json" ]; then
+        record_pid=$(jq -r '.pid // empty' <<< "$record_json")
+        record_cwd=$(jq -r '.cwd // empty' <<< "$record_json")
+        if [ -n "$record_pid" ] && ! live_pid "$record_pid"; then
+          log "pane terminal_$pane_id (pi): ignoring stale active-session record $(basename "$record_path") pid=$record_pid"
+        else
+          session_id=$(jq -r '.session' <<< "$record_json")
+          session_source="pi-active-session-publisher"
+          effective_cwd="${record_cwd:-$pane_cwd}"
+          proc_json=$(jq -cn --arg record_path "$record_path" --arg pid "$record_pid" --arg cwd "$effective_cwd" '{pid: (if $pid == "" then null else ($pid|tonumber? // null) end), ppid:null, tool:"pi", args:"pi", cwd:$cwd, match:"pi-active-session-record", record_path:$record_path}')
+          log "pane terminal_$pane_id (pi cwd=$effective_cwd): using active-session record $(basename "$record_path")"
+        fi
+      else
+        log "pane terminal_$pane_id (pi): active-session record $(basename "$record_path") failed validation"
       fi
     fi
   fi
 
-  if [ -z "$session_result" ]; then
+  if [ -z "$session_id" ]; then
     candidates=$(jq -c --arg tool "$tool" --arg cwd "$pane_cwd" '
       [.[] | select(.tool == $tool) | select(($cwd == "") or (.cwd == $cwd) or (.cwd == ""))]
     ' "$processes_file")
@@ -95,6 +165,7 @@ while IFS= read -r pane_b64; do
       log "pane terminal_$pane_id ($tool cwd=$pane_cwd): no matching assistant process"
       continue
     fi
+
     if [ "$candidate_count" -gt 1 ]; then
       exact=$(jq -c --arg cmd "$pane_command" '[.[] | select(.args == $cmd or (.args | startswith($cmd + " ")))]' <<< "$candidates")
       exact_count=$(jq 'length' <<< "$exact")
@@ -103,20 +174,21 @@ while IFS= read -r pane_b64; do
         candidate_count=1
       fi
     fi
+
     if [ "$candidate_count" -gt 1 ]; then
-    # Zellij does not expose pane PIDs, so multiple same-tool/same-cwd
-    # processes can be ambiguous. For tools with cwd-based native stores
-    # (Pi/OpenCode/Codex), try a pane-only fallback before skipping.
-    effective_cwd="$pane_cwd"
-    session_result=$(extract_session_for_tool "$tool" "0" "$pane_command" "$effective_cwd" "$STATE_DIR" || true)
-    if [ -n "$session_result" ]; then
-      proc_json=$(jq -cn --arg tool "$tool" --arg args "$pane_command" --arg cwd "$effective_cwd" '{pid:null, ppid:null, tool:$tool, args:$args, cwd:$cwd, match:"pane-only-ambiguous-fallback"}')
-      pid="0"
-      log "pane terminal_$pane_id ($tool cwd=$pane_cwd): used pane-only fallback despite $candidate_count process candidates"
-    else
-      log "pane terminal_$pane_id ($tool cwd=$pane_cwd): ambiguous process match ($candidate_count candidates), skipping"
-      continue
-    fi
+      # Zellij does not expose pane PIDs, so multiple same-tool/same-cwd
+      # processes can be ambiguous. For tools with cwd-based native stores
+      # (Pi/OpenCode/Codex), try a pane-only fallback before skipping.
+      effective_cwd="$pane_cwd"
+      session_result=$(extract_session_for_tool "$tool" "0" "$pane_command" "$effective_cwd" "$STATE_DIR" || true)
+      if [ -n "$session_result" ]; then
+        proc_json=$(jq -cn --arg tool "$tool" --arg args "$pane_command" --arg cwd "$effective_cwd" '{pid:null, ppid:null, tool:$tool, args:$args, cwd:$cwd, match:"pane-only-ambiguous-fallback"}')
+        pid="0"
+        log "pane terminal_$pane_id ($tool cwd=$pane_cwd): used pane-only fallback despite $candidate_count process candidates"
+      else
+        log "pane terminal_$pane_id ($tool cwd=$pane_cwd): ambiguous process match ($candidate_count candidates), skipping"
+        continue
+      fi
     else
       proc_json=$(jq -c '.[0]' <<< "$candidates")
       pid=$(jq -r '.pid' <<< "$proc_json")
@@ -125,18 +197,18 @@ while IFS= read -r pane_b64; do
       effective_cwd="${pane_cwd:-$proc_cwd}"
       session_result=$(extract_session_for_tool "$tool" "$pid" "$args" "$effective_cwd" "$STATE_DIR" || true)
     fi
-  fi
 
-  if [ -z "$session_result" ]; then
-    # Some assistants (notably a freshly opened Pi with no user turn yet) do
-    # not have a persisted session id. Keep a placeholder so the pane layout
-    # and configured assistant command still resurrect instead of vanishing.
-    session_id=""
-    session_source="no-session-yet"
-    log "pane terminal_$pane_id ($tool pid=$pid cwd=$effective_cwd): no session id yet, saving command-only placeholder"
-  else
-    session_id=${session_result%%$'\t'*}
-    session_source=${session_result#*$'\t'}
+    if [ -z "$session_result" ]; then
+      # Some assistants (notably a freshly opened Pi with no user turn yet) do
+      # not have a persisted session id. Keep a placeholder so the pane layout
+      # and configured assistant command still resurrect instead of vanishing.
+      session_id=""
+      session_source="no-session-yet"
+      log "pane terminal_$pane_id ($tool pid=$pid cwd=$effective_cwd): no session id yet, saving command-only placeholder"
+    else
+      session_id=${session_result%%$'\t'*}
+      session_source=${session_result#*$'\t'}
+    fi
   fi
 
   restore_command=$(restore_command_json "$tool" "$session_id")

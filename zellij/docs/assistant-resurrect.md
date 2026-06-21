@@ -20,14 +20,9 @@ zellij/scripts/test-assistant-detect.sh
 
 ## Save
 
-For new Pi panes that must resurrect even before the first user turn creates a JSONL file, launch Pi through the wrapper:
+For Pi panes, the preferred path is now native: `pi-active-session-publisher` writes `zellij-pane-<id>.json` records from inside the running Pi process whenever `ZELLIJ_PANE_ID` is present. This is more reliable than process/cwd inference and works when you open a tab and type plain `pi`.
 
-```bash
-zellij action new-tab --name "pi-my-project" --cwd ~/code/my-project -- \
-  /path/to/dotfiles/zellij/scripts/run-pi-session.sh
-```
-
-The wrapper generates a stable `--session-id`, records it with `ZELLIJ_PANE_ID`, and then execs your configured Pi.
+`zellij/scripts/run-pi-session.sh` is kept as a fallback/test helper. Normal usage should not need it once the Pi publisher extension is installed.
 
 Inside a running Zellij session:
 
@@ -83,16 +78,16 @@ Restore behavior:
 
 Zellij's `list-panes` output does not expose the OS PID of each pane. Because of this, matching a running assistant process to a Zellij pane is less exact than tmux.
 
-The save script matches using:
+For Pi, the save script first reads `zellij-pane-<id>.json` records published by Pi itself from the active-session publisher. It validates pane id, cwd, live pid when present, and non-empty session metadata before trusting the record. Only when no valid publisher record exists does it fall back to process/cwd heuristics.
+
+For other tools, and as a Pi fallback, the save script matches using:
 
 - pane command/title;
 - pane cwd;
 - detected assistant process cwd;
 - tool-native session stores.
 
-If multiple process candidates match a pane, the script only uses a pane-only fallback for tools with cwd-based session stores. Otherwise it skips the pane and logs the ambiguity.
-
-For Pi, if the process args do not expose `--session`, the script infers the newest session JSONL matching the pane cwd. This is useful but can be ambiguous when multiple Pi sessions run in the same directory.
+If multiple process candidates match a pane and no publisher record is available, the script only uses a pane-only fallback for tools with cwd-based session stores. Otherwise it skips the pane and logs the ambiguity.
 
 ## Test
 
