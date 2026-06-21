@@ -72,7 +72,7 @@ Restore behavior:
 | Claude | `claude --resume <session_id>` |
 | OpenCode | `opencode -s <session_id>` |
 | Codex | `codex resume <session_id>` |
-| Pi | `zsh -lic 'exec pi --session <session_jsonl-or-session-id>'` |
+| Pi | `zsh -lic 'exec pi --session <session_jsonl>'` or `zsh -lic 'exec pi --session-id <session_id>'` |
 
 ## Current limitations
 
@@ -80,7 +80,7 @@ Zellij's `list-panes` output does not expose the OS PID of each pane. Because of
 
 For Pi, the save script first reads `zellij-pane-<id>.json` records published by Pi itself from the active-session publisher. It validates pane id, cwd, live pid when present, and non-empty session metadata before trusting the record. If a `sessionFile` is present but missing, it falls back to `sessionId` when available. Only when no valid publisher record exists does it fall back to process/cwd heuristics.
 
-Pi restore commands intentionally run through `zsh -lic 'exec pi ...'` so resurrection uses the same `pi` shell function/config that an interactive Zsh session uses, including the configured Pi harness, extensions, MCP, and skills.
+Pi restore commands intentionally run through `zsh -lic 'exec pi ...'` so resurrection uses the same `pi` shell function/config that an interactive Zsh session uses, including the configured Pi harness, extensions, MCP, and skills. When a saved `sessionFile` still exists, restore uses `--session <file>`. When only a bare Pi session id is available, restore uses `--session-id <id>` so fresh/no-turn sessions can be recreated instead of failing a file lookup.
 
 For other tools, and as a Pi fallback, the save script matches using:
 

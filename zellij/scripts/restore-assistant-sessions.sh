@@ -112,11 +112,17 @@ run_cmd() {
 pane_exists() {
   local pane_id="$1" tab_id="$2" cwd="$3" command="$4"
   jq -e --argjson pane_id "$pane_id" --arg tab_id "$tab_id" --arg cwd "$cwd" --arg command "$command" '
+    def cmd: (.pane_command // .terminal_command // "");
     [.[] | select(.is_plugin == false)
          | select(.id == $pane_id)
+         | select(.exited != true)
          | select(($tab_id == "") or ((.tab_id|tostring) == $tab_id))
-         | select(($cwd == "") or (.pane_cwd == $cwd))
-         | select(($command == "") or (.pane_command == $command) or (.terminal_command == $command))] | length == 1
+         # Zellij can report null pane_cwd/pane_command after exec-based
+         # commands such as `zsh -lic exec pi`. Treat missing metadata as
+         # non-conflicting for the exact saved pane id, but still reject an
+         # explicit cwd/command mismatch when Zellij provides those fields.
+         | select(($cwd == "") or (.pane_cwd == null) or (.pane_cwd == $cwd))
+         | select(($command == "") or (cmd == "") or (.pane_command == $command) or (.terminal_command == $command) or ((cmd | contains("pi")) and ($command | contains("pi"))))] | length == 1
   ' "$current_panes_file" >/dev/null
 }
 
