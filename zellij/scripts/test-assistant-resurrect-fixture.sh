@@ -84,7 +84,9 @@ jq -n --arg session_file "$native_session_file" '{
 [ "$(jq -r '.sessions[0].session_source' "$TMP/state/assistant-sessions.json")" = pi-active-session-publisher ]
 [ "$(jq -r '.sessions[0].process.match' "$TMP/state/assistant-sessions.json")" = pi-active-session-record ]
 "$ROOT_DIR/zellij/scripts/restore-assistant-sessions.sh" --dry-run >/dev/null 2> "$TMP/restore.err"
-grep -F -- "pi --session $native_session_file" "$TMP/restore.err" >/dev/null
+grep -F -- "zsh -lic" "$TMP/restore.err" >/dev/null
+grep -F -- "exec pi --session" "$TMP/restore.err" >/dev/null
+grep -F -- "$native_session_file" "$TMP/restore.err" >/dev/null
 
 jq -n '{
   schemaVersion: 1,

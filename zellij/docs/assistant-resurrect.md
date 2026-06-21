@@ -72,13 +72,15 @@ Restore behavior:
 | Claude | `claude --resume <session_id>` |
 | OpenCode | `opencode -s <session_id>` |
 | Codex | `codex resume <session_id>` |
-| Pi | `pi --session <session_jsonl>` |
+| Pi | `zsh -lic 'exec pi --session <session_jsonl-or-session-id>'` |
 
 ## Current limitations
 
 Zellij's `list-panes` output does not expose the OS PID of each pane. Because of this, matching a running assistant process to a Zellij pane is less exact than tmux.
 
-For Pi, the save script first reads `zellij-pane-<id>.json` records published by Pi itself from the active-session publisher. It validates pane id, cwd, live pid when present, and non-empty session metadata before trusting the record. Only when no valid publisher record exists does it fall back to process/cwd heuristics.
+For Pi, the save script first reads `zellij-pane-<id>.json` records published by Pi itself from the active-session publisher. It validates pane id, cwd, live pid when present, and non-empty session metadata before trusting the record. If a `sessionFile` is present but missing, it falls back to `sessionId` when available. Only when no valid publisher record exists does it fall back to process/cwd heuristics.
+
+Pi restore commands intentionally run through `zsh -lic 'exec pi ...'` so resurrection uses the same `pi` shell function/config that an interactive Zsh session uses, including the configured Pi harness, extensions, MCP, and skills.
 
 For other tools, and as a Pi fallback, the save script matches using:
 
@@ -94,6 +96,15 @@ If multiple process candidates match a pane and no publisher record is available
 ```bash
 bash -n zellij/scripts/*.sh
 zellij/scripts/test-assistant-detect.sh
+zellij/scripts/test-assistant-resurrect-fixture.sh
 zellij/scripts/save-assistant-sessions.sh
 zellij/scripts/restore-assistant-sessions.sh --dry-run
 ```
+
+Manual validation on 2026-06-21:
+
+- launched 10 test Zellij tabs with user's interactive Zsh Pi function via `zsh -lic 'exec pi'` across projects under `~/c`;
+- confirmed 10/10 active Pi panes wrote `zellij-pane-<id>.json` publisher records;
+- `save-assistant-sessions.sh` saved 11 Pi sessions total, including the 10 test panes, all sourced from `pi-active-session-publisher`;
+- `restore-assistant-sessions.sh --dry-run` emitted 11 in-place restore commands using `zsh -lic 'exec pi --session ...'` and skipped 0 sessions.
+

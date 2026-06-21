@@ -29,7 +29,7 @@ json_count() {
 }
 
 zellij_session_name() {
-  "$ZELLIJ_BIN" list-sessions 2>/dev/null | awk '/\(current\)/ { sub(/ \(current\).*/, ""); print; exit }' || true
+  "$ZELLIJ_BIN" list-sessions --no-formatting 2>/dev/null | awk '/\(current\)/ { sub(/ \[Created.*/, ""); print; exit }' || true
 }
 
 append_unique_dir() {
