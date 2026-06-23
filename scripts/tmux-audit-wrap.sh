@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 # Lightweight tmux wrapper: logs who calls tmux, especially destructive commands.
 set -u
-# Prefer the local tmux 3.6a build. Homebrew 3.6b crashes in copy-mode on
-# macOS 26.1 (grid_free_line/window_copy_clone_screen) when scrolling history.
-# 3.6a appears to avoid the user's observed 3.5a bug while staying before 3.6b.
-REAL_TMUX="${TMUX_REAL:-$HOME/.local/opt/tmux-3.6a/bin/tmux}"
+# Prefer the local tmux 3.6a gridguard build. tmux 3.6a/3.6b can crash in
+# copy-mode on macOS with libmalloc invalid-free in grid_clear_lines after
+# window_copy_clone_screen; this build skips invalid grid-line frees instead of
+# aborting the whole server. Override with TMUX_REAL for A/B tests.
+REAL_TMUX="${TMUX_REAL:-$HOME/.local/opt/tmux-3.6a-gridguard/bin/tmux}"
 LOG_DIR="${TMUX_AUDIT_DIR:-$HOME/.local/state/tmux-audit}"
 mkdir -p "$LOG_DIR"
 LOG="$LOG_DIR/invocations.log"
