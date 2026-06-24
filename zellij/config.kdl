@@ -88,6 +88,20 @@ keybinds clear-defaults=true {
         bind "e" { EditScrollback; SwitchToMode "normal"; }
         bind "s" { SwitchToMode "entersearch"; SearchInput 0; }
     }
+    prompt {
+        // Safe close confirmation used by tmux-mode `x`: switching modes does
+        // not move focus, so Zellij's native CloseFocus still targets the pane
+        // the user was on. No plugin, no focus stealing, no wrong-pane capture.
+        bind "y" { CloseFocus; SwitchToMode "locked"; }
+        bind "Y" { CloseFocus; SwitchToMode "locked"; }
+        bind "n" { SwitchToMode "locked"; }
+        bind "N" { SwitchToMode "locked"; }
+        bind "q" { SwitchToMode "locked"; }
+        bind "Q" { SwitchToMode "locked"; }
+        bind "esc" { SwitchToMode "locked"; }
+        bind "enter" { SwitchToMode "locked"; }
+        bind "Ctrl c" { SwitchToMode "locked"; }
+    }
     search {
         bind "c" { SearchToggleOption "CaseSensitivity"; }
         bind "n" { Search "down"; }
@@ -228,12 +242,7 @@ keybinds clear-defaults=true {
         bind "n" { GoToNextTab; SwitchToMode "locked"; }
         bind "o" { FocusNextPane; SwitchToMode "locked"; }
         bind "p" { GoToPreviousTab; SwitchToMode "locked"; }
-        bind "x" {
-            LaunchPlugin "file:~/.config/zellij/plugins/close-pane-confirm/close_pane_confirm.wasm" {
-                floating true
-            }
-            SwitchToMode "normal"
-        }
+        bind "x" { SwitchToMode "prompt"; }
         bind "z" { ToggleFocusFullscreen; SwitchToMode "locked"; }
     }
 }
