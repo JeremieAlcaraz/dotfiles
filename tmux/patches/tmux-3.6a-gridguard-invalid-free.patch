@@ -1,0 +1,57 @@
+diff --git a/grid.c b/grid.c
+index 63eea68d..9e50c838 100644
+--- a/grid.c
++++ b/grid.c
+@@ -21,6 +21,10 @@
+ #include <stdlib.h>
+ #include <string.h>
+ 
++#ifdef __APPLE__
++#include <malloc/malloc.h>
++#endif
++
+ #include "tmux.h"
+ 
+ /*
+@@ -272,14 +276,37 @@ grid_set_tab(struct grid_cell *gc, u_int width)
+ 	memset(gc->data.data, ' ', gc->data.size);
+ }
+ 
++/* Free a grid line allocation. On macOS, tmux 3.6 can sometimes reach here
++ * from copy-mode with a corrupt line pointer under memory pressure. Letting
++ * libmalloc abort takes down the whole server, so guard the free and leak the
++ * bad pointer instead. This is intentionally narrow: valid pointers still use
++ * the normal allocator path, and non-Apple platforms keep the upstream code.
++ */
++static void
++grid_free_line_ptr(void **ptr, const char *name, u_int py)
++{
++	void	*p = *ptr;
++
++	if (p == NULL)
++		return;
++#ifdef __APPLE__
++	if (malloc_zone_from_ptr(p) == NULL) {
++		log_debug("grid_free_line: skip invalid %s pointer %p at line %u",
++		    name, p, py);
++		*ptr = NULL;
++		return;
++	}
++#endif
++	free(p);
++	*ptr = NULL;
++}
++
+ /* Free one line. */
+ static void
+ grid_free_line(struct grid *gd, u_int py)
+ {
+-	free(gd->linedata[py].celldata);
+-	gd->linedata[py].celldata = NULL;
+-	free(gd->linedata[py].extddata);
+-	gd->linedata[py].extddata = NULL;
++	grid_free_line_ptr((void **)&gd->linedata[py].celldata, "cell", py);
++	grid_free_line_ptr((void **)&gd->linedata[py].extddata, "extended", py);
+ }
+ 
+ /* Free several lines. */
