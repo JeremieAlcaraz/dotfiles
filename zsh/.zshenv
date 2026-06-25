@@ -9,6 +9,14 @@ if [[ -f "$HOME/.local/state/nix/profiles/home-manager/home-path/etc/profile.d/h
   source "$HOME/.local/state/nix/profiles/home-manager/home-path/etc/profile.d/hm-session-vars.sh"
 fi
 
+# === NIX USER PROFILE ===
+# Home Manager installs packages (e.g. try) into ~/.nix-profile/bin.
+# On this macOS/nix-darwin setup /etc/zprofile does not source nix-daemon.sh,
+# so load it here before re-applying our mutable toolchain priorities below.
+if [[ -f "/nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh" ]]; then
+  source "/nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh"
+fi
+
 # === PATH PRIORITY ===
 # Keep mutable user-managed toolchains ahead of Nix profile bins.
 [[ -d "/opt/homebrew/bin" ]] && export PATH="/opt/homebrew/bin:$PATH"
