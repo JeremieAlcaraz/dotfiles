@@ -9,4 +9,8 @@ if [ -f "$SIMPLE_GIT_HOOKS_RC" ]; then
     . "$SIMPLE_GIT_HOOKS_RC"
 fi
 
-# lint-staged removed — no op
+if [ -f package.json ] && command -v pnpm >/dev/null 2>&1 && pnpm exec lint-staged --version >/dev/null 2>&1; then
+    pnpm exec lint-staged
+else
+    echo "[INFO] lint-staged is not available, skipping hook."
+fi
