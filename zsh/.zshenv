@@ -104,6 +104,10 @@ if [[ -f "$HOME/.config/minimax-api-key" ]]; then
   unset _minimax_api_key
 fi
 
+
+# === Notion API Key ===
+export NOTION_API_TOKEN="${NOTION_API_TOKEN}"
+
 # === Workspace launcher ===
 export WORKSPACE_LAUNCHER_ROOT="$HOME/c:$HOME/tries:$HOME/.config"
 export WORKSPACE_LAUNCHER_RECENCY=git
