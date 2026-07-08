@@ -217,6 +217,7 @@ cask "font-jetbrains-mono-nerd-font" # application macOS installée via Homebrew
 cask "font-sf-mono" # police SF Mono
 cask "font-sf-pro" # police SF Pro
 cask "ghostty" # terminal moderne accéléré GPU
+cask "google-chrome@canary" # Chrome perso occasionnel, séparé du Chrome stable réservé automation
 cask "halloy" # application macOS installée via Homebrew Cask
 cask "hammerspoon" # automatisation macOS via Lua
 cask "inkscape" # éditeur vectoriel open source
