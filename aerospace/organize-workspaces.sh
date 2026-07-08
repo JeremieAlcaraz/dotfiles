@@ -7,7 +7,7 @@ target_workspace_for_app() {
     "Chromium") echo "1" ;;
     "Google Chrome") echo "2" ;;
     "Notion Calendar") echo "3" ;;
-    "Kitty") echo "4" ;;
+    "kitty") echo "4" ;;
     "WezTerm") echo "4" ;;
     "Ghostty") echo "4" ;;
     "Google Chrome Canary") echo "5" ;;
@@ -22,7 +22,7 @@ is_expected_app_for_workspace() {
     "1:Chromium" | \
     "2:Google Chrome" | \
     "3:Notion Calendar" | \
-    "4:Kitty" | \
+    "4:kitty" | \
     "4:WezTerm" | \
     "4:Ghostty" | \
     "5:Google Chrome Canary") return 0 ;;
@@ -39,7 +39,7 @@ while IFS='|' read -r window_id workspace app_name; do
 done < <(aerospace list-windows --all --format '%{window-id}|%{workspace}|%{app-name}')
 
 # 2) Ensure workspaces 1-5 contain only their dedicated apps.
-# Workspace 4 intentionally hosts terminal apps: Kitty, WezTerm and Ghostty.
+# Workspace 4 intentionally hosts terminal apps: kitty, WezTerm and Ghostty.
 overflow_toggle=0
 while IFS='|' read -r window_id workspace app_name; do
   case "$workspace" in
