@@ -137,7 +137,7 @@ return {
     ["Arc"] = ":arc:",
     ["Chromium"] = ":google_chrome:",
     ["Google Chrome"] = "󰚩", -- Nerd Font: nf-md-robot
-    ["Google Chrome Canary"] = ":google_chrome:",
+    ["Google Chrome Canary"] = "󰇧", -- Nerd Font: nf-md-account, perso
     ["Jellyfin Media Player"] = ":jellyfin:",
     ["Zulip"] = ":zulip:",
     ["1Password"] = ":one_password:",

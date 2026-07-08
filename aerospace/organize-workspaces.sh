@@ -7,8 +7,10 @@ target_workspace_for_app() {
     "Chromium") echo "1" ;;
     "Google Chrome") echo "2" ;;
     "Notion Calendar") echo "3" ;;
+    "Kitty") echo "4" ;;
     "WezTerm") echo "4" ;;
     "Ghostty") echo "4" ;;
+    "Google Chrome Canary") echo "5" ;;
     *) echo "" ;;
   esac
 }
@@ -20,8 +22,10 @@ is_expected_app_for_workspace() {
     "1:Chromium" | \
     "2:Google Chrome" | \
     "3:Notion Calendar" | \
+    "4:Kitty" | \
     "4:WezTerm" | \
-    "4:Ghostty") return 0 ;;
+    "4:Ghostty" | \
+    "5:Google Chrome Canary") return 0 ;;
     *) return 1 ;;
   esac
 }
@@ -34,17 +38,17 @@ while IFS='|' read -r window_id workspace app_name; do
   fi
 done < <(aerospace list-windows --all --format '%{window-id}|%{workspace}|%{app-name}')
 
-# 2) Ensure workspaces 1-4 contain only their dedicated apps.
-# Workspace 4 intentionally hosts both terminal apps: WezTerm and Ghostty.
+# 2) Ensure workspaces 1-5 contain only their dedicated apps.
+# Workspace 4 intentionally hosts terminal apps: Kitty, WezTerm and Ghostty.
 overflow_toggle=0
 while IFS='|' read -r window_id workspace app_name; do
   case "$workspace" in
-    1|2|3|4)
+    1|2|3|4|5)
       if ! is_expected_app_for_workspace "$workspace" "$app_name"; then
         if (( overflow_toggle % 2 == 0 )); then
-          dest_ws="5"
-        else
           dest_ws="6"
+        else
+          dest_ws="7"
         fi
         overflow_toggle=$((overflow_toggle + 1))
         aerospace move-node-to-workspace --window-id "$window_id" "$dest_ws" >/dev/null 2>&1 || true
@@ -54,7 +58,7 @@ while IFS='|' read -r window_id workspace app_name; do
 done < <(aerospace list-windows --all --format '%{window-id}|%{workspace}|%{app-name}')
 
 # 3) Normalize tree/sizes on affected workspaces.
-for ws in 1 2 3 4 5 6; do
+for ws in 1 2 3 4 5 6 7; do
   aerospace flatten-workspace-tree --workspace "$ws" >/dev/null 2>&1 || true
   aerospace balance-sizes --workspace "$ws" >/dev/null 2>&1 || true
 done
