@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# Rebuild the local tmux 3.6a "gridguard" binary used by scripts/tmux-audit-wrap.sh.
-# This does not touch the running tmux server; restart tmux manually after build.
+# Build the local tmux 3.6a gridguard v2 binary in a separate prefix.
+# This never touches the running tmux server; rollout requires an explicit switch.
 set -euo pipefail
 
 TAG="${TMUX_GRIDGUARD_TAG:-3.6a}"
 UPSTREAM_URL="${TMUX_GRIDGUARD_UPSTREAM_URL:-https://github.com/tmux/tmux.git}"
 SRC_ROOT="${TMUX_GRIDGUARD_SRC_ROOT:-$HOME/.local/src}"
 SRC_DIR="${TMUX_GRIDGUARD_SRC_DIR:-$SRC_ROOT/tmux-${TAG}-gridguard-src}"
-PREFIX="${TMUX_GRIDGUARD_PREFIX:-$HOME/.local/opt/tmux-${TAG}-gridguard}"
+PREFIX="${TMUX_GRIDGUARD_PREFIX:-$HOME/.local/opt/tmux-${TAG}-gridguard-v2}"
 PATCH_FILE="${TMUX_GRIDGUARD_PATCH:-$HOME/dotfiles/tmux/patches/tmux-3.6a-gridguard-invalid-free.patch}"
 INSTALL_DEPS=0
 
@@ -15,7 +15,7 @@ usage() {
   cat <<EOF
 Usage: $0 [--install-deps]
 
-Builds tmux $TAG with the local gridguard patch and installs it to:
+Builds tmux $TAG with the local gridguard v2 patch and installs it to:
   $PREFIX/bin/tmux
 
 Environment overrides:
@@ -95,16 +95,19 @@ xattr -c "$tmp_t" 2>/dev/null || true
 codesign -s - -f "$tmp_t" >/dev/null 2>&1 || true
 mv -f "$tmp_t" "$PREFIX/bin/tmux"
 cat > "$PREFIX/PATCH-NOTES.txt" <<EOF
-tmux $TAG local gridguard build
+tmux $TAG local gridguard v2 build
 
 Patch: $PATCH_FILE
 Source: $SRC_DIR
 Built:  $(date -u '+%Y-%m-%dT%H:%M:%SZ')
 
-The patch guards macOS grid line frees with malloc_zone_from_ptr() so corrupt
-copy-mode line pointers are nulled/skipped rather than aborting the tmux server.
+The patch tracks celldata/extddata ownership and allocation generations without
+malloc introspection. Unknown, duplicated, or stale grid pointers are quarantined
+instead of being passed to free/realloc. It also clears moved-from history lines
+to prevent stale aliases after trimming.
 EOF
 
 "$PREFIX/bin/tmux" -V
 echo "Installed: $PREFIX/bin/tmux"
-echo "Restart tmux to use it: tmux kill-server && tmux new-session -A -s work"
+echo "Test first: TMUX_GRIDGUARD_BIN=$PREFIX/bin/tmux ~/dotfiles/tmux/scripts/test-gridguard-v2.sh"
+echo "The active tmux runtime was not changed. Rollout requires explicit approval."

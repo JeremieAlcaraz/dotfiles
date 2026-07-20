@@ -1,48 +1,262 @@
 diff --git a/grid.c b/grid.c
-index 63eea68d..9e50c838 100644
+index 63eea68..e3da780 100644
 --- a/grid.c
 +++ b/grid.c
-@@ -21,6 +21,10 @@
+@@ -18,6 +18,7 @@
+ 
+ #include <sys/types.h>
+ 
++#include <stdint.h>
  #include <stdlib.h>
  #include <string.h>
  
-+#ifdef __APPLE__
-+#include <malloc/malloc.h>
-+#endif
-+
- #include "tmux.h"
+@@ -56,6 +57,193 @@ static const struct grid_cell_entry grid_cleared_entry = {
+ 	{ .data = { 0, 8, 8, ' ' } }, GRID_FLAG_CLEARED
+ };
  
- /*
-@@ -272,14 +276,37 @@ grid_set_tab(struct grid_cell *gc, u_int width)
++/*
++ * Track grid line allocations independently from malloc. A pointer may still
++ * belong to a malloc zone after it has been freed, so allocator introspection
++ * cannot reliably prevent a double-free. The generation stored in each grid
++ * line distinguishes a live allocation from a stale alias even if malloc later
++ * reuses the same address.
++ */
++enum grid_alloc_kind {
++	GRID_ALLOC_CELL,
++	GRID_ALLOC_EXTD
++};
++
++struct grid_allocation {
++	void			*ptr;
++	uint64_t		 generation;
++	enum grid_alloc_kind	 kind;
++	RB_ENTRY(grid_allocation) entry;
++};
++
++static int
++grid_allocation_cmp(struct grid_allocation *ga1, struct grid_allocation *ga2)
++{
++	uintptr_t p1 = (uintptr_t)ga1->ptr;
++	uintptr_t p2 = (uintptr_t)ga2->ptr;
++
++	if (p1 < p2)
++		return (-1);
++	return (p1 > p2);
++}
++
++static RB_HEAD(grid_allocations, grid_allocation) grid_allocations =
++    RB_INITIALIZER();
++RB_GENERATE_STATIC(grid_allocations, grid_allocation, entry,
++    grid_allocation_cmp);
++
++static uint64_t grid_allocation_generation;
++static uint64_t grid_duplicate_free_count;
++static uint64_t grid_unknown_pointer_count;
++static uint64_t grid_stale_generation_count;
++static uint64_t grid_invalid_realloc_count;
++
++static const char *
++grid_allocation_name(enum grid_alloc_kind kind)
++{
++	if (kind == GRID_ALLOC_CELL)
++		return ("cell");
++	return ("extended");
++}
++
++static struct grid_allocation *
++grid_allocation_find(void *ptr)
++{
++	struct grid_allocation find = { .ptr = ptr };
++
++	return (RB_FIND(grid_allocations, &grid_allocations, &find));
++}
++
++static void
++grid_allocation_register(void *ptr, uint64_t *generation,
++    enum grid_alloc_kind kind)
++{
++	struct grid_allocation *ga, *old;
++
++	if (ptr == NULL) {
++		*generation = 0;
++		return;
++	}
++	ga = xcalloc(1, sizeof *ga);
++	ga->ptr = ptr;
++	ga->kind = kind;
++	if (++grid_allocation_generation == 0)
++		grid_allocation_generation++;
++	ga->generation = grid_allocation_generation;
++	old = RB_INSERT(grid_allocations, &grid_allocations, ga);
++	if (old != NULL) {
++		/* A live allocation cannot legitimately reuse another live pointer. */
++		grid_unknown_pointer_count++;
++		log_debug("gridguard: duplicate live pointer kind=%s ptr=%p "
++		    "old_generation=%llu new_generation=%llu "
++		    "unknown_pointer=%llu",
++		    grid_allocation_name(kind), ptr,
++		    (unsigned long long)old->generation,
++		    (unsigned long long)ga->generation,
++		    (unsigned long long)grid_unknown_pointer_count);
++		free(ga);
++		*generation = 0;
++		return;
++	}
++	*generation = ga->generation;
++}
++
++static void *
++grid_allocation_realloc(void *ptr, size_t nmemb, size_t size,
++    uint64_t *generation, enum grid_alloc_kind kind)
++{
++	struct grid_allocation *ga;
++	void *newptr;
++	int invalid = 0;
++
++	if (ptr != NULL) {
++		ga = grid_allocation_find(ptr);
++		if (ga == NULL) {
++			grid_invalid_realloc_count++;
++			grid_unknown_pointer_count++;
++			invalid = 1;
++			log_debug("gridguard: invalid realloc unknown kind=%s ptr=%p "
++			    "generation=%llu invalid_realloc=%llu "
++			    "unknown_pointer=%llu",
++			    grid_allocation_name(kind), ptr,
++			    (unsigned long long)*generation,
++			    (unsigned long long)grid_invalid_realloc_count,
++			    (unsigned long long)grid_unknown_pointer_count);
++		} else if (ga->generation != *generation || ga->kind != kind) {
++			grid_invalid_realloc_count++;
++			grid_stale_generation_count++;
++			invalid = 1;
++			log_debug("gridguard: invalid realloc stale kind=%s ptr=%p "
++			    "line_generation=%llu live_generation=%llu "
++			    "invalid_realloc=%llu stale_generation=%llu",
++			    grid_allocation_name(kind), ptr,
++			    (unsigned long long)*generation,
++			    (unsigned long long)ga->generation,
++			    (unsigned long long)grid_invalid_realloc_count,
++			    (unsigned long long)grid_stale_generation_count);
++		} else {
++			RB_REMOVE(grid_allocations, &grid_allocations, ga);
++			free(ga);
++		}
++	}
++
++	if (invalid) {
++		/* Do not pass an untrusted pointer to realloc. Preserve safety over data. */
++		ptr = NULL;
++		*generation = 0;
++		newptr = xcalloc(nmemb, size);
++	} else
++		newptr = xreallocarray(ptr, nmemb, size);
++	grid_allocation_register(newptr, generation, kind);
++	return (newptr);
++}
++
++static void
++grid_allocation_free(void **ptr, uint64_t *generation,
++    enum grid_alloc_kind kind, u_int py)
++{
++	struct grid_allocation *ga;
++	void *p = *ptr;
++
++	if (p == NULL) {
++		*generation = 0;
++		return;
++	}
++	ga = grid_allocation_find(p);
++	if (ga == NULL) {
++		grid_duplicate_free_count++;
++		grid_unknown_pointer_count++;
++		log_debug("gridguard: skip unknown or duplicate free kind=%s "
++		    "ptr=%p line=%u generation=%llu duplicate_free=%llu "
++		    "unknown_pointer=%llu",
++		    grid_allocation_name(kind), p, py,
++		    (unsigned long long)*generation,
++		    (unsigned long long)grid_duplicate_free_count,
++		    (unsigned long long)grid_unknown_pointer_count);
++		*ptr = NULL;
++		*generation = 0;
++		return;
++	}
++	if (ga->generation != *generation || ga->kind != kind) {
++		grid_stale_generation_count++;
++		log_debug("gridguard: skip stale free kind=%s ptr=%p line=%u "
++		    "line_generation=%llu live_generation=%llu "
++		    "stale_generation=%llu",
++		    grid_allocation_name(kind), p, py,
++		    (unsigned long long)*generation,
++		    (unsigned long long)ga->generation,
++		    (unsigned long long)grid_stale_generation_count);
++		*ptr = NULL;
++		*generation = 0;
++		return;
++	}
++	RB_REMOVE(grid_allocations, &grid_allocations, ga);
++	free(ga);
++	*ptr = NULL;
++	*generation = 0;
++	free(p);
++}
++
+ /* Store cell in entry. */
+ static void
+ grid_store_cell(struct grid_cell_entry *gce, const struct grid_cell *gc,
+@@ -104,7 +292,8 @@ grid_get_extended_cell(struct grid_line *gl, struct grid_cell_entry *gce,
+ {
+ 	u_int at = gl->extdsize + 1;
+ 
+-	gl->extddata = xreallocarray(gl->extddata, at, sizeof *gl->extddata);
++	gl->extddata = grid_allocation_realloc(gl->extddata, at,
++	    sizeof *gl->extddata, &gl->extdalloc, GRID_ALLOC_EXTD);
+ 	gl->extdsize = at;
+ 
+ 	gce->offset = at - 1;
+@@ -148,6 +337,7 @@ grid_compact_line(struct grid_line *gl)
+ {
+ 	int			 new_extdsize = 0;
+ 	struct grid_extd_entry	*new_extddata;
++	uint64_t		 new_extdalloc = 0;
+ 	struct grid_cell_entry	*gce;
+ 	struct grid_extd_entry	*gee;
+ 	u_int			 px, idx;
+@@ -162,12 +352,13 @@ grid_compact_line(struct grid_line *gl)
+ 	}
+ 
+ 	if (new_extdsize == 0) {
+-		free(gl->extddata);
+-		gl->extddata = NULL;
++		grid_allocation_free((void **)&gl->extddata, &gl->extdalloc,
++		    GRID_ALLOC_EXTD, 0);
+ 		gl->extdsize = 0;
+ 		return;
+ 	}
+-	new_extddata = xreallocarray(NULL, new_extdsize, sizeof *gl->extddata);
++	new_extddata = grid_allocation_realloc(NULL, new_extdsize,
++	    sizeof *gl->extddata, &new_extdalloc, GRID_ALLOC_EXTD);
+ 
+ 	idx = 0;
+ 	for (px = 0; px < gl->cellsize; px++) {
+@@ -179,8 +370,10 @@ grid_compact_line(struct grid_line *gl)
+ 		}
+ 	}
+ 
+-	free(gl->extddata);
++	grid_allocation_free((void **)&gl->extddata, &gl->extdalloc,
++	    GRID_ALLOC_EXTD, 0);
+ 	gl->extddata = new_extddata;
++	gl->extdalloc = new_extdalloc;
+ 	gl->extdsize = new_extdsize;
+ }
+ 
+@@ -272,14 +465,17 @@ grid_set_tab(struct grid_cell *gc, u_int width)
  	memset(gc->data.data, ' ', gc->data.size);
  }
  
-+/* Free a grid line allocation. On macOS, tmux 3.6 can sometimes reach here
-+ * from copy-mode with a corrupt line pointer under memory pressure. Letting
-+ * libmalloc abort takes down the whole server, so guard the free and leak the
-+ * bad pointer instead. This is intentionally narrow: valid pointers still use
-+ * the normal allocator path, and non-Apple platforms keep the upstream code.
-+ */
-+static void
-+grid_free_line_ptr(void **ptr, const char *name, u_int py)
-+{
-+	void	*p = *ptr;
-+
-+	if (p == NULL)
-+		return;
-+#ifdef __APPLE__
-+	if (malloc_zone_from_ptr(p) == NULL) {
-+		log_debug("grid_free_line: skip invalid %s pointer %p at line %u",
-+		    name, p, py);
-+		*ptr = NULL;
-+		return;
-+	}
-+#endif
-+	free(p);
-+	*ptr = NULL;
-+}
-+
- /* Free one line. */
+-/* Free one line. */
++/* Free one line using allocator-independent ownership metadata. */
  static void
  grid_free_line(struct grid *gd, u_int py)
  {
@@ -50,8 +264,117 @@ index 63eea68d..9e50c838 100644
 -	gd->linedata[py].celldata = NULL;
 -	free(gd->linedata[py].extddata);
 -	gd->linedata[py].extddata = NULL;
-+	grid_free_line_ptr((void **)&gd->linedata[py].celldata, "cell", py);
-+	grid_free_line_ptr((void **)&gd->linedata[py].extddata, "extended", py);
++	struct grid_line *gl = &gd->linedata[py];
++
++	grid_allocation_free((void **)&gl->celldata, &gl->cellalloc,
++	    GRID_ALLOC_CELL, py);
++	grid_allocation_free((void **)&gl->extddata, &gl->extdalloc,
++	    GRID_ALLOC_EXTD, py);
++	memset(gl, 0, sizeof *gl);
  }
  
  /* Free several lines. */
+@@ -361,9 +557,14 @@ grid_compare(struct grid *ga, struct grid *gb)
+ static void
+ grid_trim_history(struct grid *gd, u_int ny)
+ {
++	u_int remaining;
++
+ 	grid_free_lines(gd, 0, ny);
++	remaining = gd->hsize + gd->sy - ny;
+ 	memmove(&gd->linedata[0], &gd->linedata[ny],
+-	    (gd->hsize + gd->sy - ny) * (sizeof *gd->linedata));
++	    remaining * (sizeof *gd->linedata));
++	/* Do not leave stale aliases in the moved-from tail. */
++	memset(&gd->linedata[remaining], 0, ny * sizeof *gd->linedata);
+ }
+ 
+ /*
+@@ -399,12 +600,14 @@ grid_collect_history(struct grid *gd)
+ void
+ grid_remove_history(struct grid *gd, u_int ny)
+ {
+-	u_int	yy;
++	u_int yy, start;
+ 
+ 	if (ny > gd->hsize)
+ 		return;
++	start = gd->hsize + gd->sy - ny;
+ 	for (yy = 0; yy < ny; yy++)
+-		grid_free_line(gd, gd->hsize + gd->sy - 1 - yy);
++		grid_free_line(gd, start + yy);
++	memset(&gd->linedata[start], 0, ny * sizeof *gd->linedata);
+ 	gd->hsize -= ny;
+ }
+ 
+@@ -493,7 +696,8 @@ grid_expand_line(struct grid *gd, u_int py, u_int sx, u_int bg)
+ 	else if (gd->sx > sx)
+ 		sx = gd->sx;
+ 
+-	gl->celldata = xreallocarray(gl->celldata, sx, sizeof *gl->celldata);
++	gl->celldata = grid_allocation_realloc(gl->celldata, sx,
++	    sizeof *gl->celldata, &gl->cellalloc, GRID_ALLOC_CELL);
+ 	for (xx = gl->cellsize; xx < sx; xx++)
+ 		grid_clear_cell(gd, xx, py, bg);
+ 	gl->cellsize = sx;
+@@ -1171,21 +1375,25 @@ grid_duplicate_lines(struct grid *dst, u_int dy, struct grid *src, u_int sy,
+ 		dstl = &dst->linedata[dy];
+ 
+ 		memcpy(dstl, srcl, sizeof *dstl);
++		dstl->celldata = NULL;
++		dstl->cellalloc = 0;
++		dstl->extddata = NULL;
++		dstl->extdalloc = 0;
+ 		if (srcl->cellsize != 0) {
+-			dstl->celldata = xreallocarray(NULL,
+-			    srcl->cellsize, sizeof *dstl->celldata);
++			dstl->celldata = grid_allocation_realloc(NULL,
++			    srcl->cellsize, sizeof *dstl->celldata,
++			    &dstl->cellalloc, GRID_ALLOC_CELL);
+ 			memcpy(dstl->celldata, srcl->celldata,
+ 			    srcl->cellsize * sizeof *dstl->celldata);
+-		} else
+-			dstl->celldata = NULL;
++		}
+ 		if (srcl->extdsize != 0) {
+ 			dstl->extdsize = srcl->extdsize;
+-			dstl->extddata = xreallocarray(NULL, dstl->extdsize,
+-			    sizeof *dstl->extddata);
++			dstl->extddata = grid_allocation_realloc(NULL,
++			    dstl->extdsize, sizeof *dstl->extddata,
++			    &dstl->extdalloc, GRID_ALLOC_EXTD);
+ 			memcpy(dstl->extddata, srcl->extddata, dstl->extdsize *
+ 			    sizeof *dstl->extddata);
+-		} else
+-			dstl->extddata = NULL;
++		}
+ 
+ 		sy++;
+ 		dy++;
+@@ -1322,8 +1530,7 @@ grid_reflow_join(struct grid *target, struct grid *gd, u_int sx, u_int yy,
+ 
+ 	/* Remove the lines that were completely consumed. */
+ 	for (i = yy + 1; i < yy + 1 + lines; i++) {
+-		free(gd->linedata[i].celldata);
+-		free(gd->linedata[i].extddata);
++		grid_free_line(gd, i);
+ 		grid_reflow_dead(&gd->linedata[i]);
+ 	}
+ 
+diff --git a/tmux.h b/tmux.h
+index dd62382..edd3c93 100644
+--- a/tmux.h
++++ b/tmux.h
+@@ -821,10 +821,12 @@ struct grid_cell_entry {
+ /* Grid line. */
+ struct grid_line {
+ 	struct grid_cell_entry	*celldata;
++	uint64_t		 cellalloc;
+ 	u_int			 cellused;
+ 	u_int			 cellsize;
+ 
+ 	struct grid_extd_entry	*extddata;
++	uint64_t		 extdalloc;
+ 	u_int			 extdsize;
+ 
+ 	int			 flags;
