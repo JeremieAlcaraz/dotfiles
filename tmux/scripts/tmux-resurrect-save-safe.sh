@@ -13,6 +13,7 @@ LOG_FILE="$RESURRECT_DIR/safe-save.log"
 FAIL_COUNT_FILE="$STATE_DIR/resurrect-save-failures"
 ALERT_STAMP_FILE="$STATE_DIR/resurrect-save-alert-last"
 NOTIFY_SCRIPT="${TMUX_NOTIFY_SCRIPT:-$HOME/.config/tmux/scripts/tmux-notify.sh}"
+BOOTSTRAP_SESSION_REGEX="${TMUX_RESURRECT_BOOTSTRAP_SESSION_REGEX:-^(__kitty_restore_bootstrap|__ghostty_restore_bootstrap)$}"
 ALERT_THRESHOLD="${TMUX_RESURRECT_ALERT_THRESHOLD:-2}"
 ALERT_INTERVAL_SECONDS="${TMUX_RESURRECT_ALERT_INTERVAL_SECONDS:-900}"
 mkdir -p "$RESURRECT_DIR" "$STATE_DIR"
@@ -30,7 +31,14 @@ resolve_link() {
   [ -z "$target" ] && return 1
   case "$target" in /*) printf '%s\n' "$target" ;; *) printf '%s\n' "$(dirname "$link")/$target" ;; esac
 }
-has_layout() { [ -f "$1" ] && grep -qE '^(pane|window)' "$1" 2>/dev/null; }
+has_layout() {
+  local file="$1"
+  [ -f "$file" ] || return 1
+  awk -F '\t' -v denied="$BOOTSTRAP_SESSION_REGEX" '
+    ($1 == "pane" || $1 == "window") && $2 !~ denied { found = 1; exit }
+    END { exit(found ? 0 : 1) }
+  ' "$file" 2>/dev/null
+}
 line_count() { [ -f "$1" ] && wc -l < "$1" | tr -d ' ' || printf '0'; }
 first_line_summary() {
   local file="$1"
