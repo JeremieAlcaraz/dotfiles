@@ -5,7 +5,7 @@
 set -euo pipefail
 
 STATE_DIR="${TMUX_SNAPSHOT_DIR:-$HOME/.local/state/tmux/snapshots}"
-DENY_REGEX="${TMUX_SNAPSHOT_DENY_REGEX:-^(__ghostty_restore_bootstrap|ghosttest|mintest|ghost-|demo$)}"
+DENY_REGEX="${TMUX_SNAPSHOT_DENY_REGEX:-^(__kitty_restore_bootstrap|__ghostty_restore_bootstrap|ghosttest|mintest|ghost-|demo$)}"
 TMUX_BIN_STR="${TMUX_BIN:-tmux}"
 PROMOTE_MODE="${TMUX_SNAPSHOT_PROMOTE:-auto}"
 QUIET=0

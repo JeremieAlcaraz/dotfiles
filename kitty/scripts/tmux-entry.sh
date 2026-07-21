@@ -18,6 +18,12 @@ if [[ ! -x "$TMUX_BIN" ]]; then
   TMUX_BIN="$(command -v tmux 2>/dev/null || true)"
 fi
 
+# Plugin hooks invoke `tmux` by name. Kitty starts with a minimal GUI PATH, so
+# expose the selected/pinned binary to every restore and save hook.
+if [[ -n "$TMUX_BIN" ]]; then
+  export PATH="$(dirname "$TMUX_BIN"):$PATH"
+fi
+
 # Native xterm-kitty terminfo appears to trigger the tmux 3.6b copy-mode
 # invalid-free much more often. Present a conservative client terminfo to tmux;
 # override with TMUX_CLIENT_TERM=xterm-kitty to compare against native Kitty.
@@ -31,6 +37,7 @@ RESTORE_SCRIPT="${TMUX_RESTORE_SCRIPT:-$ASSIST_PLUGIN/scripts/restore-last-good.
 LOG_DIR="$HOME/.tmux/resurrect"
 LOG_FILE="$LOG_DIR/kitty-entry.log"
 LOGIN_SHELL="${SHELL:-/etc/profiles/per-user/jeremiealcaraz/bin/zsh}"
+RESTORE_TIMEOUT_SECONDS="${KITTY_TMUX_RESTORE_TIMEOUT_SECONDS:-180}"
 
 mkdir -p "$LOG_DIR"
 
@@ -99,7 +106,20 @@ restore_if_needed() {
     return 0
   }
 
+  # The restore window can disappear before its trailing wait-for signal runs
+  # (for example when resurrect rebuilds the bootstrap session). Never leave
+  # Kitty permanently blank: a watchdog releases the waiter after a bounded
+  # recovery period and attach_best() then provides a usable shell/session.
+  (
+    sleep "$RESTORE_TIMEOUT_SECONDS"
+    log "restore timeout after ${RESTORE_TIMEOUT_SECONDS}s; releasing Kitty startup"
+    "$TMUX_BIN" wait-for -S "$wait_channel" 2>/dev/null || true
+  ) &
+  local watchdog_pid=$!
+
   "$TMUX_BIN" wait-for "$wait_channel" || true
+  kill "$watchdog_pid" 2>/dev/null || true
+  wait "$watchdog_pid" 2>/dev/null || true
   "$TMUX_BIN" kill-pane -t "$pane_id" 2>/dev/null || true
   log "restore finished; sessions=$(session_count)"
 }
