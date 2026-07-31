@@ -11,6 +11,12 @@ fi
 # === CHARGEMENT DES MODULES ===
 ZSH_CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/zsh"
 
+# Registre et profils de plugins. Les modules chargent ensuite les plugins par
+# phase afin de respecter les contraintes de compinit et de ZLE.
+if [[ -r "$ZSH_CONFIG_DIR/plugin-system/init.zsh" ]]; then
+  source "$ZSH_CONFIG_DIR/plugin-system/init.zsh"
+fi
+
 # 1. Modules principaux (dans l'ordre)
 for module in "$ZSH_CONFIG_DIR/modules"/*.zsh; do
     [[ -r "$module" ]] && source "$module"
@@ -180,4 +186,8 @@ esac
 # ! Delete this whole block to opt out — OpenKnowledge will not re-add it.
 [ -f "$HOME/.ok/env.sh" ] && . "$HOME/.ok/env.sh"
 # <<< open-knowledge cli <<<
+
+# Optional integrations above may be absent (notably in sandbox checks). Keep a
+# successfully parsed interactive configuration from leaking their status.
+true
 
