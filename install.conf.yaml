@@ -107,6 +107,7 @@
     ~/.config/zsh/.zshenv: zsh/.zshenv
     ~/.config/zsh/.zprofile: zsh/.zprofile.marigold
     ~/.config/zsh/.zshrc: zsh/.zshrc
+    ~/.config/zsh/plugin-system: zsh/plugin-system
     ~/.config/zsh/modules/01-options.zsh: zsh/modules/01-options.zsh
     ~/.config/zsh/modules/02-prompt.zsh: zsh/modules/02-prompt.zsh
     ~/.config/zsh/modules/03-history.zsh: zsh/modules/03-history.zsh

@@ -59,6 +59,7 @@ export CARAPACE_BRIDGES='zsh,fish,bash,inshellisense'
 EOF
 
   ln -s "${REPO_ROOT}/zsh/modules" "${SANDBOX_ZDOTDIR}/modules"
+  ln -s "${REPO_ROOT}/zsh/plugin-system" "${SANDBOX_ZDOTDIR}/plugin-system"
   ln -s "${REPO_ROOT}/zsh/functions" "${SANDBOX_ZDOTDIR}/functions"
   ln -s "${REPO_ROOT}/zsh/plugins" "${SANDBOX_ZDOTDIR}/plugins"
   ln -s "${REPO_ROOT}/zsh/scripts" "${SANDBOX_ZDOTDIR}/scripts"
