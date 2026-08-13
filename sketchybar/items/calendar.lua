@@ -9,6 +9,7 @@ sbar.add("item", {
 
 local cal = sbar.add("item", "widgets.calendar", {
     position = "right",
+    update_freq = 30,
     icon = {
         string = "",
         color = colors.white,
