@@ -99,6 +99,9 @@ fi
 # Force lazygit shortcut (some plugins set g=git)
 alias g="lazygit"
 
+# Lancer rapidement Claude avec la config MiniMax officielle
+alias cm='claude-minimax'
+
 # Pi / OMP: shared hub + isolated runtime
 pi() {
   PI_CODING_AGENT_DIR=~/code/agents/harness/pi \
@@ -191,3 +194,8 @@ esac
 # successfully parsed interactive configuration from leaking their status.
 true
 
+
+export PATH="$HOME/bin:$PATH"
+
+# Bitterbot Completion
+source "~/.bitterbot/completions/bitterbot.zsh"

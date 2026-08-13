@@ -83,14 +83,19 @@ _zsh_plugin_load_fzf_tab() {
   }
   zle -N smart-tab-for-nvim-fzf _smart_tab_for_nvim_fzf
 
+  # NOTE: declare `local keymap` once for this whole function. Re-declaring
+  # `local keymap` a second time in the same scope, after a prior loop already
+  # set it (e.g. to "vicmd"), makes zsh treat the bare `local` as a typeset
+  # introspection call and print `keymap=<value>` to stdout - this is the
+  # source of the stray "keymap=vicmd" line seen at shell startup.
+  local keymap
+
   if (( $+widgets[carapace-force-completion] )); then
-    local keymap
     for keymap in emacs viins vicmd; do
       bindkey -M "$keymap" '^[m' carapace-force-completion
     done
   fi
 
-  local keymap
   for keymap in emacs viins; do
     bindkey -M "$keymap" '^I' smart-tab-for-nvim-fzf
   done

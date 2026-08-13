@@ -247,14 +247,14 @@ for i, unit in ipairs(display_units) do
             padding_left = icon_padding_left,
             padding_right = icon_padding_right,
             color = settings.items.default_color(order),
-            highlight_color = settings.items.highlight_color(order),
+            highlight_color = colors.white,
             highlight = selected
         },
         label = {
             padding_left = label_padding_left,
             padding_right = label_padding_right,
             color = settings.items.default_color(order),
-            highlight_color = settings.items.highlight_color(order),
+            highlight_color = colors.white,
             font = settings.icons,
             y_offset = render_mode == "windows" and 0 or -1,
             highlight = selected
@@ -263,7 +263,7 @@ for i, unit in ipairs(display_units) do
         padding_left = item_padding_left,
         background = {
             color = settings.items.colors.background,
-            border_width = 1,
+            border_width = selected and 3 or 2,
             height = settings.items.height,
             corner_radius = settings.items.corner_radius,
             border_color = selected and settings.items.highlight_color(order) or settings.items.default_color(order)
@@ -424,7 +424,7 @@ local function update_windows_focus()
         spaces[i]:set({
             background = {
                 border_color = selected and settings.items.highlight_color(order) or settings.items.default_color(order),
-                border_width = selected and 3 or 1,
+                border_width = selected and 3 or 2,
             },
         })
     end

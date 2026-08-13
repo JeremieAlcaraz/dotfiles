@@ -13,6 +13,14 @@ setopt AUTO_CD                    # cd automatique sans taper "cd"
 # === SHELL INTERACTIF ===
 setopt INTERACTIVE_COMMENTS       # Permet commentaires # en ligne de commande
 
+# Active explicitement l'édition vi pour ZLE.
+# Zsh choisit son keymap initial avant de lire .zshenv : définir EDITOR=nvim
+# dans .zshenv arrive donc trop tard pour garantir que `main` pointe vers
+# `viins`. Sans cette ligne, Échap agit seulement comme préfixe Meta du mode
+# Emacs, ce qui ressemble superficiellement au mode normal sans en fournir les
+# motions (`0`, `$`, `w`, etc.).
+bindkey -v
+
 
 # === CORRECTION INTELLIGENTE ===
 # setopt CORRECT                   # Corrige commandes mal tapées
