@@ -17,13 +17,21 @@ if command -v fzf >/dev/null 2>&1; then
     fzf_shell_dir="/etc/profiles/per-user/$USER/share/fzf"
   fi
 
+  # NOTE: fzf's key-bindings.zsh/completion.zsh snapshot `$options` (which
+  # includes the interactive-only `zle` option) and restore it via `eval
+  # options=(...)`/`setopt` in an `always {}` block. zsh refuses to set `zle`
+  # via setopt even though it appears in `$options`, so this always prints
+  # "can't change option: zle" on interactive shells. It's benign (harmless
+  # restore no-op) and present upstream (junegunn/fzf master, not just this
+  # Homebrew build), so we silence stderr around sourcing instead of patching
+  # the vendored script (which brew would overwrite on next update anyway).
   if [[ -n "$fzf_shell_dir" && -f "$fzf_shell_dir/key-bindings.zsh" ]]; then
-    source "$fzf_shell_dir/key-bindings.zsh"
+    source "$fzf_shell_dir/key-bindings.zsh" 2>/dev/null
     # Active la completion fzf native (inclut le trigger **<TAB>).
-    [[ -f "$fzf_shell_dir/completion.zsh" ]] && source "$fzf_shell_dir/completion.zsh"
+    [[ -f "$fzf_shell_dir/completion.zsh" ]] && source "$fzf_shell_dir/completion.zsh" 2>/dev/null
   else
     # Fallback universel fourni par fzf (key-bindings + completion).
-    source <(fzf --zsh)
+    source <(fzf --zsh) 2>/dev/null
   fi
 
   # completion.zsh rebind Tab sur fzf-completion.
@@ -38,6 +46,11 @@ if command -v fzf >/dev/null 2>&1; then
       bindkey -M "$keymap" '^I' fzf-tab-complete
     done
   fi
+  # This file is sourced at the top level of the interactive shell, so
+  # `keymap` would otherwise leak as a global. A later bare `local keymap`
+  # elsewhere (e.g. fzf-tab.zsh) would then trigger zsh's typeset
+  # introspection output and print `keymap=<value>` to stdout at startup.
+  unset keymap
 fi
 
 # fzf-tab est configuré/lazy-load dans 04-completion.zsh pour éviter les doubles init.
@@ -64,4 +77,6 @@ if (( $+widgets[carapace-force-completion] )); then
   for keymap in emacs viins vicmd; do
     bindkey -M "$keymap" '^[m' carapace-force-completion
   done
+  # See note above: unset to avoid leaking `keymap` as a global.
+  unset keymap
 fi

@@ -11,6 +11,16 @@ bindkey '^[[B' history-search-forward
 
 # Terminal navigation sequences used by Kitty Cmd+Arrow mappings.
 # Keep common Home/End variants because tmux/terminal modes may translate them.
+#
+# NOTE: this file is `source`d directly at the top level of the interactive
+# shell (not inside a function), so `local keymap` here would NOT scope the
+# variable - it behaves like a global declaration. If `keymap` leaks as a
+# global with a value (e.g. "vicmd" from the last loop iteration), a later
+# bare `local keymap`/`typeset keymap` elsewhere (e.g. fzf-tab.zsh) triggers
+# zsh's typeset introspection behavior and prints `keymap=<value>` to stdout.
+# That's the stray "keymap=vicmd" line seen at shell startup. Fix: iterate in
+# a subshell-free loop but always unset the variable when done so it never
+# leaks into global scope.
 for keymap in emacs viins vicmd; do
   bindkey -M "$keymap" '^[[H' beginning-of-line
   bindkey -M "$keymap" '^[[F' end-of-line
@@ -30,3 +40,4 @@ for keymap in emacs viins vicmd; do
   bindkey -M "$keymap" '^[[1;3D' backward-word
   bindkey -M "$keymap" '^[[1;3C' forward-word
 done
+unset keymap
