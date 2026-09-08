@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Lightweight tmux wrapper: logs who calls tmux, especially destructive commands.
 set -u
-# Prefer the local tmux 3.6a gridguard build. tmux 3.6a/3.6b can crash in
-# copy-mode on macOS with libmalloc invalid-free in grid_clear_lines after
-# window_copy_clone_screen; this build skips invalid grid-line frees instead of
-# aborting the whole server. Override with TMUX_REAL for A/B tests.
-REAL_TMUX="${TMUX_REAL:-$HOME/.local/opt/tmux-3.6a-gridguard/bin/tmux}"
+# Prefer the reproducible generation-aware tmux 3.6a gridguard v2 build.
+# tmux 3.6a/3.6b can crash in copy mode on macOS with libmalloc invalid-free in
+# grid_clear_lines after window_copy_clone_screen. Override TMUX_REAL with the
+# reproducible v1 path for rollback or A/B diagnosis.
+REAL_TMUX="${TMUX_REAL:-$HOME/.local/opt/tmux-3.6a-gridguard-v2/bin/tmux}"
 LOG_DIR="${TMUX_AUDIT_DIR:-$HOME/.local/state/tmux-audit}"
 mkdir -p "$LOG_DIR"
 LOG="$LOG_DIR/invocations.log"
