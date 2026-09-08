@@ -1,9 +1,8 @@
-# tmux gridguard local build
+# tmux gridguard local builds
 
-`gridguard` is a local tmux 3.6a hardening build for recurring macOS grid
-allocation crashes. The failures appear while copy mode, history trimming, pane
-reflow, or `CSI ED 3` (`ESC[3J`) releases `grid_line.celldata` or
-`grid_line.extddata`.
+`gridguard` provides two reproducible tmux 3.6a hardening builds for recurring
+macOS grid allocation crashes seen during copy mode, history trimming, pane
+reflow, and `CSI ED 3` (`ESC[3J`).
 
 Typical stacks include:
 
@@ -14,134 +13,145 @@ grid_free_line
 libmalloc: invalid chunk / double-free
 ```
 
-## Runtime status
+## Canonical inputs
 
-The active wrapper still defaults to the original gridguard build:
+Both variants are rebuilt from immutable, verified inputs in this repository:
 
-```bash
-~/.local/opt/tmux-3.6a-gridguard/bin/tmux
+```text
+tmux upstream commit: cc117b5048f77a4842820f8ebbe3a86e5c077224
+v1 patch: tmux/patches/tmux-3.6a-gridguard-v1-malloc-zone.patch
+v2 patch: tmux/patches/tmux-3.6a-gridguard-invalid-free.patch
+build:    tmux/scripts/build-tmux-gridguard.sh
+stress:   tmux/scripts/test-gridguard-v2.sh
 ```
 
-Gridguard v2 is built separately and is not activated automatically:
+The build script verifies the source commit and patch SHA-256, strips
+non-deterministic debug tables from the installed runtime, normalizes the Mach-O
+UUID from the immutable inputs, applies a stable ad-hoc signature identifier,
+and refuses installation unless the final binary matches the expected SHA-256.
+The unstripped binary remains under the generated source tree for debugging.
 
-```bash
-~/.local/opt/tmux-3.6a-gridguard-v2/bin/tmux
+Expected arm64 macOS runtime hashes for the recorded toolchain are:
+
+```text
+v1  203c62f0738d69332eb3e1bf7634ad599d74c0a9cf5640aa1e4011ffd0558e92
+v2  558fecf7c551a00d095dc64ebba5e67395455b89cfc8df6c7efb867ed5279a9f
 ```
 
-Verify the running server without changing it:
+Each installation writes `BUILD-MANIFEST.txt` with the compiler, macOS, Homebrew
+dependency versions, source commit, patch digest, and runtime digest. Toolchain
+drift therefore fails closed instead of silently replacing the working binary.
+
+## Build both variants
 
 ```bash
-ps -p "$(tmux display-message -p '#{pid}')" -o command=
-tmux -V
+~/dotfiles/tmux/scripts/build-tmux-gridguard.sh --install-deps --variant all
 ```
 
-## Build gridguard v2
+Subsequent rebuilds do not need dependency installation:
 
 ```bash
-~/dotfiles/tmux/scripts/build-tmux-gridguard.sh --install-deps
+~/dotfiles/tmux/scripts/build-tmux-gridguard.sh --variant all
 ```
 
-After dependencies are installed:
+Outputs:
 
-```bash
-~/dotfiles/tmux/scripts/build-tmux-gridguard.sh
+```text
+v1 source: ~/.local/src/tmux-3.6a-gridguard-v1-src
+v1 binary: ~/.local/opt/tmux-3.6a-gridguard/bin/tmux
+v2 source: ~/.local/src/tmux-3.6a-gridguard-src
+v2 binary: ~/.local/opt/tmux-3.6a-gridguard-v2/bin/tmux
 ```
 
-The build script clones tmux `3.6a`, applies:
+The script never restarts the active tmux server.
 
-```bash
-~/dotfiles/tmux/patches/tmux-3.6a-gridguard-invalid-free.patch
-```
+## Variant behavior
 
-and installs the candidate under the v2 prefix. It never replaces or restarts
-the active server.
+### v1 — preserved fallback
 
-## What gridguard v2 changes
+The original patch calls `malloc_zone_from_ptr()` before freeing nested grid
+buffers. It avoids some invalid frees but cannot reliably distinguish a stale
+pointer from a currently live allocation at the same address. It is preserved
+as a reproducible rollback target.
 
-The original patch called `malloc_zone_from_ptr()` before `free()`. That can
-reject pointers outside malloc, but it cannot identify a stale pointer to an
-allocation that has already been freed. It can also abort while examining
-corrupted allocator metadata.
+### v2 — recommended runtime
 
-Gridguard v2 does not use allocator introspection. It:
+The v2 patch does not inspect allocator internals. It:
 
-- tracks every nested grid `celldata` and `extddata` allocation in an RB tree;
-- assigns an allocation generation to each live pointer;
-- stores the matching generations in `struct grid_line` so they follow line
-  moves and copies;
-- validates pointer, kind, generation, and live ownership before `free()` or
-  `realloc()`;
-- quarantines unknown, duplicated, or stale pointers rather than passing them
-  to malloc;
-- logs `duplicate_free`, `unknown_pointer`, `stale_generation`, and
-  `invalid_realloc` evidence;
-- clears moved-from history lines after trimming so stale pointer aliases are
-  not left in the tail of the line array.
+- tracks nested grid `celldata` and `extddata` allocations in an RB tree;
+- assigns and validates an allocation generation for each live pointer;
+- validates pointer, kind, generation, and ownership before free/realloc;
+- quarantines unknown, duplicated, or stale pointers;
+- logs duplicate-free, unknown-pointer, stale-generation, and invalid-realloc evidence;
+- clears moved-from history lines so stale aliases are not retained.
 
-If an invalid realloc is detected, gridguard allocates a clean replacement
-buffer instead of reading from the untrusted pointer. This may cause a local
-visual defect, but keeps allocator corruption away from the server process.
+An invalid realloc receives a clean replacement buffer rather than reading from
+an untrusted pointer. This favors server survival over preserving a potentially
+corrupted visual line.
 
 ## Isolated validation
 
-Run the stress suite against the candidate binary:
+Validate v1:
+
+```bash
+TMUX_GRIDGUARD_BIN=~/.local/opt/tmux-3.6a-gridguard/bin/tmux \
+  ~/dotfiles/tmux/scripts/test-gridguard-v2.sh
+```
+
+Validate v2:
 
 ```bash
 TMUX_GRIDGUARD_BIN=~/.local/opt/tmux-3.6a-gridguard-v2/bin/tmux \
   ~/dotfiles/tmux/scripts/test-gridguard-v2.sh
 ```
 
-A larger run can be requested with:
-
-```bash
-TMUX_GRIDGUARD_TEST_ITERATIONS=500 \
-TMUX_GRIDGUARD_TEST_LINES=50000 \
-TMUX_GRIDGUARD_BIN=~/.local/opt/tmux-3.6a-gridguard-v2/bin/tmux \
-  ~/dotfiles/tmux/scripts/test-gridguard-v2.sh
-```
-
-The test uses a unique `-L` socket and exercises:
-
-- repeated copy-mode entry, scrolling, and cancellation;
-- the exact `ESC[3J` clear-history crash path;
-- explicit `clear-history`;
-- history at the configured 50,000-line limit;
-- repeated window resize and high-volume pane output.
-
-Logs are written under:
+The test uses an isolated socket and exercises repeated copy mode, scrolling,
+`ESC[3J`, explicit history clearing, large history, resizing, and high-volume
+pane output. It does not touch the default server. Logs are stored under:
 
 ```text
 ~/.local/state/tmux-gridguard-v2/
 ```
 
-## Performance and limitations
+## Runtime selection
 
-This is not ASAN and does not replace malloc. Registry operations are
-`O(log n)` and run only when nested grid buffers are allocated, reallocated, or
-released.
+The command wrapper is:
 
-The guard prevents stale-pointer and double-free calls that pass through the
-grid allocation wrappers. It cannot guarantee recovery from arbitrary writes
-directly into unrelated allocator metadata. Quarantined pointers can create a
-small leak; the diagnostic counters make those events visible.
+```text
+~/.local/bin/tmux -> ~/dotfiles/scripts/tmux-audit-wrap.sh
+```
 
-## Rollout and rollback
+Its default runtime is v2:
 
-Do not change the active wrapper or restart tmux without explicit approval.
-After approval, rollout consists of pointing `scripts/tmux-audit-wrap.sh` at:
-
-```bash
+```text
 ~/.local/opt/tmux-3.6a-gridguard-v2/bin/tmux
 ```
 
-Rollback remains:
+Override one invocation for rollback or diagnosis:
 
 ```bash
+TMUX_REAL=~/.local/opt/tmux-3.6a-gridguard/bin/tmux tmux -V
+```
+
+Changing the wrapper affects new clients immediately, but an existing server
+continues executing the binary with which it started. Activating v2 for the
+server therefore requires an intentional save and restart. Never restart the
+server without first preserving the session state.
+
+## Rollback
+
+The reproducible v1 fallback is:
+
+```text
 ~/.local/opt/tmux-3.6a-gridguard/bin/tmux
 ```
 
-or the unpatched local build:
+The unpatched local fallback, when present, is:
 
-```bash
+```text
 ~/.local/opt/tmux-3.6a/bin/tmux
 ```
+
+The former orphaned Homebrew worktree at `~/code/tmux-3.6a-gridguard` is not a
+runtime dependency. It may be deleted only after v1 and v2 rebuilds, digest
+checks, and isolated stress tests all pass from the versioned inputs above.
