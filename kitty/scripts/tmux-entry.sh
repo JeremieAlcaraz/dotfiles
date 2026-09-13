@@ -21,7 +21,8 @@ fi
 # Plugin hooks invoke `tmux` by name. Kitty starts with a minimal GUI PATH, so
 # expose the selected/pinned binary to every restore and save hook.
 if [[ -n "$TMUX_BIN" ]]; then
-  export PATH="$(dirname "$TMUX_BIN"):$PATH"
+  PATH="$(dirname "$TMUX_BIN"):$PATH"
+  export PATH
 fi
 
 # Native xterm-kitty terminfo appears to trigger the tmux 3.6b copy-mode
@@ -34,6 +35,7 @@ DEFAULT_SESSION="${KITTY_TMUX_SESSION:-main}"
 PREFERRED_SESSION="${KITTY_TMUX_PREFERRED_SESSION:-work}"
 ASSIST_PLUGIN="$HOME/.config/tmux/plugins/tmux-assistant-resurrect"
 RESTORE_SCRIPT="${TMUX_RESTORE_SCRIPT:-$ASSIST_PLUGIN/scripts/restore-last-good.sh}"
+ASSISTANT_RESTORE_SCRIPT="${TMUX_ASSISTANT_RESTORE_SCRIPT:-$ASSIST_PLUGIN/scripts/restore-assistant-sessions.sh}"
 LOG_DIR="$HOME/.tmux/resurrect"
 LOG_FILE="$LOG_DIR/kitty-entry.log"
 LOGIN_SHELL="${SHELL:-/etc/profiles/per-user/jeremiealcaraz/bin/zsh}"
@@ -77,9 +79,27 @@ attach_best() {
   exec "$TMUX_BIN" new-session -A -s "$DEFAULT_SESSION"
 }
 
+reconcile_assistants() {
+  if [[ ! -x "$ASSISTANT_RESTORE_SCRIPT" ]]; then
+    log "assistant reconciliation skipped: missing executable $ASSISTANT_RESTORE_SCRIPT"
+    return 0
+  fi
+
+  # macOS logout can kill pane children while leaving the tmux server and its
+  # work session alive. Reconcile in the background so attach_best can attach a
+  # real terminal first; the restore script skips panes that still run an
+  # assistant and only resumes missing ones from the saved sidecar.
+  (
+    "$ASSISTANT_RESTORE_SCRIPT" >> "$LOG_FILE" 2>&1 || log "assistant reconciliation exited non-zero"
+    log "assistant reconciliation finished"
+  ) &
+  log "assistant reconciliation queued"
+}
+
 restore_if_needed() {
   if "$TMUX_BIN" has-session -t "$PREFERRED_SESSION" 2>/dev/null; then
-    log "restore skipped: session '$PREFERRED_SESSION' already exists"
+    log "layout restore skipped: session '$PREFERRED_SESSION' already exists"
+    reconcile_assistants
     return 0
   fi
 
