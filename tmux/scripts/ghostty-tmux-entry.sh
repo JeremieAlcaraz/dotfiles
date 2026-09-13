@@ -19,6 +19,7 @@ BOOTSTRAP_SESSION="__ghostty_restore_bootstrap"
 DEFAULT_SESSION="main"
 PREFERRED_SESSION="work"
 RESTORE_SCRIPT="$HOME/.config/tmux/plugins/tmux-assistant-resurrect/scripts/restore-last-good.sh"
+ASSISTANT_RESTORE_SCRIPT="$HOME/.config/tmux/plugins/tmux-assistant-resurrect/scripts/restore-assistant-sessions.sh"
 LOG_DIR="$HOME/.tmux/resurrect"
 LOG_FILE="$LOG_DIR/ghostty-entry.log"
 
@@ -39,12 +40,30 @@ attach_best() {
   exec "$TMUX_BIN" new-session -A -s "$DEFAULT_SESSION"
 }
 
+reconcile_assistants() {
+  if [ ! -x "$ASSISTANT_RESTORE_SCRIPT" ]; then
+    log "assistant reconciliation skipped: missing executable $ASSISTANT_RESTORE_SCRIPT"
+    return 0
+  fi
+
+  # macOS logout can kill pane children while leaving the tmux server and its
+  # work session alive. Reconcile in the background so attach_best can attach a
+  # real terminal first; the restore script skips panes that still run an
+  # assistant and only resumes missing ones from the saved sidecar.
+  (
+    "$ASSISTANT_RESTORE_SCRIPT" >> "$LOG_FILE" 2>&1 || log "assistant reconciliation exited non-zero"
+    log "assistant reconciliation finished"
+  ) &
+  log "assistant reconciliation queued"
+}
+
 restore_if_needed() {
-  # Restore only if the normal work session is absent. This keeps opening a new
-  # Ghostty window cheap once the environment is already restored, while still
-  # fixing partial/bootstrap states.
+  # Restore the complete layout only if the normal work session is absent.
+  # When it still exists, its assistant processes may nevertheless have been
+  # killed by macOS logout, so run the lighter per-pane reconciliation.
   if "$TMUX_BIN" has-session -t "$PREFERRED_SESSION" 2>/dev/null; then
-    log "restore skipped: session '$PREFERRED_SESSION' already exists"
+    log "layout restore skipped: session '$PREFERRED_SESSION' already exists"
+    reconcile_assistants
     return 0
   fi
 
