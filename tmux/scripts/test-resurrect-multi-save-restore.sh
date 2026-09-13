@@ -10,6 +10,10 @@ TMUX_BIN="${TMUX_BIN:-tmux}"
 RESURRECT_PLUGIN_DIR="${RESURRECT_PLUGIN_DIR:-$HOME/.config/tmux/plugins/tmux-resurrect}"
 ASSIST_PLUGIN_DIR="${ASSIST_PLUGIN_DIR:-$HOME/.config/tmux/plugins/tmux-assistant-resurrect}"
 SAFE_SAVE="${SAFE_SAVE:-$HOME/.config/tmux/scripts/tmux-resurrect-save-safe.sh}"
+TEST_TMUX_REAL="${TMUX_REAL:-$HOME/.local/opt/tmux-3.6a-gridguard-v2/bin/tmux}"
+if [[ ! -x "$TEST_TMUX_REAL" ]]; then
+  TEST_TMUX_REAL="$(command -v "$TMUX_BIN")"
+fi
 TEST_NAME="pi-multi-save-restore-test-$$"
 TMP_DIR="$(mktemp -d -t pi-multi-save-restore.XXXXXX)"
 TMP_HOME="$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$TMP_DIR/home")"
@@ -88,20 +92,21 @@ cat >"$CONF_FILE" <<EOF
 set -g default-shell /bin/bash
 set -g base-index 1
 set -g pane-base-index 0
-set -g default-command 'env HOME="$TMP_HOME" PATH="$TMP_BIN:$PATH" PI_CODING_AGENT_DIR="$AGENT_DIR" /bin/bash'
+set -g default-command 'env HOME="$TMP_HOME" PATH="$TMP_BIN:$PATH" TMUX_REAL="$TEST_TMUX_REAL" PI_CODING_AGENT_DIR="$AGENT_DIR" /bin/bash'
 set-environment -g HOME '$TMP_HOME'
 set-environment -g PATH '$TMP_BIN:$PATH'
+set-environment -g TMUX_REAL '$TEST_TMUX_REAL'
 set-environment -g PI_CODING_AGENT_DIR '$AGENT_DIR'
 set -g @resurrect-dir '$RESURRECT_DIR'
 set -g @resurrect-capture-pane-contents 'on'
 set -g @resurrect-processes 'ssh mosh-client'
-set -g @resurrect-hook-post-save-all "HOME='$TMP_HOME' PATH='$TMP_BIN:$PATH' PI_CODING_AGENT_DIR='$AGENT_DIR' bash '$ASSIST_PLUGIN_DIR/scripts/save-assistant-sessions.sh'"
-set -g @resurrect-hook-post-restore-all "HOME='$TMP_HOME' PATH='$TMP_BIN:$PATH' PI_CODING_AGENT_DIR='$AGENT_DIR' bash '$ASSIST_PLUGIN_DIR/scripts/restore-assistant-sessions.sh'"
+set -g @resurrect-hook-post-save-all "HOME='$TMP_HOME' PATH='$TMP_BIN:$PATH' TMUX_REAL='$TEST_TMUX_REAL' PI_CODING_AGENT_DIR='$AGENT_DIR' bash '$ASSIST_PLUGIN_DIR/scripts/save-assistant-sessions.sh'"
+set -g @resurrect-hook-post-restore-all "HOME='$TMP_HOME' PATH='$TMP_BIN:$PATH' TMUX_REAL='$TEST_TMUX_REAL' PI_CODING_AGENT_DIR='$AGENT_DIR' bash '$ASSIST_PLUGIN_DIR/scripts/restore-assistant-sessions.sh'"
 run-shell '$RESURRECT_PLUGIN_DIR/resurrect.tmux'
 EOF
 
 save_safe() {
-  "$TMUX_BIN" -L "$TEST_NAME" run-shell "HOME='$TMP_HOME' PATH='$TMP_BIN:$PATH' PI_CODING_AGENT_DIR='$AGENT_DIR' TMUX_RESURRECT_DIR='$RESURRECT_DIR' TMUX_RESURRECT_REAL_SAVE='$RESURRECT_PLUGIN_DIR/scripts/save.sh' '$SAFE_SAVE' quiet"
+  "$TMUX_BIN" -L "$TEST_NAME" run-shell "HOME='$TMP_HOME' PATH='$TMP_BIN:$PATH' TMUX_REAL='$TEST_TMUX_REAL' PI_CODING_AGENT_DIR='$AGENT_DIR' TMUX_RESURRECT_DIR='$RESURRECT_DIR' TMUX_RESURRECT_REAL_SAVE='$RESURRECT_PLUGIN_DIR/scripts/save.sh' '$SAFE_SAVE' quiet"
   sleep 1.1
   local last
   last="$(readlink "$RESURRECT_DIR/last" 2>/dev/null || true)"
@@ -143,8 +148,8 @@ done
 
 # Stress overlapping save requests. The safe wrapper should serialize them and
 # leave last pointing at a valid full snapshot.
-for i in 1 2 3 4; do
-  "$TMUX_BIN" -L "$TEST_NAME" run-shell "HOME='$TMP_HOME' PATH='$TMP_BIN:$PATH' PI_CODING_AGENT_DIR='$AGENT_DIR' TMUX_RESURRECT_DIR='$RESURRECT_DIR' TMUX_RESURRECT_REAL_SAVE='$RESURRECT_PLUGIN_DIR/scripts/save.sh' '$SAFE_SAVE' quiet" &
+for _ in 1 2 3 4; do
+  "$TMUX_BIN" -L "$TEST_NAME" run-shell "HOME='$TMP_HOME' PATH='$TMP_BIN:$PATH' TMUX_REAL='$TEST_TMUX_REAL' PI_CODING_AGENT_DIR='$AGENT_DIR' TMUX_RESURRECT_DIR='$RESURRECT_DIR' TMUX_RESURRECT_REAL_SAVE='$RESURRECT_PLUGIN_DIR/scripts/save.sh' '$SAFE_SAVE' quiet" &
 done
 wait
 sleep 4
@@ -158,7 +163,7 @@ for target in chain:1.0 chain:2.0 chain:3.0; do
   "$TMUX_BIN" -L "$TEST_NAME" send-keys -t "$target" C-c
 done
 sleep 0.8
-"$TMUX_BIN" -L "$TEST_NAME" run-shell "HOME='$TMP_HOME' PATH='$TMP_BIN:$PATH' PI_CODING_AGENT_DIR='$AGENT_DIR' TMUX_RESURRECT_DIR='$RESURRECT_DIR' TMUX_RESURRECT_REAL_SAVE='$RESURRECT_PLUGIN_DIR/scripts/save.sh' '$SAFE_SAVE' quiet"
+"$TMUX_BIN" -L "$TEST_NAME" run-shell "HOME='$TMP_HOME' PATH='$TMP_BIN:$PATH' TMUX_REAL='$TEST_TMUX_REAL' PI_CODING_AGENT_DIR='$AGENT_DIR' TMUX_RESURRECT_DIR='$RESURRECT_DIR' TMUX_RESURRECT_REAL_SAVE='$RESURRECT_PLUGIN_DIR/scripts/save.sh' '$SAFE_SAVE' quiet"
 sleep 1.1
 partial_last="$(readlink "$RESURRECT_DIR/last" 2>/dev/null || true)"
 assert_valid_snapshot "$RESURRECT_DIR/$partial_last"
@@ -179,7 +184,7 @@ printf 'state_bad_only\n' > "$TMUX_RESURRECT_DIR/tmux_resurrect_bad_state_only.t
 ln -fs tmux_resurrect_bad_state_only.txt "$TMUX_RESURRECT_DIR/last"
 BAD
 chmod +x "$TMP_DIR/fake-bad-save.sh"
-HOME="$TMP_HOME" PATH="$TMP_BIN:$PATH" PI_CODING_AGENT_DIR="$AGENT_DIR" \
+HOME="$TMP_HOME" PATH="$TMP_BIN:$PATH" TMUX_REAL="$TEST_TMUX_REAL" PI_CODING_AGENT_DIR="$AGENT_DIR" \
   TMUX_RESURRECT_DIR="$RESURRECT_DIR" TMUX_RESURRECT_REAL_SAVE="$TMP_DIR/fake-bad-save.sh" \
   "$SAFE_SAVE" quiet >/dev/null 2>&1 || true
 restored_after_bad="$(readlink "$RESURRECT_DIR/last")"
@@ -198,7 +203,7 @@ assert_file "$RESURRECT_DIR/assistant-sessions.${manual_snapshot%.txt}.json"
 sleep 0.3
 "$TMUX_BIN" -L "$TEST_NAME" -f "$CONF_FILE" new-session -d -s bootstrap -n shell -c "$TMP_DIR"
 sleep 0.3
-"$TMUX_BIN" -L "$TEST_NAME" run-shell "HOME='$TMP_HOME' PATH='$TMP_BIN:$PATH' PI_CODING_AGENT_DIR='$AGENT_DIR' '$RESURRECT_PLUGIN_DIR/scripts/restore.sh'"
+"$TMUX_BIN" -L "$TEST_NAME" run-shell "HOME='$TMP_HOME' PATH='$TMP_BIN:$PATH' TMUX_REAL='$TEST_TMUX_REAL' PI_CODING_AGENT_DIR='$AGENT_DIR' '$RESURRECT_PLUGIN_DIR/scripts/restore.sh'"
 sleep 4
 
 restored_panes="$("$TMUX_BIN" -L "$TEST_NAME" list-panes -a -F '#{session_name}:#{window_index}.#{pane_index} pid=#{pane_pid} cmd=#{pane_current_command} cwd=#{pane_current_path}')"
