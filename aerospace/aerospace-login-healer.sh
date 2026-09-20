@@ -38,14 +38,22 @@ SKETCHYBAR_PLIST="${SKETCHYBAR_PLIST:-${HOME_DIR}/Library/LaunchAgents/${SKETCHY
 MAX_WAIT_SECONDS="${AEROSPACE_HEALER_MAX_WAIT_SECONDS:-90}"
 REOPEN_EVERY_SECONDS="${AEROSPACE_HEALER_REOPEN_EVERY_SECONDS:-15}"
 INITIAL_DELAY_SECONDS="${AEROSPACE_HEALER_INITIAL_DELAY_SECONDS:-5}"
+COMMAND_TIMEOUT_SECONDS="${AEROSPACE_HEALER_COMMAND_TIMEOUT_SECONDS:-5}"
 DEFAULT_PROFILE="${AEROSPACE_HEALER_DEFAULT_PROFILE:-aerospace}"
+TIMEOUT_BIN="$(command -v timeout 2>/dev/null || command -v gtimeout 2>/dev/null || true)"
 
 log() {
   printf '%s %s %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$LOG_PREFIX" "$*"
 }
 
 run_quiet() {
-  "$@" >/dev/null 2>&1
+  # A stale AeroSpace socket can leave the CLI blocked forever. Bound every
+  # health probe so the healer can continue to its recovery path.
+  if [[ -n "$TIMEOUT_BIN" && "$COMMAND_TIMEOUT_SECONDS" =~ ^[0-9]+$ && "$COMMAND_TIMEOUT_SECONDS" -gt 0 ]]; then
+    "$TIMEOUT_BIN" "$COMMAND_TIMEOUT_SECONDS" "$@" >/dev/null 2>&1
+  else
+    "$@" >/dev/null 2>&1
+  fi
 }
 
 gui_domain() {
@@ -85,11 +93,20 @@ bootstrap_label_if_possible() {
   launchctl kickstart -k "$service" >/dev/null 2>&1 || true
 }
 
+ensure_aerospace_status_item_visible() {
+  # macOS 26.1 may terminate this menu-bar-only SwiftUI app immediately when
+  # login restores its sole NSStatusItem as hidden. Make the scene visible
+  # before launch; menu bar managers may hide it again once AeroSpace is ready.
+  /usr/bin/defaults write bobko.aerospace 'NSStatusItem VisibleCC Item-0' -bool true >/dev/null 2>&1 || true
+}
+
 open_aerospace_app() {
   if [[ ! -d "$AEROSPACE_APP" ]]; then
     log "AeroSpace.app not found at ${AEROSPACE_APP}"
     return 1
   fi
+
+  ensure_aerospace_status_item_visible
 
   if [[ -f "$AEROSPACE_CONFIG" ]]; then
     /usr/bin/open -a "$AEROSPACE_APP" --args --config-path "$AEROSPACE_CONFIG" >/dev/null 2>&1 || return 1
@@ -169,7 +186,7 @@ main() {
   done
 
   log "AeroSpace did not become ready after ${MAX_WAIT_SECONDS}s"
-  /usr/bin/osascript -e 'display notification "AeroSpace n’a pas redémarré automatiquement. Vérifie Accessibilité/TCC." with title "AeroSpace startup healer"' >/dev/null 2>&1 || true
+  /usr/bin/osascript -e 'display notification "AeroSpace ne redémarre pas automatiquement. Vérifie Accessibilité/TCC." with title "AeroSpace startup healer"' >/dev/null 2>&1 || true
   exit 1
 }
 
