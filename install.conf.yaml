@@ -90,6 +90,7 @@
     # aerospace + sketchybar
     ~/.config/aerospace/aerospace.toml: aerospace/aerospace.toml
     ~/.config/aerospace/aerospace-login-healer.sh: aerospace/aerospace-login-healer.sh
+    ~/.config/aerospace/reload-sketchybar-when-ready.sh: aerospace/reload-sketchybar-when-ready.sh
     ~/Library/LaunchAgents/com.jeremie.aerospace-login-healer.plist: aerospace/launchd/com.jeremie.aerospace-login-healer.plist
 
     # rift
