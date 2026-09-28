@@ -137,6 +137,7 @@ brew "oven-sh/bun/bun" # outil CLI installé explicitement
 brew "oxipng" # optimise fichiers PNG sans perte
 brew "p7zip" # outils 7z en terminal
 brew "pandoc" # convertisseur universel de documents
+brew "pam-reattach" # réattache sudo à la session graphique pour Touch ID dans tmux
 brew "peters/horizon/horizon" # outil CLI installé explicitement
 brew "pnpm" # gestionnaire Node.js rapide et économe
 brew "podman" # conteneurs sans daemon rootless
