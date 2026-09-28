@@ -102,54 +102,8 @@ alias g="lazygit"
 # Lancer rapidement Claude avec la config MiniMax officielle
 alias cm='claude-minimax'
 
-# Pi / OMP: shared hub + isolated runtime
-pi() {
-  PI_CODING_AGENT_DIR=~/code/agents/harness/pi \
-  command pi "$@"
-}
-
-# pic = Pi from local source checkout
-# - prefers PIC_REPO_ROOT if set
-# - otherwise auto-detects common locations
-_pic_repo_root() {
-  if [[ -n "${PIC_REPO_ROOT:-}" ]]; then
-    echo "$PIC_REPO_ROOT"
-    return 0
-  fi
-
-  local candidates=(
-    "$HOME/code/pi-mono"
-    "$HOME/Downloads/pi-mono"
-    "$HOME/code/pi-mono"
-  )
-
-  local candidate
-  for candidate in "${candidates[@]}"; do
-    if [[ -x "$candidate/pi-test.sh" ]]; then
-      echo "$candidate"
-      return 0
-    fi
-  done
-
-  return 1
-}
-
-pic() {
-  local repo_root
-  repo_root="$(_pic_repo_root)" || {
-    echo "pic: could not resolve pi-mono repo root." >&2
-    echo "Set PIC_REPO_ROOT=/absolute/path/to/pi-mono" >&2
-    return 1
-  }
-
-  if [[ ! -x "$repo_root/pi-test.sh" ]]; then
-    echo "pic: missing launcher: $repo_root/pi-test.sh" >&2
-    return 1
-  fi
-
-  PI_CODING_AGENT_DIR=~/code/agents/harness/pi \
-  "$repo_root/pi-test.sh" "$@"
-}
+# Pi: official runtime with versioned personal harness
+export PI_CODING_AGENT_DIR="$HOME/code/agents/harness/pi"
 
 omp() {
   PI_CONFIG_DIR=~/code/agents/harness/omp \
