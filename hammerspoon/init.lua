@@ -507,7 +507,10 @@ end
 local paperwmSnapshotTimer = nil
 local lastFocusedWindowId = nil
 local function startPaperwmSnapshotExporter()
-	if WM_PROFILE ~= "paperwm" then
+	-- Never enumerate windows, Spaces, or PaperWM state outside the PaperWM
+	-- profile. A full Hammerspoon restart on profile switches also disposes
+	-- watchers created by an earlier PaperWM session.
+	if not (PAPERWM_TEST_ENABLED and spoon.PaperWM) then
 		return
 	end
 	local stateDir = resolveWmStateDir()
@@ -536,7 +539,7 @@ end
 startPaperwmSnapshotExporter()
 
 -- Window focus watcher: triggers sketchybar highlight update on focus change
-if WM_PROFILE == "paperwm" then
+if PAPERWM_TEST_ENABLED and spoon.PaperWM then
 	local wf = hs.window.filter.defaultCurrentSpace
 	wf:subscribe(hs.window.filter.windowFocused, function(win)
 		hs.execute("/opt/homebrew/bin/sketchybar --trigger paperwm_focus_change")
