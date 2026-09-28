@@ -240,6 +240,7 @@ cask "sf-symbols" # catalogue icônes SF Symbols
 cask "shortcat" # application macOS installée via Homebrew Cask
 cask "swiftdefaultappsprefpane" # application macOS installée via Homebrew Cask
 cask "swiftdialog" # boîtes dialogue macOS pour scripts
+cask "talon" # contrôle vocal programmable et accessible de macOS
 cask "thaw@beta" # application macOS installée via Homebrew Cask
 cask "trimmy" # application macOS installée via Homebrew Cask
 cask "ungoogled-chromium" # Chromium sans services Google
