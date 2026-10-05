@@ -56,8 +56,21 @@ Install.repos["local"] = {
 	url = hs.configdir .. "/Spoons",
 }
 
--- 2) ReloadConfiguration
-Install:andUse("ReloadConfiguration", { start = true })
+-- FSEvents watcher (no polling): reload only for Lua config changes.
+-- ReloadConfiguration's unfiltered recursive watcher reloaded every ~2 seconds
+-- on unrelated directory events, accumulating native memory.
+local reloadTimer
+_G.configReloadWatcher = hs.pathwatcher.new(hs.configdir, function(paths, flags)
+	for i, path in ipairs(paths) do
+		local change = flags[i]
+		if change and not change.itemIsDir and
+			(path:match("/init%.lua$") or path:match("/Spoons/[^/]+%.spoon/[^/]+%.lua$")) then
+			if reloadTimer then reloadTimer:stop() end
+			reloadTimer = hs.timer.doAfter(0.5, hs.reload)
+			return
+		end
+	end
+end):start()
 
 -- 3) FinderPath (⌃⇧F → copie le chemin du Finder)
 Install:andUse("FinderPath", {
