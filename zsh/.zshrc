@@ -150,6 +150,3 @@ true
 
 
 export PATH="$HOME/bin:$PATH"
-
-# Bitterbot Completion
-source "~/.bitterbot/completions/bitterbot.zsh"
