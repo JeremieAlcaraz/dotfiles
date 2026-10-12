@@ -247,6 +247,7 @@ cask "trimmy" # application macOS installée via Homebrew Cask
 cask "ungoogled-chromium" # Chromium sans services Google
 cask "wailbrew" # application macOS installée via Homebrew Cask
 cask "warp" # terminal moderne collaboratif
-cask "wezterm@nightly" # terminal WezTerm version nightly
+# Configuration conservée dans wezterm/ ; application désinstallée.
+# cask "wezterm@nightly" # terminal WezTerm version nightly
 cask "zen" # application macOS installée via Homebrew Cask
 cask "zen@twilight" # application macOS installée via Homebrew Cask
