@@ -629,7 +629,8 @@ local function toggleWezTermInCurrentSpace()
 	end
 end
 
-hs.hotkey.bind({ "alt" }, "space", toggleWezTermInCurrentSpace)
+-- Désactivé : WezTerm désinstallé, configuration conservée.
+-- hs.hotkey.bind({ "alt" }, "space", toggleWezTermInCurrentSpace)
 
 ---
 
