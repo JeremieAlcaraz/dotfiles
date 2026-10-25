@@ -100,6 +100,7 @@ brew "glow" # rendu Markdown élégant dans terminal
 brew "go" # langage Go et toolchain
 brew "gromgit/fuse/sshfs-mac" # outil CLI installé explicitement
 brew "gum" # UI terminal pour scripts shell
+brew "herdr" # multiplexeur terminal pour agents IA
 brew "himalaya" # outil CLI installé explicitement
 brew "hl" # outil CLI installé explicitement
 brew "httrack" # outil CLI installé explicitement
