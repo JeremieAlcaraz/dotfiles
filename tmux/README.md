@@ -9,6 +9,34 @@ git clone https://github.com/tmux-plugins/tpm ~/.tmux/plugins/tpm
 ## Run
 `Ctrl+I`
 
+## Herdr dans tmux : fragments `rgb:…` dans la saisie
+
+Herdr 0.9.5 interroge les 256 couleurs au démarrage et lors de rafraîchissements
+ou redimensionnements. Sans palette locale, tmux 3.6 transmet les requêtes OSC 4
+au terminal externe ; des fragments de réponses peuvent finir dans la saisie.
+Voir [Herdr #4025](https://github.com/herdrdev/herdr/issues/4025).
+
+Après TPM, la configuration :
+- remet `focus-events off` (tmux-sensible l'active sinon) ; cela retire les
+  notifications de focus aux applications, pas la navigation entre fenêtres ;
+- charge `scripts/pane-palette.py`, qui définit les 256 entrées `pane-colours`
+  globales : tmux répond alors localement, sans aller-retour avec Kitty.
+
+Les 16 couleurs ANSI reproduisent `kitty/themes/catppuccin-frappe.conf` ; les
+240 autres suivent xterm. Les couleurs RGB directes sont inchangées. **Si le
+thème Kitty change, adapter aussi `ANSI` dans le script.** Cette palette est
+commune aux panes ; elle ne suit pas automatiquement le thème du client.
+
+Vérification isolée, sans toucher aux sessions existantes :
+```bash
+python3 tmux/scripts/test-pane-palette.py
+```
+Le test vérifie les couleurs ANSI et les 256 réponses OSC 4 complètes, exactes,
+sans octets résiduels, sur un serveur jetable sans terminal externe. Il ne
+prouve pas à lui seul la disparition de toute fuite dans un client Herdr réel.
+Pour retirer la palette en direct : `tmux set-option -gwu pane-colours` ; retirer
+aussi la ligne `run-shell` correspondante de `tmux.conf` pour ne pas la recharger.
+
 ## Pi Work Graph — `Ctrl+A`, puis `g`
 
 Dans un pane où Pi est au premier plan, **préfixe tmux → g** ouvre Work Graph ;

@@ -93,6 +93,54 @@
                         ]
                     },
                     {
+                        "description": "Terminaux : E tap -> e, hold -> Ctrl+B (préfixe Herdr)",
+                        "manipulators": [
+                            {
+                                "type": "basic",
+                                "from": {
+                                    "key_code": "e"
+                                },
+                                "parameters": {
+                                    "basic.to_if_alone_timeout_milliseconds": 240,
+                                    "basic.to_if_held_down_threshold_milliseconds": 240,
+                                    "basic.to_delayed_action_delay_milliseconds": 240
+                                },
+                                "to_if_alone": [
+                                    {
+                                        "key_code": "e",
+                                        "halt": true
+                                    }
+                                ],
+                                "to_if_held_down": [
+                                    {
+                                        "key_code": "b",
+                                        "modifiers": ["left_control"],
+                                        "repeat": false
+                                    }
+                                ],
+                                "to_delayed_action": {
+                                    "to_if_canceled": [
+                                        { "key_code": "e" }
+                                    ]
+                                },
+                                "conditions": [
+                                    {
+                                        "type": "frontmost_application_if",
+                                        "bundle_identifiers": [
+                                            "^com\\.mitchellh\\.ghostty$",
+                                            "^net\\.kovidgoyal\\.kitty$",
+                                            "^com\\.github\\.wez\\.wezterm$",
+                                            "^com\\.apple\\.Terminal$",
+                                            "^com\\.googlecode\\.iterm2$",
+                                            "^org\\.alacritty$",
+                                            "^dev\\.warp\\.Warp-Stable$"
+                                        ]
+                                    }
+                                ]
+                            }
+                        ]
+                    },
+                    {
                         "description": "Ergonomie ultime AZERTY : Shift pour (), Cmd pour []",
                         "enabled": false,
                         "manipulators": [
