@@ -70,6 +70,8 @@
     ~/.config/television: television
     ~/.config/hammerspoon: hammerspoon
 
+    # TUIOS : seul le fichier de configuration est versionné ; état et thèmes restent locaux.
+
     # Herdr: configuration seule ; plugins et état restent dans le dossier runtime.
 
     # karabiner: link only the main config file, not the full runtime directory

@@ -179,7 +179,7 @@ brew "tabiew" # outil CLI installé explicitement
 brew "tea" # CLI Gitea
 brew "television" # outil CLI installé explicitement
 brew "tree" # affiche arborescence de dossiers
-brew "tuios" # outil CLI installé explicitement
+brew "tuios" # gestionnaire de fenêtres et multiplexeur terminal
 brew "tw93/tap/mole" # outil CLI installé explicitement
 brew "uv" # gestionnaire Python rapide tout-en-un
 brew "valkyrie00/bbrew/bbrew" # outil CLI installé explicitement
