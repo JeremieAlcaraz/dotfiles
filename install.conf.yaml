@@ -134,3 +134,4 @@
     ~/.config/zsh/functions/show-tree.zsh: zsh/functions/show-tree.zsh
     ~/.config/zsh/functions/ssh.zsh: zsh/functions/ssh.zsh
     ~/.config/zsh/scripts: zsh/scripts
+
