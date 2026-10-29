@@ -105,12 +105,6 @@ alias cm='claude-minimax'
 # Pi: official runtime with versioned personal harness
 export PI_CODING_AGENT_DIR="$HOME/code/agents/harness/pi"
 
-omp() {
-  PI_CONFIG_DIR=~/code/agents/harness/omp \
-  PI_CODING_AGENT_DIR=~/code/agents/harness/omp \
-  command omp "$@"
-}
-
 
 hermes() {
   HERMES_HOME=~/code/agents/harness/hermes \
