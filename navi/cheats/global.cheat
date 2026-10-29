@@ -2,13 +2,13 @@
 
 # Ouvrir une nouvelle instance de Google Chrome avec un profil dédié au scraping
  open -na "Google Chrome" --args \
-     --user-data-dir="$HOME/code/browser-scraping/runtime/profiles/scraping-headless-current" \
+     --user-data-dir="$HOME/Library/Caches/browser/scraping/profiles/scraping-headless-current" \
      --remote-debugging-port=9223 \
      --no-first-run \
      --no-default-browser-check
 # Ouvrir une nouvelle instance de Chromium (ungoogled chromium) avec un profil dédié au scraping
  open -na "Chromium" --args \
-     --user-data-dir="$HOME/code/browser-scraping/runtime/profiles/scraping-headless-current" \
+     --user-data-dir="$HOME/Library/Caches/browser/scraping/profiles/scraping-headless-current" \
      --remote-debugging-port=9223 \
      --no-first-run \
      --no-default-browser-check
