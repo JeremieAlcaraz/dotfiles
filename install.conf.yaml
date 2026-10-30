@@ -70,6 +70,8 @@
     ~/.config/television: television
     ~/.config/hammerspoon: hammerspoon
 
+    # Agent Browser : lien ciblé ; profils, jetons et état restent hors du dépôt.
+
     # TUIOS : seul le fichier de configuration est versionné ; état et thèmes restent locaux.
 
     # Herdr: configuration seule ; plugins et état restent dans le dossier runtime.
