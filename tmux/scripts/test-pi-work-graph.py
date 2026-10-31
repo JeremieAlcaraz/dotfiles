@@ -25,7 +25,7 @@ def main():
     parser.add_argument("--tmux", default=shutil.which("tmux"))
     parser.add_argument("--pi", default=shutil.which("pi"))
     parser.add_argument("--check-installed", action="store_true", help="Vérifier aussi le lien installé dans le HOME réel")
-    parser.add_argument("--extension", type=Path, default=Path.home() / "c/agents/extensions/pi-work-graph/index.ts")
+    parser.add_argument("--extension", type=Path, default=Path.home() / "c/agents/harness/pi/extensions/pi-work-graph/index.ts")
     args = parser.parse_args()
     assert args.tmux and args.pi and args.extension.is_file(), "tmux, Pi et extension requis"
     tmux_bin = str(Path(args.tmux).absolute())
