@@ -17,4 +17,4 @@ Si AeroSpace ne démarre pas ou si le tiling ne répond plus :
 
 3. Vérifier la configuration et les scripts de ce dossier avant de modifier le service ou les permissions. En cas de problème après mise à jour, comparer aussi l’application installée et le `Brewfile`.
 
-Les anciens comptes rendus dans `infra/docs/AEROSPACE-BUG.md` et `infra/docs/AEROSPACE-FIX.md` décrivaient notamment un refus d’accessibilité et un conflit de versions. Ces observations ne démontrent pas la cause d’un nouvel incident. Un redémarrage de service ne garantit pas la correction des permissions macOS ; éviter de réinitialiser TCC ou de désinstaller l’application sans diagnostic adapté.
+Les anciens comptes rendus `docs/AEROSPACE-BUG.md` et `docs/AEROSPACE-FIX.md`, retirés d’infra et consultables dans son historique Git (`git show 5c6c55cc:docs/AEROSPACE-FIX.md`), décrivaient notamment un refus d’accessibilité et un conflit de versions. Ces observations ne démontrent pas la cause d’un nouvel incident. Un redémarrage de service ne garantit pas la correction des permissions macOS ; éviter de réinitialiser TCC ou de désinstaller l’application sans diagnostic adapté.
