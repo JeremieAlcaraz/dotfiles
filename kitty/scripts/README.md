@@ -1,6 +1,10 @@
-# Démarrage Kitty → tmux
+# Shell Kitty et lancement tmux facultatif
 
-`tmux-entry.sh` ne dépend d’aucun nom de session fixe.
+Kitty ouvre désormais le shell par défaut (`shell .` dans `conf.d/shell.conf`), sans attachement automatique à tmux. Choisir ensuite `tmux attach` pour rejoindre tmux, `tuios` pour ouvrir TUIOS ou `mimirelation` pour rejoindre directement la session distante sur Jasmine. Les sessions déjà ouvertes continuent de fonctionner.
+
+Le helper de restauration/attachement reste utilisable explicitement avec `~/.config/kitty/scripts/tmux-entry.sh`. Il ne dépend d’aucun nom de session fixe.
+
+Après une modification, recharger la configuration avec **Ctrl+Cmd+,** sur macOS ; le choix du shell concerne les nouveaux terminaux. Référence : [documentation Kitty — shell et rechargement](https://sw.kovidgoyal.net/kitty/conf/#opt-kitty.shell).
 
 ## Stratégie
 

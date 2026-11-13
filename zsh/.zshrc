@@ -106,10 +106,12 @@ alias cm='claude-minimax'
 export PI_CODING_AGENT_DIR="$HOME/code/agents/harness/pi"
 
 
-hermes() {
-  HERMES_HOME=~/code/agents/harness/hermes \
-  command hermes "$@"
-}
+# Désactivée : forçait HERMES_HOME vers c/agents/harness/hermes
+# (ce qui masquait les profils inbox-triage et notion).
+# hermes() {
+#   HERMES_HOME=~/code/agents/harness/hermes \
+#   command hermes "$@"
+# }
 
 export JWT_SECRET="${JWT_SECRET}"
 
