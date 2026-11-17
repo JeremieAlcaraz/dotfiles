@@ -8,6 +8,25 @@ DOTBOT_VENV="${CACHE_HOME}/dotfiles/dotbot-venv"
 DOTBOT_BIN="${DOTBOT_VENV}/bin/dotbot"
 CONFIG_FILE="${BASEDIR}/install.conf.yaml"
 
+# Refuse to replace existing Pi data or a link owned by another configuration.
+PI_RUNTIME="${HOME}/c/agents/runtime/pi"
+PI_LINK="${HOME}/.pi"
+if [ -L "${PI_LINK}" ]; then
+  if [ "$(readlink "${PI_LINK}")" != "${PI_RUNTIME}" ]; then
+    echo "[dotbot] Unexpected ~/.pi link; inspect it before proceeding." >&2
+    exit 1
+  fi
+elif [ -e "${PI_LINK}" ]; then
+  echo "[dotbot] ~/.pi exists and is not a link; preserve it and inspect it first." >&2
+  exit 1
+fi
+
+# A dry-run must never create the runtime directory.
+case " ${*} " in
+  *" -n "*|*" --dry-run "*) ;;
+  *) mkdir -p -m 700 "${PI_RUNTIME}" ;;
+esac
+
 if [ ! -d "${DOTBOT_DIR}/.git" ]; then
   echo "[dotbot] Installing local Dotbot into ${DOTBOT_DIR}"
   rm -rf "${DOTBOT_DIR}"
