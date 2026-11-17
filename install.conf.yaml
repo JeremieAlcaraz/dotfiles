@@ -12,6 +12,7 @@
 - clean: ['~/.config']
 
 - link:
+    # Pi runtime is outside this repository; never replace an existing object.
     ~/.config/ripgrep: ripgrep
     ~/.config/starship.toml: starship/starship.toml
     ~/.config/bat/themes: bat/themes
