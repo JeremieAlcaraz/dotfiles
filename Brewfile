@@ -183,6 +183,7 @@ brew "tuios" # gestionnaire de fenêtres et multiplexeur terminal
 brew "tw93/tap/mole" # outil CLI installé explicitement
 brew "uv" # gestionnaire Python rapide tout-en-un
 brew "valkyrie00/bbrew/bbrew" # outil CLI installé explicitement
+brew "visidata" # tableur terminal pour explorer CSV/JSON/SQLite
 brew "vivid" # outil CLI installé explicitement
 brew "wasi-libc" # outil CLI installé explicitement
 brew "wget" # téléchargement HTTP/HTTPS en CLI

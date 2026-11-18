@@ -15,6 +15,7 @@
     # Pi runtime is outside this repository; never replace an existing object.
     ~/.config/ripgrep: ripgrep
     ~/.config/starship.toml: starship/starship.toml
+    ~/.visidatarc: visidata/.visidatarc
     ~/.config/bat/themes: bat/themes
     ~/.config/fd/ignore: fd/ignore
     ~/.config/nvim: nvim
