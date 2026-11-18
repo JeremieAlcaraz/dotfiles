@@ -67,6 +67,19 @@ function y() {
     rm -f -- "$tmp"
 }
 
+# superfile (spf) - change de dossier après une sortie avec Q (cd_on_quit)
+function s() {
+    command spf "$@"
+    local lastdir_file="${XDG_STATE_HOME:-$HOME/.local/state}/superfile/lastdir"
+    [ -f "$lastdir_file" ] || return 0
+    # Le fichier contient « cd '<chemin>' » non échappé : on lit le chemin sans l'exécuter.
+    local dir="$(<"$lastdir_file")"
+    rm -f -- "$lastdir_file"
+    dir="${dir#cd \'}"; dir="${dir%\'}"
+    [ "$dir" != "$PWD" ] && [ -d "$dir" ] && builtin cd -- "$dir"
+    return 0
+}
+
 
 # === TOOLS ===
 alias zb="zerobrew" # Zerobrew - Homebrew package manager
