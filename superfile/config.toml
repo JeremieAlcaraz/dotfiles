@@ -73,6 +73,10 @@ hidden_names = [".DS_Store"]
 # Élément sous le curseur dessiné en bulle arrondie, comme yazi.
 cursor_pill = true
 
+#-- Icon Files (fork)
+# Icônes reprises de yazi : le flavor actif (dossiers), puis theme.toml (fichiers, extensions).
+icon_files = ["~/.config/yazi/flavors/kaku-dark.yazi/flavor.toml", "~/.config/yazi/theme.toml"]
+
 #-- Exit Shell on Success
 # Whether to exit the shell on successful command execution.
 shell_close_on_success = false
