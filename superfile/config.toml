@@ -185,6 +185,7 @@ zoxide_support = true
 #-- File opening rules (menu « Ouvrir avec », touche o ; Entrée = 1re application)
 # Fork jeremiealcaraz/superfile v1.6.0-hide.6+ : liste d'applications par extension.
 # Chaque application : { name, command, args = [...], terminal = true pour une app TUI }.
+# "/" = dossiers ; une liste d'une seule application se lance sans menu.
 # Le chemin du fichier est ajouté en dernier argument. "*" = repli pour le reste.
 # MUST BE IN THE VERY END OF THE FILE BECAUSE TOML CANNOT CLOSE TABLES
 [open_with]
@@ -728,6 +729,11 @@ rtf = [
   { name = "LibreOffice", command = "open", args = ["-a", "LibreOffice"] },
   { name = "Quick Look", command = "qlmanage", args = ["-p"] },
   { name = "App par défaut", command = "open" },
+  { name = "Révéler dans le Finder", command = "open", args = ["-R"] },
+]
+
+# Dossiers : une seule app = lancement direct, sans menu
+"/" = [
   { name = "Révéler dans le Finder", command = "open", args = ["-R"] },
 ]
 
