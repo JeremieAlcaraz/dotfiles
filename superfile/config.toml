@@ -69,6 +69,10 @@ case_sensitive_sort = false
 # Noms masqués dans tous les dossiers, même quand `.` affiche les fichiers cachés.
 hidden_names = [".DS_Store"]
 
+#-- Cursor Pill (fork)
+# Élément sous le curseur dessiné en bulle arrondie, comme yazi.
+cursor_pill = true
+
 #-- Exit Shell on Success
 # Whether to exit the shell on successful command execution.
 shell_close_on_success = false
