@@ -32,7 +32,7 @@ gradient_color = ["#8caaee", "#ca9ee6"]
 #-- File Panel
 file_panel_fg = "#a5adce"
 file_panel_bg = "#303446"
-file_panel_border = "#737994"
+file_panel_border = "#75648e" # mauve à ~45 % sur le fond, effet « translucide »
 file_panel_border_active = "#ca9ee6" # mauve (rose : #f4b8e4)
 file_panel_top_directory_icon = "#a6d189"
 file_panel_top_path = "#89b5fa"
@@ -42,15 +42,15 @@ file_panel_item_selected_bg = "#303446"
 #-- Footer
 footer_fg = "#a5adce"
 footer_bg = "#303446"
-footer_border = "#737994"
-footer_border_active = "#a6d189"
+footer_border = "#75648e" # mauve à ~45 % sur le fond, effet « translucide »
+footer_border_active = "#ca9ee6"
 
 #-- Sidebar
 sidebar_fg = "#a5adce"
 sidebar_bg = "#303446"
 sidebar_title = "#85c1dc"
-sidebar_border = "#303446"
-sidebar_border_active = "#e78284"
+sidebar_border = "#75648e" # mauve à ~45 % sur le fond, effet « translucide »
+sidebar_border_active = "#ca9ee6"
 sidebar_item_selected_fg = "#99d1db"
 sidebar_item_selected_bg = "#303446"
 sidebar_divider = "#949cbb"
@@ -58,7 +58,7 @@ sidebar_divider = "#949cbb"
 #-- Modals
 modal_fg = "#a5adce"
 modal_bg = "#303446"
-modal_border_active = "#949cbb"
+modal_border_active = "#ca9ee6"
 modal_cancel_fg = "#414559"
 modal_cancel_bg = "#ea999c"
 modal_confirm_fg = "#414559"
