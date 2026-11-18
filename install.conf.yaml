@@ -59,6 +59,14 @@
     ~/.config/yazi/plugins/raycast-state.yazi/main.lua: yazi/plugins/raycast-state.yazi/main.lua
     ~/.config/sesh/sesh.toml: sesh/sesh.toml
 
+    # superfile : configuration et raccourcis seuls ; thèmes et état restent dans le runtime.
+    ~/.config/superfile/config.toml:
+      path: superfile/config.toml
+      force: true
+    ~/.config/superfile/hotkeys.toml:
+      path: superfile/hotkeys.toml
+      force: true
+
     # mpv: targeted file links keep the runtime config directory safe for local state
     ~/.config/mpv/mpv.conf: mpv/mpv.conf
     ~/.config/mpv/input.conf: mpv/input.conf
