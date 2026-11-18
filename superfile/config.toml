@@ -224,6 +224,7 @@ log = [
 ]
 toml = [
   { name = "Neovim", command = "nvim", terminal = true },
+  { name = "VisiData", command = "vd", terminal = true },
   { name = "bat (lecture)", command = "bat", args = ["--paging=always"], terminal = true },
   { name = "TextEdit", command = "open", args = ["-a", "TextEdit"] },
   { name = "App par défaut", command = "open" },
@@ -231,6 +232,7 @@ toml = [
 ]
 yaml = [
   { name = "Neovim", command = "nvim", terminal = true },
+  { name = "VisiData", command = "vd", terminal = true },
   { name = "bat (lecture)", command = "bat", args = ["--paging=always"], terminal = true },
   { name = "TextEdit", command = "open", args = ["-a", "TextEdit"] },
   { name = "App par défaut", command = "open" },
@@ -238,6 +240,7 @@ yaml = [
 ]
 yml = [
   { name = "Neovim", command = "nvim", terminal = true },
+  { name = "VisiData", command = "vd", terminal = true },
   { name = "bat (lecture)", command = "bat", args = ["--paging=always"], terminal = true },
   { name = "TextEdit", command = "open", args = ["-a", "TextEdit"] },
   { name = "App par défaut", command = "open" },
@@ -245,6 +248,7 @@ yml = [
 ]
 json = [
   { name = "Neovim", command = "nvim", terminal = true },
+  { name = "VisiData", command = "vd", terminal = true },
   { name = "bat (lecture)", command = "bat", args = ["--paging=always"], terminal = true },
   { name = "TextEdit", command = "open", args = ["-a", "TextEdit"] },
   { name = "App par défaut", command = "open" },
@@ -419,6 +423,7 @@ sql = [
   { name = "Révéler dans le Finder", command = "open", args = ["-R"] },
 ]
 csv = [
+  { name = "VisiData", command = "vd", terminal = true },
   { name = "Neovim", command = "nvim", terminal = true },
   { name = "bat (lecture)", command = "bat", args = ["--paging=always"], terminal = true },
   { name = "TextEdit", command = "open", args = ["-a", "TextEdit"] },
@@ -427,6 +432,7 @@ csv = [
 ]
 xml = [
   { name = "Neovim", command = "nvim", terminal = true },
+  { name = "VisiData", command = "vd", terminal = true },
   { name = "bat (lecture)", command = "bat", args = ["--paging=always"], terminal = true },
   { name = "TextEdit", command = "open", args = ["-a", "TextEdit"] },
   { name = "App par défaut", command = "open" },
@@ -436,6 +442,51 @@ kdl = [
   { name = "Neovim", command = "nvim", terminal = true },
   { name = "bat (lecture)", command = "bat", args = ["--paging=always"], terminal = true },
   { name = "TextEdit", command = "open", args = ["-a", "TextEdit"] },
+  { name = "App par défaut", command = "open" },
+  { name = "Révéler dans le Finder", command = "open", args = ["-R"] },
+]
+
+# Données (VisiData)
+tsv = [
+  { name = "VisiData", command = "vd", terminal = true },
+  { name = "Neovim", command = "nvim", terminal = true },
+  { name = "bat (lecture)", command = "bat", args = ["--paging=always"], terminal = true },
+  { name = "App par défaut", command = "open" },
+  { name = "Révéler dans le Finder", command = "open", args = ["-R"] },
+]
+psv = [
+  { name = "VisiData", command = "vd", terminal = true },
+  { name = "Neovim", command = "nvim", terminal = true },
+  { name = "bat (lecture)", command = "bat", args = ["--paging=always"], terminal = true },
+  { name = "App par défaut", command = "open" },
+  { name = "Révéler dans le Finder", command = "open", args = ["-R"] },
+]
+jsonl = [
+  { name = "VisiData", command = "vd", terminal = true },
+  { name = "Neovim", command = "nvim", terminal = true },
+  { name = "bat (lecture)", command = "bat", args = ["--paging=always"], terminal = true },
+  { name = "App par défaut", command = "open" },
+  { name = "Révéler dans le Finder", command = "open", args = ["-R"] },
+]
+ndjson = [
+  { name = "VisiData", command = "vd", terminal = true },
+  { name = "Neovim", command = "nvim", terminal = true },
+  { name = "bat (lecture)", command = "bat", args = ["--paging=always"], terminal = true },
+  { name = "App par défaut", command = "open" },
+  { name = "Révéler dans le Finder", command = "open", args = ["-R"] },
+]
+sqlite = [
+  { name = "VisiData", command = "vd", terminal = true },
+  { name = "App par défaut", command = "open" },
+  { name = "Révéler dans le Finder", command = "open", args = ["-R"] },
+]
+sqlite3 = [
+  { name = "VisiData", command = "vd", terminal = true },
+  { name = "App par défaut", command = "open" },
+  { name = "Révéler dans le Finder", command = "open", args = ["-R"] },
+]
+db = [
+  { name = "VisiData", command = "vd", terminal = true },
   { name = "App par défaut", command = "open" },
   { name = "Révéler dans le Finder", command = "open", args = ["-R"] },
 ]
