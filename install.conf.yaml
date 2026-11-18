@@ -66,6 +66,9 @@
     ~/.config/superfile/hotkeys.toml:
       path: superfile/hotkeys.toml
       force: true
+    ~/.config/superfile/theme/catppuccin-frappe-mauve.toml:
+      path: superfile/theme/catppuccin-frappe-mauve.toml
+      force: true
 
     # mpv: targeted file links keep the runtime config directory safe for local state
     ~/.config/mpv/mpv.conf: mpv/mpv.conf
