@@ -125,7 +125,25 @@ title  = { fg = "#babbf1" }
 tbl_cell = { fg = "#babbf1", reversed = true }
 tbl_col = { bold = true }
 
+# ===== Icons generated from icons/icons.toml (just icons-sync) =====
 [icon]
+dirs = [
+	{ name = ".config", text = "", fg = "#a277ff" },
+	{ name = ".git", text = "", fg = "#ff6767" },
+	{ name = ".github", text = "", fg = "#8cc2ff" },
+	{ name = ".npm", text = "", fg = "#f694ff" },
+	{ name = "Desktop", text = "", fg = "#61ffca" },
+	{ name = "Development", text = "", fg = "#61ffca" },
+	{ name = "Documents", text = "", fg = "#8cc2ff" },
+	{ name = "Downloads", text = "", fg = "#8cc2ff" },
+	{ name = "Library", text = "", fg = "#a277ff" },
+	{ name = "Movies", text = "", fg = "#f694ff" },
+	{ name = "Music", text = "", fg = "#f694ff" },
+	{ name = "Pictures", text = "", fg = "#ffca85" },
+	{ name = "Public", text = "", fg = "#61ffca" },
+	{ name = "Videos", text = "", fg = "#f694ff" },
+]
+
 files = [
 	{ name = ".gitignore", text = "󰊢", fg = "#e78284" },
 	{ name = "dockerfile", text = "󰡨", fg = "#8caaee" },
@@ -162,6 +180,7 @@ files = [
 	{ name = "CONTRIBUTING.md", text = "󰜈", fg = "#a6d189" },
 	{ name = "CHANGELOG.md", text = "󰍔", fg = "#e5c890" },
 ]
+
 exts = [
 	{ name = "txt", text = "󰈙", fg = "#a6d189" },
 	{ name = "md", text = "󰒔", fg = "#c6d0f5" },
@@ -283,6 +302,22 @@ exts = [
 	{ name = "wasm", text = "󰡙", fg = "#626880" },
 	{ name = "wat", text = "󰡙", fg = "#626880" },
 ]
+
+conds = [
+	{ if = "orphan", text = "", fg = "#ff6767" },
+	{ if = "link", text = "", fg = "#6d6d6d" },
+	{ if = "block", text = "", fg = "#ffca85" },
+	{ if = "char", text = "", fg = "#ffca85" },
+	{ if = "fifo", text = "", fg = "#ffca85" },
+	{ if = "sock", text = "", fg = "#ffca85" },
+	{ if = "sticky", text = "", fg = "#ffca85" },
+	{ if = "dummy", text = "", fg = "#ff6767" },
+	{ if = "dir & hovered", text = "", fg = "#61ffca" },
+	{ if = "dir", text = "", fg = "#8cc2ff" },
+	{ if = "exec", text = "", fg = "#61ffca" },
+	{ if = "!dir", text = "", fg = "#edecee" },
+]
+# ===== End generated icons =====
 
 # ===== Kaku Yazi Flavor (managed) =====
 [flavor]
