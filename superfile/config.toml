@@ -180,14 +180,510 @@ enable_md5_checksum = false
 #
 #-- Zoxide Support - Smart directory navigation!
 # Requires: zoxide
-zoxide_support = false
+zoxide_support = true
 
-#-- File opening rules
-# Map file extensions to commands used to open them.
-# The file path will be appended as the last argument.
+#-- File opening rules (menu « Ouvrir avec », touche o ; Entrée = 1re application)
+# Fork jeremiealcaraz/superfile v1.6.0-hide.6+ : liste d'applications par extension.
+# Chaque application : { name, command, args = [...], terminal = true pour une app TUI }.
+# Le chemin du fichier est ajouté en dernier argument. "*" = repli pour le reste.
 # MUST BE IN THE VERY END OF THE FILE BECAUSE TOML CANNOT CLOSE TABLES
-# Example:
-#   png = "feh"
-#   pdf = "zathura"
-#   conf = "nvim"
 [open_with]
+
+# Markdown
+md = [
+  { name = "Neovim", command = "nvim", terminal = true },
+  { name = "Typora", command = "open", args = ["-a", "Typora"] },
+  { name = "Glow", command = "glow", args = ["-p"], terminal = true },
+  { name = "bat (lecture)", command = "bat", args = ["--paging=always"], terminal = true },
+  { name = "App par défaut", command = "open" },
+  { name = "Révéler dans le Finder", command = "open", args = ["-R"] },
+]
+markdown = [
+  { name = "Neovim", command = "nvim", terminal = true },
+  { name = "Typora", command = "open", args = ["-a", "Typora"] },
+  { name = "Glow", command = "glow", args = ["-p"], terminal = true },
+  { name = "bat (lecture)", command = "bat", args = ["--paging=always"], terminal = true },
+  { name = "App par défaut", command = "open" },
+  { name = "Révéler dans le Finder", command = "open", args = ["-R"] },
+]
+
+# Texte, code et config
+txt = [
+  { name = "Neovim", command = "nvim", terminal = true },
+  { name = "bat (lecture)", command = "bat", args = ["--paging=always"], terminal = true },
+  { name = "TextEdit", command = "open", args = ["-a", "TextEdit"] },
+  { name = "App par défaut", command = "open" },
+  { name = "Révéler dans le Finder", command = "open", args = ["-R"] },
+]
+log = [
+  { name = "Neovim", command = "nvim", terminal = true },
+  { name = "bat (lecture)", command = "bat", args = ["--paging=always"], terminal = true },
+  { name = "TextEdit", command = "open", args = ["-a", "TextEdit"] },
+  { name = "App par défaut", command = "open" },
+  { name = "Révéler dans le Finder", command = "open", args = ["-R"] },
+]
+toml = [
+  { name = "Neovim", command = "nvim", terminal = true },
+  { name = "bat (lecture)", command = "bat", args = ["--paging=always"], terminal = true },
+  { name = "TextEdit", command = "open", args = ["-a", "TextEdit"] },
+  { name = "App par défaut", command = "open" },
+  { name = "Révéler dans le Finder", command = "open", args = ["-R"] },
+]
+yaml = [
+  { name = "Neovim", command = "nvim", terminal = true },
+  { name = "bat (lecture)", command = "bat", args = ["--paging=always"], terminal = true },
+  { name = "TextEdit", command = "open", args = ["-a", "TextEdit"] },
+  { name = "App par défaut", command = "open" },
+  { name = "Révéler dans le Finder", command = "open", args = ["-R"] },
+]
+yml = [
+  { name = "Neovim", command = "nvim", terminal = true },
+  { name = "bat (lecture)", command = "bat", args = ["--paging=always"], terminal = true },
+  { name = "TextEdit", command = "open", args = ["-a", "TextEdit"] },
+  { name = "App par défaut", command = "open" },
+  { name = "Révéler dans le Finder", command = "open", args = ["-R"] },
+]
+json = [
+  { name = "Neovim", command = "nvim", terminal = true },
+  { name = "bat (lecture)", command = "bat", args = ["--paging=always"], terminal = true },
+  { name = "TextEdit", command = "open", args = ["-a", "TextEdit"] },
+  { name = "App par défaut", command = "open" },
+  { name = "Révéler dans le Finder", command = "open", args = ["-R"] },
+]
+jsonc = [
+  { name = "Neovim", command = "nvim", terminal = true },
+  { name = "bat (lecture)", command = "bat", args = ["--paging=always"], terminal = true },
+  { name = "TextEdit", command = "open", args = ["-a", "TextEdit"] },
+  { name = "App par défaut", command = "open" },
+  { name = "Révéler dans le Finder", command = "open", args = ["-R"] },
+]
+conf = [
+  { name = "Neovim", command = "nvim", terminal = true },
+  { name = "bat (lecture)", command = "bat", args = ["--paging=always"], terminal = true },
+  { name = "TextEdit", command = "open", args = ["-a", "TextEdit"] },
+  { name = "App par défaut", command = "open" },
+  { name = "Révéler dans le Finder", command = "open", args = ["-R"] },
+]
+ini = [
+  { name = "Neovim", command = "nvim", terminal = true },
+  { name = "bat (lecture)", command = "bat", args = ["--paging=always"], terminal = true },
+  { name = "TextEdit", command = "open", args = ["-a", "TextEdit"] },
+  { name = "App par défaut", command = "open" },
+  { name = "Révéler dans le Finder", command = "open", args = ["-R"] },
+]
+env = [
+  { name = "Neovim", command = "nvim", terminal = true },
+  { name = "bat (lecture)", command = "bat", args = ["--paging=always"], terminal = true },
+  { name = "TextEdit", command = "open", args = ["-a", "TextEdit"] },
+  { name = "App par défaut", command = "open" },
+  { name = "Révéler dans le Finder", command = "open", args = ["-R"] },
+]
+nix = [
+  { name = "Neovim", command = "nvim", terminal = true },
+  { name = "bat (lecture)", command = "bat", args = ["--paging=always"], terminal = true },
+  { name = "TextEdit", command = "open", args = ["-a", "TextEdit"] },
+  { name = "App par défaut", command = "open" },
+  { name = "Révéler dans le Finder", command = "open", args = ["-R"] },
+]
+lua = [
+  { name = "Neovim", command = "nvim", terminal = true },
+  { name = "bat (lecture)", command = "bat", args = ["--paging=always"], terminal = true },
+  { name = "TextEdit", command = "open", args = ["-a", "TextEdit"] },
+  { name = "App par défaut", command = "open" },
+  { name = "Révéler dans le Finder", command = "open", args = ["-R"] },
+]
+sh = [
+  { name = "Neovim", command = "nvim", terminal = true },
+  { name = "bat (lecture)", command = "bat", args = ["--paging=always"], terminal = true },
+  { name = "TextEdit", command = "open", args = ["-a", "TextEdit"] },
+  { name = "App par défaut", command = "open" },
+  { name = "Révéler dans le Finder", command = "open", args = ["-R"] },
+]
+zsh = [
+  { name = "Neovim", command = "nvim", terminal = true },
+  { name = "bat (lecture)", command = "bat", args = ["--paging=always"], terminal = true },
+  { name = "TextEdit", command = "open", args = ["-a", "TextEdit"] },
+  { name = "App par défaut", command = "open" },
+  { name = "Révéler dans le Finder", command = "open", args = ["-R"] },
+]
+bash = [
+  { name = "Neovim", command = "nvim", terminal = true },
+  { name = "bat (lecture)", command = "bat", args = ["--paging=always"], terminal = true },
+  { name = "TextEdit", command = "open", args = ["-a", "TextEdit"] },
+  { name = "App par défaut", command = "open" },
+  { name = "Révéler dans le Finder", command = "open", args = ["-R"] },
+]
+fish = [
+  { name = "Neovim", command = "nvim", terminal = true },
+  { name = "bat (lecture)", command = "bat", args = ["--paging=always"], terminal = true },
+  { name = "TextEdit", command = "open", args = ["-a", "TextEdit"] },
+  { name = "App par défaut", command = "open" },
+  { name = "Révéler dans le Finder", command = "open", args = ["-R"] },
+]
+nu = [
+  { name = "Neovim", command = "nvim", terminal = true },
+  { name = "bat (lecture)", command = "bat", args = ["--paging=always"], terminal = true },
+  { name = "TextEdit", command = "open", args = ["-a", "TextEdit"] },
+  { name = "App par défaut", command = "open" },
+  { name = "Révéler dans le Finder", command = "open", args = ["-R"] },
+]
+py = [
+  { name = "Neovim", command = "nvim", terminal = true },
+  { name = "bat (lecture)", command = "bat", args = ["--paging=always"], terminal = true },
+  { name = "TextEdit", command = "open", args = ["-a", "TextEdit"] },
+  { name = "App par défaut", command = "open" },
+  { name = "Révéler dans le Finder", command = "open", args = ["-R"] },
+]
+js = [
+  { name = "Neovim", command = "nvim", terminal = true },
+  { name = "bat (lecture)", command = "bat", args = ["--paging=always"], terminal = true },
+  { name = "TextEdit", command = "open", args = ["-a", "TextEdit"] },
+  { name = "App par défaut", command = "open" },
+  { name = "Révéler dans le Finder", command = "open", args = ["-R"] },
+]
+mjs = [
+  { name = "Neovim", command = "nvim", terminal = true },
+  { name = "bat (lecture)", command = "bat", args = ["--paging=always"], terminal = true },
+  { name = "TextEdit", command = "open", args = ["-a", "TextEdit"] },
+  { name = "App par défaut", command = "open" },
+  { name = "Révéler dans le Finder", command = "open", args = ["-R"] },
+]
+cjs = [
+  { name = "Neovim", command = "nvim", terminal = true },
+  { name = "bat (lecture)", command = "bat", args = ["--paging=always"], terminal = true },
+  { name = "TextEdit", command = "open", args = ["-a", "TextEdit"] },
+  { name = "App par défaut", command = "open" },
+  { name = "Révéler dans le Finder", command = "open", args = ["-R"] },
+]
+ts = [
+  { name = "Neovim", command = "nvim", terminal = true },
+  { name = "bat (lecture)", command = "bat", args = ["--paging=always"], terminal = true },
+  { name = "TextEdit", command = "open", args = ["-a", "TextEdit"] },
+  { name = "App par défaut", command = "open" },
+  { name = "Révéler dans le Finder", command = "open", args = ["-R"] },
+]
+tsx = [
+  { name = "Neovim", command = "nvim", terminal = true },
+  { name = "bat (lecture)", command = "bat", args = ["--paging=always"], terminal = true },
+  { name = "TextEdit", command = "open", args = ["-a", "TextEdit"] },
+  { name = "App par défaut", command = "open" },
+  { name = "Révéler dans le Finder", command = "open", args = ["-R"] },
+]
+jsx = [
+  { name = "Neovim", command = "nvim", terminal = true },
+  { name = "bat (lecture)", command = "bat", args = ["--paging=always"], terminal = true },
+  { name = "TextEdit", command = "open", args = ["-a", "TextEdit"] },
+  { name = "App par défaut", command = "open" },
+  { name = "Révéler dans le Finder", command = "open", args = ["-R"] },
+]
+go = [
+  { name = "Neovim", command = "nvim", terminal = true },
+  { name = "bat (lecture)", command = "bat", args = ["--paging=always"], terminal = true },
+  { name = "TextEdit", command = "open", args = ["-a", "TextEdit"] },
+  { name = "App par défaut", command = "open" },
+  { name = "Révéler dans le Finder", command = "open", args = ["-R"] },
+]
+rs = [
+  { name = "Neovim", command = "nvim", terminal = true },
+  { name = "bat (lecture)", command = "bat", args = ["--paging=always"], terminal = true },
+  { name = "TextEdit", command = "open", args = ["-a", "TextEdit"] },
+  { name = "App par défaut", command = "open" },
+  { name = "Révéler dans le Finder", command = "open", args = ["-R"] },
+]
+rb = [
+  { name = "Neovim", command = "nvim", terminal = true },
+  { name = "bat (lecture)", command = "bat", args = ["--paging=always"], terminal = true },
+  { name = "TextEdit", command = "open", args = ["-a", "TextEdit"] },
+  { name = "App par défaut", command = "open" },
+  { name = "Révéler dans le Finder", command = "open", args = ["-R"] },
+]
+css = [
+  { name = "Neovim", command = "nvim", terminal = true },
+  { name = "bat (lecture)", command = "bat", args = ["--paging=always"], terminal = true },
+  { name = "TextEdit", command = "open", args = ["-a", "TextEdit"] },
+  { name = "App par défaut", command = "open" },
+  { name = "Révéler dans le Finder", command = "open", args = ["-R"] },
+]
+scss = [
+  { name = "Neovim", command = "nvim", terminal = true },
+  { name = "bat (lecture)", command = "bat", args = ["--paging=always"], terminal = true },
+  { name = "TextEdit", command = "open", args = ["-a", "TextEdit"] },
+  { name = "App par défaut", command = "open" },
+  { name = "Révéler dans le Finder", command = "open", args = ["-R"] },
+]
+sql = [
+  { name = "Neovim", command = "nvim", terminal = true },
+  { name = "bat (lecture)", command = "bat", args = ["--paging=always"], terminal = true },
+  { name = "TextEdit", command = "open", args = ["-a", "TextEdit"] },
+  { name = "App par défaut", command = "open" },
+  { name = "Révéler dans le Finder", command = "open", args = ["-R"] },
+]
+csv = [
+  { name = "Neovim", command = "nvim", terminal = true },
+  { name = "bat (lecture)", command = "bat", args = ["--paging=always"], terminal = true },
+  { name = "TextEdit", command = "open", args = ["-a", "TextEdit"] },
+  { name = "App par défaut", command = "open" },
+  { name = "Révéler dans le Finder", command = "open", args = ["-R"] },
+]
+xml = [
+  { name = "Neovim", command = "nvim", terminal = true },
+  { name = "bat (lecture)", command = "bat", args = ["--paging=always"], terminal = true },
+  { name = "TextEdit", command = "open", args = ["-a", "TextEdit"] },
+  { name = "App par défaut", command = "open" },
+  { name = "Révéler dans le Finder", command = "open", args = ["-R"] },
+]
+kdl = [
+  { name = "Neovim", command = "nvim", terminal = true },
+  { name = "bat (lecture)", command = "bat", args = ["--paging=always"], terminal = true },
+  { name = "TextEdit", command = "open", args = ["-a", "TextEdit"] },
+  { name = "App par défaut", command = "open" },
+  { name = "Révéler dans le Finder", command = "open", args = ["-R"] },
+]
+
+# Web
+html = [
+  { name = "Chrome", command = "open", args = ["-a", "Google Chrome"] },
+  { name = "Safari", command = "open", args = ["-a", "Safari"] },
+  { name = "Chromium", command = "open", args = ["-a", "Chromium"] },
+  { name = "Neovim", command = "nvim", terminal = true },
+  { name = "Révéler dans le Finder", command = "open", args = ["-R"] },
+]
+htm = [
+  { name = "Chrome", command = "open", args = ["-a", "Google Chrome"] },
+  { name = "Safari", command = "open", args = ["-a", "Safari"] },
+  { name = "Chromium", command = "open", args = ["-a", "Chromium"] },
+  { name = "Neovim", command = "nvim", terminal = true },
+  { name = "Révéler dans le Finder", command = "open", args = ["-R"] },
+]
+svg = [
+  { name = "Chrome", command = "open", args = ["-a", "Google Chrome"] },
+  { name = "Safari", command = "open", args = ["-a", "Safari"] },
+  { name = "Chromium", command = "open", args = ["-a", "Chromium"] },
+  { name = "Neovim", command = "nvim", terminal = true },
+  { name = "Révéler dans le Finder", command = "open", args = ["-R"] },
+]
+
+# PDF
+pdf = [
+  { name = "Aperçu", command = "open", args = ["-a", "Preview"] },
+  { name = "Chrome", command = "open", args = ["-a", "Google Chrome"] },
+  { name = "Safari", command = "open", args = ["-a", "Safari"] },
+  { name = "Quick Look", command = "qlmanage", args = ["-p"] },
+  { name = "Révéler dans le Finder", command = "open", args = ["-R"] },
+]
+
+# Images
+png = [
+  { name = "Aperçu", command = "open", args = ["-a", "Preview"] },
+  { name = "Quick Look", command = "qlmanage", args = ["-p"] },
+  { name = "Photos", command = "open", args = ["-a", "Photos"] },
+  { name = "Chrome", command = "open", args = ["-a", "Google Chrome"] },
+  { name = "Révéler dans le Finder", command = "open", args = ["-R"] },
+]
+jpg = [
+  { name = "Aperçu", command = "open", args = ["-a", "Preview"] },
+  { name = "Quick Look", command = "qlmanage", args = ["-p"] },
+  { name = "Photos", command = "open", args = ["-a", "Photos"] },
+  { name = "Chrome", command = "open", args = ["-a", "Google Chrome"] },
+  { name = "Révéler dans le Finder", command = "open", args = ["-R"] },
+]
+jpeg = [
+  { name = "Aperçu", command = "open", args = ["-a", "Preview"] },
+  { name = "Quick Look", command = "qlmanage", args = ["-p"] },
+  { name = "Photos", command = "open", args = ["-a", "Photos"] },
+  { name = "Chrome", command = "open", args = ["-a", "Google Chrome"] },
+  { name = "Révéler dans le Finder", command = "open", args = ["-R"] },
+]
+gif = [
+  { name = "Aperçu", command = "open", args = ["-a", "Preview"] },
+  { name = "Quick Look", command = "qlmanage", args = ["-p"] },
+  { name = "Photos", command = "open", args = ["-a", "Photos"] },
+  { name = "Chrome", command = "open", args = ["-a", "Google Chrome"] },
+  { name = "Révéler dans le Finder", command = "open", args = ["-R"] },
+]
+webp = [
+  { name = "Aperçu", command = "open", args = ["-a", "Preview"] },
+  { name = "Quick Look", command = "qlmanage", args = ["-p"] },
+  { name = "Photos", command = "open", args = ["-a", "Photos"] },
+  { name = "Chrome", command = "open", args = ["-a", "Google Chrome"] },
+  { name = "Révéler dans le Finder", command = "open", args = ["-R"] },
+]
+heic = [
+  { name = "Aperçu", command = "open", args = ["-a", "Preview"] },
+  { name = "Quick Look", command = "qlmanage", args = ["-p"] },
+  { name = "Photos", command = "open", args = ["-a", "Photos"] },
+  { name = "Chrome", command = "open", args = ["-a", "Google Chrome"] },
+  { name = "Révéler dans le Finder", command = "open", args = ["-R"] },
+]
+tiff = [
+  { name = "Aperçu", command = "open", args = ["-a", "Preview"] },
+  { name = "Quick Look", command = "qlmanage", args = ["-p"] },
+  { name = "Photos", command = "open", args = ["-a", "Photos"] },
+  { name = "Chrome", command = "open", args = ["-a", "Google Chrome"] },
+  { name = "Révéler dans le Finder", command = "open", args = ["-R"] },
+]
+bmp = [
+  { name = "Aperçu", command = "open", args = ["-a", "Preview"] },
+  { name = "Quick Look", command = "qlmanage", args = ["-p"] },
+  { name = "Photos", command = "open", args = ["-a", "Photos"] },
+  { name = "Chrome", command = "open", args = ["-a", "Google Chrome"] },
+  { name = "Révéler dans le Finder", command = "open", args = ["-R"] },
+]
+
+# Vidéo
+mp4 = [
+  { name = "QuickTime", command = "open", args = ["-a", "QuickTime Player"] },
+  { name = "VLC", command = "open", args = ["-a", "VLC"] },
+  { name = "mpv", command = "mpv" },
+  { name = "Quick Look", command = "qlmanage", args = ["-p"] },
+  { name = "Révéler dans le Finder", command = "open", args = ["-R"] },
+]
+mov = [
+  { name = "QuickTime", command = "open", args = ["-a", "QuickTime Player"] },
+  { name = "VLC", command = "open", args = ["-a", "VLC"] },
+  { name = "mpv", command = "mpv" },
+  { name = "Quick Look", command = "qlmanage", args = ["-p"] },
+  { name = "Révéler dans le Finder", command = "open", args = ["-R"] },
+]
+mkv = [
+  { name = "QuickTime", command = "open", args = ["-a", "QuickTime Player"] },
+  { name = "VLC", command = "open", args = ["-a", "VLC"] },
+  { name = "mpv", command = "mpv" },
+  { name = "Quick Look", command = "qlmanage", args = ["-p"] },
+  { name = "Révéler dans le Finder", command = "open", args = ["-R"] },
+]
+webm = [
+  { name = "QuickTime", command = "open", args = ["-a", "QuickTime Player"] },
+  { name = "VLC", command = "open", args = ["-a", "VLC"] },
+  { name = "mpv", command = "mpv" },
+  { name = "Quick Look", command = "qlmanage", args = ["-p"] },
+  { name = "Révéler dans le Finder", command = "open", args = ["-R"] },
+]
+avi = [
+  { name = "QuickTime", command = "open", args = ["-a", "QuickTime Player"] },
+  { name = "VLC", command = "open", args = ["-a", "VLC"] },
+  { name = "mpv", command = "mpv" },
+  { name = "Quick Look", command = "qlmanage", args = ["-p"] },
+  { name = "Révéler dans le Finder", command = "open", args = ["-R"] },
+]
+m4v = [
+  { name = "QuickTime", command = "open", args = ["-a", "QuickTime Player"] },
+  { name = "VLC", command = "open", args = ["-a", "VLC"] },
+  { name = "mpv", command = "mpv" },
+  { name = "Quick Look", command = "qlmanage", args = ["-p"] },
+  { name = "Révéler dans le Finder", command = "open", args = ["-R"] },
+]
+
+# Audio
+mp3 = [
+  { name = "QuickTime", command = "open", args = ["-a", "QuickTime Player"] },
+  { name = "VLC", command = "open", args = ["-a", "VLC"] },
+  { name = "mpv", command = "mpv" },
+  { name = "Quick Look", command = "qlmanage", args = ["-p"] },
+  { name = "Révéler dans le Finder", command = "open", args = ["-R"] },
+]
+m4a = [
+  { name = "QuickTime", command = "open", args = ["-a", "QuickTime Player"] },
+  { name = "VLC", command = "open", args = ["-a", "VLC"] },
+  { name = "mpv", command = "mpv" },
+  { name = "Quick Look", command = "qlmanage", args = ["-p"] },
+  { name = "Révéler dans le Finder", command = "open", args = ["-R"] },
+]
+wav = [
+  { name = "QuickTime", command = "open", args = ["-a", "QuickTime Player"] },
+  { name = "VLC", command = "open", args = ["-a", "VLC"] },
+  { name = "mpv", command = "mpv" },
+  { name = "Quick Look", command = "qlmanage", args = ["-p"] },
+  { name = "Révéler dans le Finder", command = "open", args = ["-R"] },
+]
+flac = [
+  { name = "QuickTime", command = "open", args = ["-a", "QuickTime Player"] },
+  { name = "VLC", command = "open", args = ["-a", "VLC"] },
+  { name = "mpv", command = "mpv" },
+  { name = "Quick Look", command = "qlmanage", args = ["-p"] },
+  { name = "Révéler dans le Finder", command = "open", args = ["-R"] },
+]
+ogg = [
+  { name = "QuickTime", command = "open", args = ["-a", "QuickTime Player"] },
+  { name = "VLC", command = "open", args = ["-a", "VLC"] },
+  { name = "mpv", command = "mpv" },
+  { name = "Quick Look", command = "qlmanage", args = ["-p"] },
+  { name = "Révéler dans le Finder", command = "open", args = ["-R"] },
+]
+aac = [
+  { name = "QuickTime", command = "open", args = ["-a", "QuickTime Player"] },
+  { name = "VLC", command = "open", args = ["-a", "VLC"] },
+  { name = "mpv", command = "mpv" },
+  { name = "Quick Look", command = "qlmanage", args = ["-p"] },
+  { name = "Révéler dans le Finder", command = "open", args = ["-R"] },
+]
+
+# Bureautique
+docx = [
+  { name = "LibreOffice", command = "open", args = ["-a", "LibreOffice"] },
+  { name = "Quick Look", command = "qlmanage", args = ["-p"] },
+  { name = "App par défaut", command = "open" },
+  { name = "Révéler dans le Finder", command = "open", args = ["-R"] },
+]
+doc = [
+  { name = "LibreOffice", command = "open", args = ["-a", "LibreOffice"] },
+  { name = "Quick Look", command = "qlmanage", args = ["-p"] },
+  { name = "App par défaut", command = "open" },
+  { name = "Révéler dans le Finder", command = "open", args = ["-R"] },
+]
+xlsx = [
+  { name = "LibreOffice", command = "open", args = ["-a", "LibreOffice"] },
+  { name = "Quick Look", command = "qlmanage", args = ["-p"] },
+  { name = "App par défaut", command = "open" },
+  { name = "Révéler dans le Finder", command = "open", args = ["-R"] },
+]
+xls = [
+  { name = "LibreOffice", command = "open", args = ["-a", "LibreOffice"] },
+  { name = "Quick Look", command = "qlmanage", args = ["-p"] },
+  { name = "App par défaut", command = "open" },
+  { name = "Révéler dans le Finder", command = "open", args = ["-R"] },
+]
+pptx = [
+  { name = "LibreOffice", command = "open", args = ["-a", "LibreOffice"] },
+  { name = "Quick Look", command = "qlmanage", args = ["-p"] },
+  { name = "App par défaut", command = "open" },
+  { name = "Révéler dans le Finder", command = "open", args = ["-R"] },
+]
+ppt = [
+  { name = "LibreOffice", command = "open", args = ["-a", "LibreOffice"] },
+  { name = "Quick Look", command = "qlmanage", args = ["-p"] },
+  { name = "App par défaut", command = "open" },
+  { name = "Révéler dans le Finder", command = "open", args = ["-R"] },
+]
+odt = [
+  { name = "LibreOffice", command = "open", args = ["-a", "LibreOffice"] },
+  { name = "Quick Look", command = "qlmanage", args = ["-p"] },
+  { name = "App par défaut", command = "open" },
+  { name = "Révéler dans le Finder", command = "open", args = ["-R"] },
+]
+ods = [
+  { name = "LibreOffice", command = "open", args = ["-a", "LibreOffice"] },
+  { name = "Quick Look", command = "qlmanage", args = ["-p"] },
+  { name = "App par défaut", command = "open" },
+  { name = "Révéler dans le Finder", command = "open", args = ["-R"] },
+]
+odp = [
+  { name = "LibreOffice", command = "open", args = ["-a", "LibreOffice"] },
+  { name = "Quick Look", command = "qlmanage", args = ["-p"] },
+  { name = "App par défaut", command = "open" },
+  { name = "Révéler dans le Finder", command = "open", args = ["-R"] },
+]
+rtf = [
+  { name = "LibreOffice", command = "open", args = ["-a", "LibreOffice"] },
+  { name = "Quick Look", command = "qlmanage", args = ["-p"] },
+  { name = "App par défaut", command = "open" },
+  { name = "Révéler dans le Finder", command = "open", args = ["-R"] },
+]
+
+# Repli : extensions non listées et fichiers sans extension
+"*" = [
+  { name = "App par défaut", command = "open" },
+  { name = "Neovim", command = "nvim", terminal = true },
+  { name = "Quick Look", command = "qlmanage", args = ["-p"] },
+  { name = "Révéler dans le Finder", command = "open", args = ["-R"] },
+]
