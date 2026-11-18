@@ -65,6 +65,10 @@ sort_order_reversed = false
 # An uppercase "B" comes before a lowercase "a" if true.
 case_sensitive_sort = false
 
+#-- Hidden Names (fork)
+# Noms masqués dans tous les dossiers, même quand `.` affiche les fichiers cachés.
+hidden_names = [".DS_Store"]
+
 #-- Exit Shell on Success
 # Whether to exit the shell on successful command execution.
 shell_close_on_success = false
@@ -82,7 +86,7 @@ ignore_missing_fields = false
 
 #-- File Panel Extra Columns Count
 # Count of extra columns in file panel in addition to file name. When option equal 0 then feature is disabled.
-file_panel_extra_columns = 0
+file_panel_extra_columns = 2
 
 #-- File name width in File Panel
 # Percentage of file panel width allocated to file names (25-100). Higher values give more space to names, less to extra columns.
@@ -95,7 +99,7 @@ file_panel_name_percent = 50
 
 #-- Theme
 # Put your theme's name here!
-theme = "catppuccin-mocha"
+theme = "catppuccin-frappe"
 
 #-- Code Previewer
 # Whether to use the builtin syntax highlighting with chroma or use bat. Values: "" for builtin chroma, "bat" for bat
@@ -113,7 +117,7 @@ show_select_icons = true
 #-- Transparent Background Support
 # Set to true to enable background transparency.
 # Requires: terminal support for colour transparency
-transparent_background = false
+transparent_background = true
 
 #-- File Preview Panel Width
 # Width of the file preview panel will be 1/n of the total width.
@@ -124,7 +128,7 @@ file_preview_width = 0
 #-- File Preview Border
 # Enable border around the file preview panel for better visual separation.
 # Default: false (no border)
-enable_file_preview_border = false
+enable_file_preview_border = true
 
 #-- Sidebar Width
 # If you don't want to display the sidebar, you can input 0 directly.
