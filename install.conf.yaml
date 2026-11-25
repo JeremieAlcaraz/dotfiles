@@ -8,6 +8,9 @@
     link:
       create: true
       relink: true
+      # Une app qui remplace un lien par un vrai fichier (Karabiner, Pi…) ne perd rien :
+      # Dotbot renomme ce fichier en <nom>.dotbot-backup.<date> au lieu de le supprimer.
+      backup: true
 
 - clean: ['~/.config']
 
@@ -59,6 +62,9 @@
     ~/.config/yazi/init.lua: yazi/init.lua
     ~/.config/yazi/plugins/raycast-state.yazi/main.lua: yazi/plugins/raycast-state.yazi/main.lua
     ~/.config/sesh/sesh.toml: sesh/sesh.toml
+
+    # Raycast Script Commands : dossier entier, sans état runtime (Raycast garde
+    # ses réglages dans sa propre base). Remplace l'ancien lien Home Manager.
 
     # superfile : configuration et raccourcis seuls ; thèmes et état restent dans le runtime.
     ~/.config/superfile/config.toml:
@@ -112,6 +118,7 @@
     ~/.config/aerospace/aerospace.toml: aerospace/aerospace.toml
     ~/.config/aerospace/aerospace-login-healer.sh: aerospace/aerospace-login-healer.sh
     ~/.config/aerospace/reload-sketchybar-when-ready.sh: aerospace/reload-sketchybar-when-ready.sh
+    ~/.config/aerospace/aerotoggle.sh: aerospace/aerotoggle.sh
     ~/Library/LaunchAgents/com.jeremie.aerospace-login-healer.plist: aerospace/launchd/com.jeremie.aerospace-login-healer.plist
 
     # rift
