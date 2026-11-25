@@ -93,7 +93,7 @@
                         ]
                     },
                     {
-                        "description": "Terminaux : E tap -> e, hold -> Ctrl+B (préfixe Herdr)",
+                        "description": "Terminaux et Hermes : E tap -> e, hold -> Ctrl+B (préfixe Herdr)",
                         "manipulators": [
                             {
                                 "type": "basic",
@@ -133,7 +133,8 @@
                                             "^com\\.apple\\.Terminal$",
                                             "^com\\.googlecode\\.iterm2$",
                                             "^org\\.alacritty$",
-                                            "^dev\\.warp\\.Warp-Stable$"
+                                            "^dev\\.warp\\.Warp-Stable$",
+                                            "^com\\.nousresearch\\.hermes$"
                                         ]
                                     }
                                 ]
