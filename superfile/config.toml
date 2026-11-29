@@ -193,6 +193,7 @@ zoxide_support = true
 # Markdown
 md = [
   { name = "Neovim", command = "nvim", terminal = true },
+  { name = "Plannotator (annoter)", command = "plannotator", args = ["annotate"] },
   { name = "Typora", command = "open", args = ["-a", "Typora"] },
   { name = "Glow", command = "glow", args = ["-p"], terminal = true },
   { name = "bat (lecture)", command = "bat", args = ["--paging=always"], terminal = true },
@@ -201,6 +202,7 @@ md = [
 ]
 markdown = [
   { name = "Neovim", command = "nvim", terminal = true },
+  { name = "Plannotator (annoter)", command = "plannotator", args = ["annotate"] },
   { name = "Typora", command = "open", args = ["-a", "Typora"] },
   { name = "Glow", command = "glow", args = ["-p"], terminal = true },
   { name = "bat (lecture)", command = "bat", args = ["--paging=always"], terminal = true },
@@ -211,6 +213,7 @@ markdown = [
 # Texte, code et config
 txt = [
   { name = "Neovim", command = "nvim", terminal = true },
+  { name = "Plannotator (annoter)", command = "plannotator", args = ["annotate"] },
   { name = "bat (lecture)", command = "bat", args = ["--paging=always"], terminal = true },
   { name = "TextEdit", command = "open", args = ["-a", "TextEdit"] },
   { name = "App par défaut", command = "open" },
@@ -498,6 +501,7 @@ html = [
   { name = "Safari", command = "open", args = ["-a", "Safari"] },
   { name = "Chromium", command = "open", args = ["-a", "Chromium"] },
   { name = "Neovim", command = "nvim", terminal = true },
+  { name = "Plannotator (annoter)", command = "plannotator", args = ["annotate"] },
   { name = "Révéler dans le Finder", command = "open", args = ["-R"] },
 ]
 htm = [
@@ -505,6 +509,7 @@ htm = [
   { name = "Safari", command = "open", args = ["-a", "Safari"] },
   { name = "Chromium", command = "open", args = ["-a", "Chromium"] },
   { name = "Neovim", command = "nvim", terminal = true },
+  { name = "Plannotator (annoter)", command = "plannotator", args = ["annotate"] },
   { name = "Révéler dans le Finder", command = "open", args = ["-R"] },
 ]
 svg = [
@@ -732,9 +737,10 @@ rtf = [
   { name = "Révéler dans le Finder", command = "open", args = ["-R"] },
 ]
 
-# Dossiers : une seule app = lancement direct, sans menu
+# Dossiers : Entrée = Finder ; Plannotator annote tout le dossier
 "/" = [
   { name = "Révéler dans le Finder", command = "open", args = ["-R"] },
+  { name = "Plannotator (annoter)", command = "plannotator", args = ["annotate"] },
 ]
 
 # Repli : extensions non listées et fichiers sans extension
