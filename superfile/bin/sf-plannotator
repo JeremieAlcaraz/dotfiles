@@ -1,0 +1,100 @@
+#!/usr/bin/env bash
+# sf-plannotator — entrée « Plannotator (annoter) » du menu Open With de superfile.
+#
+# 1. Lance `plannotator annotate <cible> --gate --json` (superfile nous a déjà détaché).
+# 2. Fin de session automatique :
+#    - onglet fermé : Plannotator conclut « dismissed » après 30 s sans reconnexion
+#      (bail client natif de --gate --json, sessions locales seulement) ;
+#    - inactivité : sans aucune écriture de brouillon d'annotation pendant
+#      SF_PLANNOTATOR_IDLE_MIN minutes (25 par défaut), la session est arrêtée.
+# 3. Si des annotations sont envoyées, ouvre une fenêtre TUIOS (ou tmux) à la
+#    racine Git de la cible et y démarre Pi avec les annotations ; l'agent répond
+#    sans modifier de fichier tant qu'on ne le lui demande pas.
+# Fermer sans rien envoyer ne déclenche rien.
+#
+# Journal : ~/Library/Logs/sf-plannotator.log
+set -uo pipefail
+
+target="${1:?usage: sf-plannotator <fichier|dossier>}"
+idle_min="${SF_PLANNOTATOR_IDLE_MIN:-25}"
+data_dir="${PLANNOTATOR_DATA_DIR:-$HOME/.plannotator}"
+log="$HOME/Library/Logs/sf-plannotator.log"
+mkdir -p "$(dirname "$log")"
+log_line() { printf '%s [%s] %s\n' "$(date '+%F %T')" "$$" "$*" >>"$log"; }
+
+export PATH="${SF_PLANNOTATOR_PATH_PREFIX:+$SF_PLANNOTATOR_PATH_PREFIX:}$HOME/.local/bin:/opt/homebrew/bin:$PATH"
+
+target="$(cd "$(dirname "$target")" && pwd)/$(basename "$target")"
+if [ -d "$target" ]; then dir="$target"; else dir="$(dirname "$target")"; fi
+root="$(git -C "$dir" rev-parse --show-toplevel 2>/dev/null || printf '%s' "$dir")"
+name="$(basename "$target")"
+
+out="$(mktemp -t sf-plannotator)"
+trap 'rm -f "$out"' EXIT
+
+log_line "start target=$target root=$root idle=${idle_min}min"
+( cd "$root" && exec plannotator annotate "$target" --gate --json ) >"$out" 2>>"$log" </dev/null &
+pid=$!
+
+# Activité = dernière écriture d'un brouillon d'annotation (à défaut, le lancement).
+recent_draft() {
+  [ -n "$(find "$data_dir/drafts" -type f -mmin "-${idle_min}" 2>/dev/null | head -1)" ]
+}
+(
+  started=$(date +%s)
+  while kill -0 "$pid" 2>/dev/null; do
+    sleep "${SF_PLANNOTATOR_POLL_S:-60}"
+    now=$(date +%s)
+    if (( now - started >= idle_min * 60 )) && ! recent_draft; then
+      log_line "idle ${idle_min}min, stopping pid=$pid"
+      kill -TERM "$pid" 2>/dev/null
+      break
+    fi
+  done
+) &
+watchdog=$!
+
+wait "$pid"; status=$?
+kill "$watchdog" 2>/dev/null
+
+json="$(tail -n 1 "$out")"
+decision="$(jq -r '.decision // empty' <<<"$json" 2>/dev/null)"
+feedback="$(jq -r '.feedback // empty' <<<"$json" 2>/dev/null)"
+nothing="$(jq -r '.nothingToSend // false' <<<"$json" 2>/dev/null)"
+log_line "exit=$status decision=${decision:-none}"
+
+case "$decision" in
+  annotated) [ "$nothing" = "true" ] && exit 0; verdict="Je t'envoie mes annotations." ;;
+  approved)  [ -z "$feedback" ] && exit 0;      verdict="J'approuve, avec ces notes." ;;
+  *) exit 0 ;;
+esac
+
+prompt="$verdict
+Cible : $target
+
+$feedback
+
+Réponds à chaque annotation (avis, questions, propositions). Ne modifie aucun fichier tant que je ne te le demande pas explicitement."
+
+open_tuios() {
+  command -v tuios >/dev/null && tuios ls >/dev/null 2>&1 &&
+    tuios new-window ${TUIOS_SESSION:+-s "$TUIOS_SESSION"} --cwd "$root" "annot:${name:0:20}" -- pi --name "Annotations ${name}" "$prompt" >/dev/null &&
+    log_line "pi opened in tuios"
+}
+open_tmux() {
+  [ -n "${TMUX:-}" ] && command -v tmux >/dev/null &&
+    tmux new-window -c "$root" -n "annot:${name:0:20}" -- pi --name "Annotations ${name}" "$prompt" &&
+    log_line "pi opened in tmux"
+}
+# superfile lancé dans TUIOS → TUIOS ; dans tmux → tmux ; sinon TUIOS s'il tourne.
+if [ -n "${TUIOS_SESSION:-}${TUIOS_WINDOW_ID:-}" ]; then
+  open_tuios && exit 0; open_tmux && exit 0
+else
+  open_tmux && exit 0; open_tuios && exit 0
+fi
+
+# Dernier recours : garder le retour et prévenir.
+saved="$HOME/Library/Logs/sf-plannotator-$(date +%Y%m%dT%H%M%S).md"
+printf '%s\n' "$prompt" >"$saved"
+log_line "no terminal multiplexer, feedback saved to $saved"
+osascript -e "display notification \"Annotations gardées dans $saved\" with title \"sf-plannotator\"" >/dev/null 2>&1
