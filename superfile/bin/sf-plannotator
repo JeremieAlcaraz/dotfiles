@@ -7,9 +7,11 @@
 #      (bail client natif de --gate --json, sessions locales seulement) ;
 #    - inactivité : sans aucune écriture de brouillon d'annotation pendant
 #      SF_PLANNOTATOR_IDLE_MIN minutes (25 par défaut), la session est arrêtée.
-# 3. Si des annotations sont envoyées, ouvre une fenêtre TUIOS (ou tmux) à la
-#    racine Git de la cible et y démarre Pi avec les annotations ; l'agent répond
-#    sans modifier de fichier tant qu'on ne le lui demande pas.
+# 3. Si des annotations sont envoyées, ouvre un nouveau panneau dans la session
+#    TUIOS locale (racine Git de la cible) avec Pi et les annotations, le focus,
+#    puis met au premier plan la fenêtre Kitty qui affiche cette session.
+#    L'agent répond sans modifier de fichier tant qu'on ne le lui demande pas.
+#    Repli : fenêtre tmux si aucune session TUIOS n'est attachée.
 # Fermer sans rien envoyer ne déclenche rien.
 #
 # Journal : ~/Library/Logs/sf-plannotator.log
@@ -76,22 +78,58 @@ $feedback
 
 Réponds à chaque annotation (avis, questions, propositions). Ne modifie aucun fichier tant que je ne te le demande pas explicitement."
 
+# --- Ouverture dans la session TUIOS locale + focus de la fenêtre Kitty ---
+K="${SF_PLANNOTATOR_KITTEN:-/Applications/kitty.app/Contents/MacOS/kitten}"
+
+# Session cible : celle du panneau courant si superfile tourne dans TUIOS,
+# sinon la session attachée la plus récemment active.
+tuios_session() {
+  local sessions; sessions="$(tuios ls --json 2>/dev/null)" || return 1
+  if [ -n "${TUIOS_SESSION:-}" ] && jq -e --arg s "$TUIOS_SESSION" 'any(.[]; .name==$s)' <<<"$sessions" >/dev/null; then
+    printf '%s' "$TUIOS_SESSION"; return 0
+  fi
+  jq -r '[.[] | select(.attached)] | sort_by(.last_active) | last | .name // empty' <<<"$sessions" | grep .
+}
+
+# Fenêtre Kitty qui affiche la session : environnement du client TUIOS attaché.
+focus_kitty() {
+  local session="$1" pid env kpid kwin kkey
+  for pid in $(tuios list-clients --json 2>/dev/null | jq -r --arg s "$session" '.[] | select(.session==$s) | .pid' | sort -u); do
+    env="$(ps eww -o command= -p "$pid" 2>/dev/null | tr ' ' '\n')"
+    kpid="$(grep -m1 '^KITTY_PID=' <<<"$env" | cut -d= -f2-)"
+    kwin="$(grep -m1 '^KITTY_WINDOW_ID=' <<<"$env" | cut -d= -f2-)"
+    kkey="$(grep -m1 '^KITTY_PUBLIC_KEY=' <<<"$env" | cut -d= -f2-)"
+    [ -n "$kpid" ] && [ -n "$kwin" ] && [ -n "$kkey" ] || continue
+    # Mot de passe limité à focus-window (kitty/conf.d/remote-control.conf).
+    if KITTY_PUBLIC_KEY="$kkey" "$K" @ --to "unix:${TMPDIR%/}/kitty-rc-$kpid" \
+         --password sf-plannotator-focus focus-window --match "id:$kwin" 2>>"$log"; then
+      log_line "kitty window $kwin focused (kitty pid $kpid)"; return 0
+    fi
+  done
+  log_line "no kitty window focused for session $session"
+  open -a kitty 2>/dev/null   # au moins ramener Kitty au premier plan
+  return 1
+}
+
 open_tuios() {
-  command -v tuios >/dev/null && tuios ls >/dev/null 2>&1 &&
-    tuios new-window ${TUIOS_SESSION:+-s "$TUIOS_SESSION"} --cwd "$root" "annot:${name:0:20}" -- pi --name "Annotations ${name}" "$prompt" >/dev/null &&
-    log_line "pi opened in tuios"
+  command -v tuios >/dev/null || return 1
+  local session id
+  session="$(tuios_session)" || { log_line "no attached tuios session"; return 1; }
+  id="$(tuios new-window -s "$session" --cwd "$root" --print-id "annot:${name:0:20}" \
+        -- pi --name "Annotations ${name}" "$prompt")" || return 1
+  tuios focus-window -s "$session" "$id" >/dev/null 2>&1
+  log_line "pi opened in tuios session=$session pane=$id"
+  focus_kitty "$session"
+  return 0
 }
 open_tmux() {
   [ -n "${TMUX:-}" ] && command -v tmux >/dev/null &&
     tmux new-window -c "$root" -n "annot:${name:0:20}" -- pi --name "Annotations ${name}" "$prompt" &&
     log_line "pi opened in tmux"
 }
-# superfile lancé dans TUIOS → TUIOS ; dans tmux → tmux ; sinon TUIOS s'il tourne.
-if [ -n "${TUIOS_SESSION:-}${TUIOS_WINDOW_ID:-}" ]; then
-  open_tuios && exit 0; open_tmux && exit 0
-else
-  open_tmux && exit 0; open_tuios && exit 0
-fi
+# Toujours la session TUIOS locale ; tmux seulement si aucune session TUIOS n'est attachée.
+open_tuios && exit 0
+open_tmux && exit 0
 
 # Dernier recours : garder le retour et prévenir.
 saved="$HOME/Library/Logs/sf-plannotator-$(date +%Y%m%dT%H%M%S).md"
