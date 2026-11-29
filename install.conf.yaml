@@ -76,6 +76,8 @@
     ~/.config/superfile/theme/catppuccin-frappe-mauve.toml:
       path: superfile/theme/catppuccin-frappe-mauve.toml
       force: true
+    # Entrée « Plannotator (annoter) » du menu Open With (lancée par nom, via PATH).
+    ~/.local/bin/sf-plannotator: superfile/bin/sf-plannotator
 
     # mpv: targeted file links keep the runtime config directory safe for local state
     ~/.config/mpv/mpv.conf: mpv/mpv.conf
