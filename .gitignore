@@ -34,3 +34,7 @@ zellij/plugins/**/target/
 # Zellij runtime state (config dir is repo-managed/symlinked; state must stay unversioned)
 zellij/assistant-resurrect/
 
+
+# Python bytecode caches
+__pycache__/
+*.pyc
