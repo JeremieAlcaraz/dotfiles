@@ -9,6 +9,19 @@ if [[ -f "$HOME/.local/state/nix/profiles/home-manager/home-path/etc/profile.d/h
   source "$HOME/.local/state/nix/profiles/home-manager/home-path/etc/profile.d/hm-session-vars.sh"
 fi
 
+# === LOCALE GUARD ===
+# Raycast (et d'autres apps macOS) exportent LC_ALL=en-FR-u-ca-… (identifiant
+# de langue macOS, pas une locale POSIX) : bash/nix affichent « setlocale:
+# cannot change locale » et TUIOS bascule en glyphes ASCII. On retire toute
+# variable de locale non UTF-8 et on garantit une locale UTF-8 valide.
+for __loc_var in LC_ALL LC_CTYPE LANG; do
+  if [[ -n "${(P)__loc_var}" && "${(P)__loc_var}" != *.(UTF-8|utf-8|UTF8|utf8) ]]; then
+    unset "$__loc_var"
+  fi
+done
+unset __loc_var
+[[ -z "$LANG" ]] && export LANG="en_US.UTF-8"
+
 # === NIX USER PROFILE ===
 # Home Manager installs packages (e.g. try) into ~/.nix-profile/bin.
 # On this macOS/nix-darwin setup /etc/zprofile does not source nix-daemon.sh,
