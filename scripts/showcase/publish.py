@@ -158,7 +158,7 @@ def main():
         if not a.push:
             print("ℹ️  Dry run: nothing pushed (add --push).")
             return
-        token = os.environ.get("GITHUB_TOKEN") or run("gh", "auth", "token", capture=True).stdout.strip()
+        token = os.environ.get("SHOWCASE_GITHUB_TOKEN") or run("gh", "auth", "token", capture=True).stdout.strip()
         url = f"https://x-access-token:{token}@github.com/{cfg['github']}.git"
         remote = run("git", "ls-remote", url, f"refs/heads/{cfg['branch']}", cwd=work, capture=True, check=False).stdout.split()
         args = ["git", "push", "-q", url, f"HEAD:refs/heads/{cfg['branch']}"]
