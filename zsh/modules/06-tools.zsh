@@ -196,11 +196,6 @@ if command -v tv &> /dev/null; then
     fi
 fi
 
-# === CCL - CLI pour MiniMax ===
-ccl() {
-    command ccl "$@"
-}
-
 # === GHOSTTY - tmux auto-attach ===
 # Désactivé : Ghostty démarre maintenant sur un shell normal.
 # Pour attacher manuellement : tmux new-session -A -s main
