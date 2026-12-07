@@ -110,13 +110,6 @@ if [[ -f "$DOTFILES_ROOT/.dotfiles.env.local" ]]; then
   source "$DOTFILES_ROOT/.dotfiles.env.local"
 fi
 
-# === MiniMax API Key ===
-if [[ -f "$HOME/.config/minimax-api-key" ]]; then
-  _minimax_api_key="$(cat "$HOME/.config/minimax-api-key")"
-  export MINIMAX_API_KEY="$_minimax_api_key"
-  unset _minimax_api_key
-fi
-
 
 # === Notion API Key ===
 export NOTION_API_TOKEN="${NOTION_API_TOKEN}"

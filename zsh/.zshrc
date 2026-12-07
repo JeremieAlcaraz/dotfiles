@@ -99,9 +99,6 @@ fi
 # Force lazygit shortcut (some plugins set g=git)
 alias g="lazygit"
 
-# Lancer rapidement Claude avec la config MiniMax officielle
-alias cm='claude-minimax'
-
 # Pi: official runtime with versioned personal harness
 export PI_CODING_AGENT_DIR="$HOME/code/agents/harness/pi"
 
