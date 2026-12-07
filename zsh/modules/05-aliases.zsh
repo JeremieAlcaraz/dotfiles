@@ -131,7 +131,7 @@ alias d="lazydocker"
 #                      NIX ALIASES                     #
 ########################################################
 alias nd="nix develop"
-alias drs="darwin-rebuild switch --flake .#marigold"
+alias drs="sudo darwin-rebuild switch --flake ~/code/infra#marigold"
 alias sops-edit='SOPS_AGE_KEY_FILE="$HOME/.config/sops/age/key.txt" sops'
 alias sops-view='SOPS_AGE_KEY_FILE="$HOME/.config/sops/age/key.txt" sops --decrypt'
 
