@@ -10,6 +10,7 @@ One-way and declarative: everything comes from the source repo's committed
   .showcase/forbid.txt      regexes that must not appear anywhere in the published history
   .showcase/allow.txt       regexes of known-safe matches to ignore in that scan
   .showcase/overlay/        files that replace their source version (README, LICENSE…)
+  .showcase/gitleaks.toml   optional gitleaks config extending the defaults (known false positives)
 
 Same input always gives the same commits, so a new source commit is a plain
 fast-forward on GitHub. Changing the .showcase config rewrites history and needs --force.
@@ -64,6 +65,7 @@ def load_config(repo):
         "scrub": scrub,
         "forbid": DEFAULT_FORBID + lines(sc / "forbid.txt"),
         "allow": lines(sc / "allow.txt"),
+        "gitleaks_config": str(sc / "gitleaks.toml") if (sc / "gitleaks.toml").exists() else None,
     }
 
 
@@ -143,7 +145,8 @@ def main():
 
         print("🔎 gitleaks (full history)")
         if shutil.which("gitleaks"):
-            r = run("gitleaks", "git", "--no-banner", "--redact", "--log-level", "error", "--log-opts=--all", str(work), check=False, capture=True)
+            extra = ["--config", cfg["gitleaks_config"]] if cfg.get("gitleaks_config") else []
+            r = run("gitleaks", "git", "--no-banner", "--redact", "--log-level", "error", "--log-opts=--all", *extra, str(work), check=False, capture=True)
             if r.returncode != 0:
                 sys.exit("❌ gitleaks found secrets in the published history:\n" + (r.stdout + r.stderr)[-1500:])
         else:
