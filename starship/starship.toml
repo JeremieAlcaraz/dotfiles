@@ -64,4 +64,3 @@ fish_indicator = "[🐟 fish](bold blue)"
 nu_indicator = "[🚀 nu](bold purple)"
 unknown_indicator = "shell"
 disabled = false
-# test showcase
