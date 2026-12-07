@@ -38,3 +38,6 @@ zellij/assistant-resurrect/
 # Python bytecode caches
 __pycache__/
 *.pyc
+
+# Secrets générés par 'just env' (1Password)
+/age/key.txt
