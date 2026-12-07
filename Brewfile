@@ -202,7 +202,6 @@ brew "zsh-autosuggestions" # suggestions commandes en temps réel
 brew "zsh-syntax-highlighting" # coloration syntaxique pour Zsh
 
 cask "1password" # gestionnaire de mots de passe sécurisé
-cask "1password-cli" # CLI 1Password officiel
 cask "aerospace" # tiling window manager pour macOS
 cask "alacritty" # terminal GPU ultra-rapide
 cask "alienator88-sentinel" # application macOS installée via Homebrew Cask
