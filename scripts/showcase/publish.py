@@ -27,7 +27,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 DEFAULT_FORBID = [
-    r"/Users/[A-Za-z]", r"[A-Za-z0-9._%+-]+@gmail\.com", r"\.ts\.net\b",
+    r"/Users/[A-Za-z]", r"(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]+@gmail\.com", r"\.ts\.net\b",
     r"\b100\.(6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\.\d+\.\d+\b", r"\b192\.168\.\d+\.\d+\b",
     r"-----BEGIN [A-Z ]*PRIVATE KEY-----",
 ]
@@ -68,6 +68,9 @@ def load_config(repo, config=".showcase"):
         "exclude": [l[1:] for l in allow if l.startswith("-")] + [".showcase"],
         "drop_patterns": cfg.get("drop_patterns", []),
         "dotbot_files": cfg.get("dotbot_files", []),
+        # Unpublished content: under these paths, drop every file version matching a pattern
+        "content_filter_paths": cfg.get("content_filter_paths", []),
+        "content_filter_patterns": cfg.get("content_filter_patterns", []),
         "scrub": scrub,
         "forbid": DEFAULT_FORBID + lines(sc / "forbid.txt"),
         "allow": lines(sc / "allow.txt"),
@@ -82,6 +85,9 @@ def scan_history(work, cfg):
     hits = []
 
     def check(label, data):
+        # Whole-blob search first (fast path): most files match nothing.
+        if not any(f.search(data) for f in forbid):
+            return
         for ln in data.splitlines():
             if any(a.search(ln) for a in allow):
                 continue
