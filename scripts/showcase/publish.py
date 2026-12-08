@@ -12,10 +12,15 @@ One-way and declarative: everything comes from the source repo's committed
   .showcase/overlay/        files that replace their source version (README, LICENSE…)
   .showcase/gitleaks.toml   optional gitleaks config extending the defaults (known false positives)
 
+One repo can feed several showcases: each extra one lives in its own folder
+(e.g. `.showcase/fff-image/`, passed with --config) and can set
+`subdirectory = "path/in/repo"` to publish only that folder, as the new root.
+Its allowlist, overlay and scrub paths are then relative to that folder.
+
 Same input always gives the same commits, so a new source commit is a plain
 fast-forward on GitHub. Changing the .showcase config rewrites history and needs --force.
 
-Usage: publish.py [REPO] [--push] [--force] [--keep]
+Usage: publish.py [REPO] [--config DIR] [--push] [--force] [--keep DIR]
 """
 import argparse, json, os, re, shutil, subprocess, sys, tempfile, tomllib
 from pathlib import Path
@@ -42,8 +47,8 @@ def lines(path):
     return [l.rstrip("\n") for l in path.read_text().splitlines() if l.strip() and not l.lstrip().startswith("#")]
 
 
-def load_config(repo):
-    sc = repo / ".showcase"
+def load_config(repo, config=".showcase"):
+    sc = repo / config
     if not (sc / "showcase.toml").exists():
         sys.exit(f"❌ {sc}/showcase.toml not found")
     cfg = tomllib.loads((sc / "showcase.toml").read_text())
@@ -58,6 +63,7 @@ def load_config(repo):
         "github": cfg["github"], "branch": cfg.get("branch", "main"),
         "author_name": cfg["author_name"], "author_email": cfg["author_email"],
         "description": cfg.get("description", ""),
+        "subdirectory": cfg.get("subdirectory", "").strip("/"),
         "include": [l for l in allow if not l.startswith("-")],
         "exclude": [l[1:] for l in allow if l.startswith("-")] + [".showcase"],
         "drop_patterns": cfg.get("drop_patterns", []),
@@ -109,19 +115,21 @@ def scan_history(work, cfg):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("repo", nargs="?", default=".")
+    ap.add_argument("--config", default=".showcase", help="config folder, relative to the repo (default: .showcase)")
     ap.add_argument("--push", action="store_true", help="push to GitHub after checks pass")
     ap.add_argument("--force", action="store_true", help="allow rewriting GitHub history (after a .showcase change)")
     ap.add_argument("--keep", metavar="DIR", help="keep the filtered repo in DIR for inspection")
     a = ap.parse_args()
 
     repo = Path(run("git", "-C", a.repo, "rev-parse", "--show-toplevel", capture=True).stdout.strip())
-    sc, cfg = load_config(repo)
+    sc, cfg = load_config(repo, a.config)
     tmp = Path(tempfile.mkdtemp(prefix="showcase-"))
     work = Path(a.keep).resolve() if a.keep else tmp / "work"
     if work.exists():
         shutil.rmtree(work)
     try:
-        print(f"🔁 {repo.name}@{cfg['branch']} → github.com/{cfg['github']}")
+        sub = f"/{cfg['subdirectory']}" if cfg["subdirectory"] else ""
+        print(f"🔁 {repo.name}@{cfg['branch']}{sub} → github.com/{cfg['github']}")
         run("git", "clone", "-q", "--no-local", "--no-tags", "--single-branch", "--branch", cfg["branch"], str(repo), str(work))
         overlay = {}
         for f in sorted((sc / "overlay").rglob("*")) if (sc / "overlay").exists() else []:

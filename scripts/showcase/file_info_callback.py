@@ -1,6 +1,7 @@
 # git filter-repo --file-info-callback body.
 # Signature: (filename, mode, blob_id, value) -> (filename, mode, blob_id)
 # Keeps only allowlisted paths, swaps overlay files, scrubs text, prunes the Dotbot map.
+# With "subdirectory" set, only that folder is kept and becomes the new root.
 if "cfg" not in value.data:
     import json, os, re
     cfg = json.load(open(os.environ["SHOWCASE_RUNTIME"]))
@@ -49,6 +50,12 @@ if "cfg" not in value.data:
 
 cfg = value.data["cfg"]
 path = filename.decode("utf-8", "surrogateescape")
+sub = cfg.get("subdirectory")
+if sub:
+    if not path.startswith(sub + "/"):
+        return (None, mode, blob_id)
+    path = path[len(sub) + 1:]
+    filename = path.encode("utf-8", "surrogateescape")
 
 if path in cfg["overlay"]:          # replaced by the overlay version added in the root commit
     return (None, mode, blob_id)
