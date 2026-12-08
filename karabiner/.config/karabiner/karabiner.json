@@ -434,10 +434,17 @@
                         ]
                     },
                     {
-                        "description": "jl rapide (<200 ms) → Ctrl+Shift+J",
-                        "enabled": false,
+                        "description": "Kitty : jl rapide (<200 ms) → Option+Escape (TUIOS : bascule mode fenêtres / terminal)",
                         "manipulators": [
                             {
+                                "conditions": [
+                                    {
+                                        "bundle_identifiers": [
+                                            "^net\\.kovidgoyal\\.kitty$"
+                                        ],
+                                        "type": "frontmost_application_if"
+                                    }
+                                ],
                                 "from": {
                                     "simultaneous": [
                                         {
@@ -457,10 +464,9 @@
                                 },
                                 "to": [
                                     {
-                                        "key_code": "j",
+                                        "key_code": "escape",
                                         "modifiers": [
-                                            "left_control",
-                                            "left_shift"
+                                            "left_option"
                                         ]
                                     }
                                 ],
