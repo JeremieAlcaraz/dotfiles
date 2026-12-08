@@ -8,6 +8,7 @@ if "cfg" not in value.data:
     value.data["cfg"] = cfg
     value.data["rules"] = [(re.compile(p.encode()), r.encode()) for p, r in cfg["scrub"]]
     value.data["drop"] = [re.compile(p) for p in cfg["drop_patterns"]]
+    value.data["unpublished"] = [re.compile(p.encode()) for p in cfg.get("content_filter_patterns", [])]
 
     def allowed(path):
         if any(r.search(path) for r in value.data["drop"]):
@@ -69,6 +70,9 @@ if blob_id is None:                        # deletion: keep as is
 data = value.get_contents_by_identifier(blob_id)
 if data is None or value.is_binary(data):
     return (filename, mode, blob_id)
+if any(path.startswith(x + "/") for x in cfg.get("content_filter_paths", [])) and \
+        any(r.search(data) for r in value.data["unpublished"]):
+    return (None, mode, blob_id)            # draft or archived content version: never published
 new = value.data["scrub"](data)
 if path in cfg["dotbot_files"]:
     new = value.data["prune_dotbot"](new.decode("utf-8", "surrogateescape")).encode("utf-8", "surrogateescape")
