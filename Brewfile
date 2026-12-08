@@ -78,7 +78,6 @@ brew "dua-cli" # analyse usage disque rapidement
 brew "duckdb" # base analytique embarquée ultra-rapide
 brew "dust" # du moderne avec visualisation claire
 brew "duti" # associe types de fichiers aux applications
-brew "dvc" # versionning de données pour ML
 brew "emacs" # éditeur extensible puissant historique
 brew "entr" # relance commandes au changement de fichiers
 brew "eza" # ls moderne avec options ergonomiques
@@ -116,7 +115,6 @@ brew "just" # runner de commandes type make simplifié
 brew "kbt" # outil CLI installé explicitement
 brew "lazydocker" # interface terminal pour Docker
 brew "lazygit" # interface terminal pour Git
-brew "lima-additional-guestagents" # outil CLI installé explicitement
 brew "luarocks" # gestionnaire de paquets Lua
 brew "mach-kernel/pkgs/launchk" # outil CLI installé explicitement
 brew "marcus/tap/td" # outil CLI installé explicitement
@@ -142,7 +140,6 @@ brew "pam-reattach" # réattache sudo à la session graphique pour Touch ID dans
 brew "peters/horizon/horizon" # outil CLI installé explicitement
 brew "pnpm" # gestionnaire Node.js rapide et économe
 brew "podman" # conteneurs sans daemon rootless
-brew "postgresql@14" # serveur base de données PostgreSQL 14
 brew "potrace" # outil CLI installé explicitement
 brew "prek" # outil CLI installé explicitement
 brew "python-tk@3.14" # toolchain ou runtime de langage
@@ -158,7 +155,6 @@ brew "resvg" # rendu SVG rapide et précis
 brew "riii111/sabiql/sabiql" # outil CLI installé explicitement
 brew "rip2" # outil CLI installé explicitement
 brew "rtk-ai/tap/rtk" # outil CLI installé explicitement
-brew "rust" # toolchain langage Rust
 brew "rustscan" # toolchain ou runtime de langage
 brew "sentencepiece" # outil CLI installé explicitement
 brew "sesh" # outil CLI installé explicitement
@@ -195,7 +191,6 @@ brew "yap" # outil CLI installé explicitement
 brew "yazi" # gestionnaire de fichiers terminal moderne
 brew "yq" # processeur YAML/JSON en CLI
 brew "zellij" # multiplexeur terminal moderne
-brew "zig" # compilateur langage Zig
 brew "zippoxer/tap/recall" # outil CLI installé explicitement
 brew "zoxide" # cd intelligent basé historique
 brew "zsh-autosuggestions" # suggestions commandes en temps réel
