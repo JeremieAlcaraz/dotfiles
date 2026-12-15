@@ -19,6 +19,7 @@ pi/agent/extensions/git/
 _tools/keyboard-switch/state/keyboard-mode.json
 
 # Pi local runtime/cache state
+.pi-glla/
 pi/agent/mcp-cache.json
 pi/agent/mcp-onboarding.json
 pi/agent/mcp-oauth/
