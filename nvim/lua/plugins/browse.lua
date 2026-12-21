@@ -1,19 +1,19 @@
-local function load_chromium_bookmarks()
-  local path = vim.fn.expand("~/Library/Application Support/Chromium/Profile 2/Bookmarks")
+local function load_chrome_bookmarks()
+  local path = vim.fn.expand("~/Library/Application Support/Google/Chrome/Profile 1/Bookmarks")
   if vim.fn.filereadable(path) ~= 1 then
-    vim.notify("browse.nvim: Chromium bookmarks file not found: " .. path, vim.log.levels.WARN)
+    vim.notify("browse.nvim: Chrome bookmarks file not found: " .. path, vim.log.levels.WARN)
     return {}
   end
 
   local ok_read, lines = pcall(vim.fn.readfile, path)
   if not ok_read then
-    vim.notify("browse.nvim: Failed to read Chromium bookmarks", vim.log.levels.WARN)
+    vim.notify("browse.nvim: Failed to read Chrome bookmarks", vim.log.levels.WARN)
     return {}
   end
 
   local ok_json, data = pcall(vim.fn.json_decode, table.concat(lines, "\n"))
   if not ok_json or type(data) ~= "table" then
-    vim.notify("browse.nvim: Failed to parse Chromium bookmarks JSON", vim.log.levels.WARN)
+    vim.notify("browse.nvim: Failed to parse Chrome bookmarks JSON", vim.log.levels.WARN)
     return {}
   end
 
@@ -24,7 +24,7 @@ local function load_chromium_bookmarks()
       return
     end
 
-    folder = (folder == "" and "Chromium") or folder
+    folder = (folder == "" and "Chrome") or folder
     grouped[folder] = grouped[folder] or { name = folder }
 
     local base_key = (title and title ~= "") and title or url
@@ -78,7 +78,7 @@ return {
       {
         "<leader>tw",
         "<cmd>Browse bookmarks_manual<cr>",
-        desc = "Browse: Chromium bookmarks",
+        desc = "Browse: Chrome bookmarks",
       },
       {
         "<leader>tW",
@@ -106,8 +106,8 @@ return {
     opts = function()
       return {
         provider = "duckduckgo",
-        -- Load Chromium bookmarks directly and expose them as manual bookmarks.
-        bookmarks = load_chromium_bookmarks(),
+        -- Load Chrome bookmarks directly and expose them as manual bookmarks.
+        bookmarks = load_chrome_bookmarks(),
         browser_bookmarks = {
           enabled = false,
         },
