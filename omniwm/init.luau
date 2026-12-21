@@ -16,7 +16,6 @@ local wm = omniwm
 
 -- Bundle ID → workspace. Le nom d'app sert de repli si le bundle ID manque.
 local byBundle: { [string]: string } = {
-    ["org.chromium.Chromium"] = "2",
     ["com.google.Chrome"] = "1",
     ["com.anthropic.claudefordesktop"] = "2", -- Claude
     ["com.cron.electron"] = "3", -- Notion Calendar
@@ -28,7 +27,6 @@ local byBundle: { [string]: string } = {
 }
 
 local byAppName: { [string]: string } = {
-    ["Chromium"] = "2",
     ["Google Chrome"] = "1",
     ["Claude"] = "2",
     ["Notion Calendar"] = "3",
