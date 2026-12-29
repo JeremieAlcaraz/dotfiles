@@ -25,6 +25,7 @@
     ~/.visidatarc: visidata/.visidatarc
     ~/.config/bat/themes: bat/themes
     ~/.config/fd/ignore: fd/ignore
+    # Session OAuth non versionnée : lien créé une fois « rclone config » fait
     ~/.config/nvim: nvim
     ~/.config/wezterm: wezterm
     ~/.config/tmux/tmux.conf: tmux/tmux.conf
@@ -117,6 +118,7 @@
     ~/.config/kitty/assets: kitty/assets
     ~/.config/kitty/scripts: kitty/scripts
 
+    # Doom est cloné par « just doom-emacs-bootstrap », pas versionné
 
     # espanso (XDG-like on macOS via symlinked app-support path)
 
