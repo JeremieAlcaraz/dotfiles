@@ -47,7 +47,6 @@ active_session_dirs() {
     : > "$active_session_dirs_file"
     append_unique_dir "${PI_ACTIVE_SESSIONS_DIR:-}" "$active_session_dirs_file"
     append_unique_dir "${PI_CODING_AGENT_DIR:-}/runtime/active-sessions" "$active_session_dirs_file"
-    append_unique_dir "$HOME/code/agents/harness/pi/runtime/active-sessions" "$active_session_dirs_file"
     append_unique_dir "$HOME/.pi/agent/runtime/active-sessions" "$active_session_dirs_file"
     append_unique_dir "$STATE_DIR" "$active_session_dirs_file" # legacy/prototype wrapper records
   fi

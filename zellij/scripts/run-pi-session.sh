@@ -3,7 +3,7 @@ set -euo pipefail
 
 STATE_DIR="${ZELLIJ_ASSISTANT_RESURRECT_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/zellij/assistant-resurrect}"
 PI_BIN="${PI_BIN:-$HOME/.local/bin/pi}"
-PI_CODING_AGENT_DIR="${PI_CODING_AGENT_DIR:-$HOME/code/agents/harness/pi}"
+PI_CODING_AGENT_DIR="${PI_CODING_AGENT_DIR:-$HOME/.pi/agent}"
 SESSION_ID="${ZELLIJ_PI_SESSION_ID:-}"
 
 mkdir -p -m 0700 "$STATE_DIR"

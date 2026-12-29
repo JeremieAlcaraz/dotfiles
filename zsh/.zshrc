@@ -99,9 +99,6 @@ fi
 # Force lazygit shortcut (some plugins set g=git)
 alias g="lazygit"
 
-# Pi: official runtime with versioned personal harness
-export PI_CODING_AGENT_DIR="$HOME/code/agents/harness/pi"
-
 
 # Désactivée : forçait HERMES_HOME vers c/agents/harness/hermes
 # (ce qui masquait les profils inbox-triage et notion).

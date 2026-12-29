@@ -15,7 +15,9 @@
 - clean: ['~/.config']
 
 - link:
-    # Pi runtime is outside this repository; never replace an existing object.
+    # Pi Roam : fichiers versionnés dans pi-config (~/.pi/agent), l'état reste dans ~/Library.
+    # Décommenter pour installer les plugins listés dans roam/pi.json (code tiers épinglé) :
+    # ~/.config/pi/server/default/pi.json: ~/.pi/agent/roam/pi.json
     ~/.config/ripgrep: ripgrep
     ~/.config/starship.toml: starship/starship.toml
     ~/.visidatarc: visidata/.visidatarc
