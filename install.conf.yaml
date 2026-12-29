@@ -14,6 +14,8 @@
 
 - clean: ['~/.config']
 
+# Avant les liens : ceux de Pi Roam pointent dans ce clone.
+
 - link:
     # Pi Roam : fichiers versionnés dans pi-config (~/.pi/agent), l'état reste dans ~/Library.
     # Décommenter pour installer les plugins listés dans roam/pi.json (code tiers épinglé) :
