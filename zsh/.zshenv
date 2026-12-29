@@ -22,6 +22,11 @@ done
 unset __loc_var
 [[ -z "$LANG" ]] && export LANG="en_US.UTF-8"
 
+# === PI ===
+# Pi lit ~/.pi/agent par défaut. Les terminaux ouverts avant la migration
+# transmettent encore l'ancien chemin : on le retire.
+[[ "$PI_CODING_AGENT_DIR" == */c/agents/harness/pi ]] && unset PI_CODING_AGENT_DIR
+
 # === NIX USER PROFILE ===
 # Home Manager installs packages (e.g. try) into ~/.nix-profile/bin.
 # On this macOS/nix-darwin setup /etc/zprofile does not source nix-daemon.sh,
