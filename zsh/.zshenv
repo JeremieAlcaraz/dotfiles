@@ -67,9 +67,9 @@ if [[ ":$PATH:" != *":$CARGO_HOME/bin:"* ]]; then
 fi
 
 # === Go binaries (go install) ===
-# Règle Go : binaire installé dans $GOBIN si défini, sinon $GOPATH/bin, sinon ~/go/bin.
-export GOPATH="${GOPATH:-$HOME/go}"
-export GOBIN="${GOBIN:-$GOPATH/bin}"
+# Règle Go : tout sous $XDG_DATA_HOME/go. Valeurs fixes, sans reprendre un ancien ~/go hérité (tmux, tuios).
+export GOPATH="$XDG_DATA_HOME/go"
+export GOBIN="$GOPATH/bin"
 if [[ ":$PATH:" != *":$GOBIN:"* ]]; then
   export PATH="$GOBIN:$PATH"
 fi
